@@ -926,8 +926,64 @@ function giftDecisionOps(entry, decision, player, table) {
   return ops;
 }
 
+// Fixed free-coin campaign; no payment or cash redemption.
+const SAMRAT_PROMO_CODE = "SAMRAT500";
+const SAMRAT_PROMO_CONFIG = "promo-samrat500-config";
+const SAMRAT_PROMO_LIMIT = 50;
+const SAMRAT_PROMO_COINS = 500;
+const promoSlotIds = Array.from({length:SAMRAT_PROMO_LIMIT}, (_,i)=>"promo-samrat500-"+String(i+1).padStart(2,"0"));
+async function promoVoucherRow(id,key) {
+  try { return await request("GET",tablePath("vouchers")+"/"+id,key); }
+  catch(e){ if(e.status===404)return null; throw e; }
+}
+async function promoUsedSlots(key) {
+  const found=await rows("vouchers",[
+    {method:"equal",attribute:"$id",values:promoSlotIds},lim(SAMRAT_PROMO_LIMIT)
+  ],key);
+  return new Set(found.map(x=>x.$id));
+}
+async function adminSamratPromo(user,b,key) {
+  if(!(process.env.ADMIN_USER_IDS||"").split(",").map(x=>x.trim()).includes(user))
+    return {ok:false,error:"Admin only"};
+  let cfg=await promoVoucherRow(SAMRAT_PROMO_CONFIG,key);
+  if(!cfg && b.enablePromo===true){
+    try{
+      await transact(key,[op("create","vouchers",SAMRAT_PROMO_CONFIG,{
+        code:"PROMO-CONFIG-SAMRAT500",coins:SAMRAT_PROMO_COINS,isRedeemed:true
+      })]);
+    }catch(e){if(e.status!==409)throw e;}
+    cfg=await promoVoucherRow(SAMRAT_PROMO_CONFIG,key);
+  }
+  const used=await promoUsedSlots(key);
+  return {ok:true,promo:{code:SAMRAT_PROMO_CODE,coins:SAMRAT_PROMO_COINS,limit:SAMRAT_PROMO_LIMIT,used:used.size,active:!!cfg}};
+}
+async function redeemSamratPromo(user,key) {
+  if(!(await promoVoucherRow(SAMRAT_PROMO_CONFIG,key)))return {ok:false,error:"Promo code not active"};
+  const player=await profile(user,key);
+  const id="pr_"+createHash("sha256").update(SAMRAT_PROMO_CODE+"|"+user).digest("hex").slice(0,30);
+  if(await samratGetLedger(id,key))return {ok:false,error:"Promo code already used"};
+  for(let attempt=0;attempt<3;attempt++){
+    const used=await promoUsedSlots(key);
+    const slot=promoSlotIds.find(x=>!used.has(x));
+    if(!slot)return {ok:false,error:"Promo code limit reached"};
+    try{
+      await transact(key,[
+        op("create","voucher_redemptions",id,{code:SAMRAT_PROMO_CODE,userId:user,coins:SAMRAT_PROMO_COINS}),
+        op("create","vouchers",slot,{code:slot.toUpperCase(),coins:SAMRAT_PROMO_COINS,isRedeemed:true,redeemedBy:user}),
+        op("increment","user_profiles",player.$id,{column:"wallet",value:SAMRAT_PROMO_COINS,max:900000000})
+      ]);
+      return {ok:true,message:"Promo virtual coins credited",coinsAdded:SAMRAT_PROMO_COINS};
+    }catch(e){
+      if(e.status!==409)throw e;
+      if(await samratGetLedger(id,key))return {ok:false,error:"Promo code already used"};
+    }
+  }
+  return {ok:false,error:"Promo busy; please retry"};
+}
+
 async function redeemVoucher(user, b, key) {
   const code = typeof b.code === "string" ? b.code.trim().toUpperCase() : "";
+  if(code===SAMRAT_PROMO_CODE)return redeemSamratPromo(user,key);
 
   if (!/^[A-Z0-9-]{8,64}$/.test(code))
     return { ok: false, error: "Enter a valid voucher code" };
@@ -984,6 +1040,7 @@ async function redeemVoucher(user, b, key) {
 }
 
 async function makeVouchers(user, b, key) {
+  if(b.promoCode===SAMRAT_PROMO_CODE)return adminSamratPromo(user,b,key);
   const admins = (process.env.ADMIN_USER_IDS || "")
     .split(",")
     .map((x) => x.trim());
