@@ -22,7 +22,7 @@ a{color:inherit}button,input{font:inherit}button{cursor:pointer}button:disabled{
 </head>
 <body>
 <main>
-<header class="top"><div><div class="brand">SAMRAT X-TREME</div><div class="eyebrow">ADMIN CONTROL ROOM</div></div><span id="authBadge" class="badge">VERIFYING ADMIN</span></header>
+<header class="top"><div><div class="brand">SAMRAT X-TREME</div><div class="eyebrow">ADMIN CONTROL ROOM</div></div><div class="toolbar"><span id="authBadge" class="badge">VERIFYING ADMIN</span><button type="button" id="adminLogout">Log out</button></div></header>
 <section class="intro"><h1>Everything in one place.</h1><p>Manage virtual coins, review players and vouchers, and monitor recent game activity. Admin access only. No cash value or withdrawal.</p></section>
 <div id="notice" role="status" aria-live="polite">Checking admin session…</div>
 <section id="dashboard" hidden>
@@ -179,6 +179,26 @@ async function refresh(initialData=null){if(!verified)return;el('refresh').disab
  if(latest)loadWinningReport(latest.roundId);
  else {el('winReportStatus').textContent='No completed draw available yet.';el('winReportMetrics').replaceChildren();el('winReportPlayers').replaceChildren();}const partial=d.warnings?.length?' Some sections unavailable: '+d.warnings.join(', '):'';message('Dashboard updated. '+date(new Date().toISOString())+partial);}
  catch(e){message('Dashboard unavailable: '+e.message,true);}finally{el('refresh').disabled=false;}}
+el('adminLogout').addEventListener('click',async()=>{
+ const button=el('adminLogout');
+ button.disabled=true;
+ message('Signing out…');
+ try{
+  await account.deleteSession({sessionId:'current'});
+  verified=false;
+  el('dashboard').hidden=true;
+  window.location.replace('login.html');
+ }catch(e){
+  if(e.code===401){
+   verified=false;
+   el('dashboard').hidden=true;
+   window.location.replace('login.html');
+   return;
+  }
+  message('Sign out failed: '+e.message,true);
+  button.disabled=false;
+ }
+});
 el('refresh').addEventListener('click',refresh);
 el('searchForm').addEventListener('submit',async e=>{e.preventDefault();if(!verified)return;const userId=el('playerId').value.trim();if(!/^[a-zA-Z0-9._-]{1,36}$/.test(userId)){text('searchStatus','Enter a valid exact Player ID.');return;}
  text('searchStatus','Looking up player…');try{const d=await api('admin_find_player',{userId});renderPlayers(d.players);text('searchStatus',d.players?.length?'Player found. Clear to restore recent list.':'No matching player.');}catch(err){text('searchStatus','Lookup failed: '+err.message);}});
