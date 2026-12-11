@@ -55,7 +55,7 @@ a{color:inherit}button,input{font:inherit}button{cursor:pointer}button:disabled{
 <div id="vouchers"></div></section>
 <section class="panel"><h2>Recent Number Draws</h2><p class="hint">Latest 8 recorded rounds. The result comes from stored game data.</p><div id="rounds"></div></section>
 <section class="panel" id="winReportPanel">
-<!-- SAMRAT_ADMIN_NEAR_MISS_V1 --><h2>🎯 Winning Number Report</h2>
+<!-- SAMRAT_ADMIN_NEAR_MISS_V1 --><h2>🎯 Winning Number Report</h2><label for="reportMode">Select game</label><select id="reportMode"><option value="exact">00–99 Number Draw</option><option value="single">0–9 Single Digit Draw</option></select>
 <p class="hint">Draw complete होने के बाद Winning Players और उनके Virtual Coin Rewards देखें। Recent Number Draws से कोई Round चुनें।</p>
 <p class="hint" id="winReportStatus" role="status">Loading last winning draw…</p>
 <div id="winReportMetrics" class="metrics"></div>
@@ -105,14 +105,19 @@ function renderRounds(items){const dst=el('rounds');dst.replaceChildren();if(!it
    };
    wrap.append(button);dst.append(wrap);
  }}
+let reportRoundId=null,reportRequest=0;
+el("reportMode").onchange=()=>{if(reportRoundId)void loadWinningReport(reportRoundId);};
 async function loadWinningReport(roundId){
+ reportRoundId=roundId;const requestId=++reportRequest,drawMode=el("reportMode").value;
  const status=el('winReportStatus'),metrics=el('winReportMetrics'),players=el('winReportPlayers');
  status.textContent='Loading '+roundId+'…';metrics.replaceChildren();players.replaceChildren();
  try{
-   const d=await api('admin_round_report',{roundId});
+   const d=await api('admin_round_report',{roundId,drawMode});
+   if(requestId!==reportRequest)return;
+   if(d.drawMode!==drawMode)throw Error('Separate report requires updated game-wallet deployment.');
    status.textContent='Round '+d.roundId+' · End '+date(d.endsAt)+(d.pendingEntries?' · Settlement pending':' · Settlement checked');
    for(const [label,value] of [
-     ['Winning Number',fmt2(d.winningNumber)],['Winning Players',d.winningPlayers],
+     ['Winning Number',drawMode==='single'?String(d.winningNumber):fmt2(d.winningNumber)],['Winning Players',d.winningPlayers],
      ['Winning Entries',d.winningEntries],['VC on Winning Number',d.winningStakedVC+' VC'],
      ['Expected VC Reward',d.expectedPayoutVC+' VC'],['Credited VC Reward',d.creditedPayoutVC+' VC'],
      ['Near-Miss Bonus VC',String(d.nearMissPayoutVC??0)+' VC'],
@@ -132,7 +137,7 @@ async function loadWinningReport(roundId){
    }
    if(d.detailsTruncated)players.append(node('p','Only first 100 winning players shown; totals include everyone.','hint'));
    if(d.inconsistencies)players.append(node('p','⚠ '+d.inconsistencies+' entries need settlement review.','error'));
- }catch(e){status.textContent='Report unavailable: '+e.message;}
+ }catch(e){if(requestId===reportRequest)status.textContent='Report unavailable: '+e.message;}
 }
 
 function renderGames(items){const dst=el('games');dst.replaceChildren();if(!items?.length){dst.append(node('p','No scores found.','blank'));return;}
