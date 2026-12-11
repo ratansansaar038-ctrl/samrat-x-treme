@@ -96,7 +96,7 @@ async function load(){
         const item=element("div","","entry");
         const label=element(
 "div",
-(entry.drawMode==="single"?"Single digit "+entry.number:"Number "+fmt2(entry.number))+
+(entry.drawMode==="single"?(entry.resultSource==="legacy"?"Legacy digit ":"Single digit ")+entry.number:"Number "+fmt2(entry.number))+
 " • "+entry.stakeVC+" VC"
         );
         item.appendChild(label);
