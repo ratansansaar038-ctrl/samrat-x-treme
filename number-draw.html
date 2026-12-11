@@ -27,7 +27,18 @@
 .picker-row button{flex:0 0 42%;max-width:210px;min-width:0;margin:0;padding:10px 6px;border-radius:13px;background:linear-gradient(105deg,#7546a6,#e55491);border:1px solid #ae79de;color:#fff;font-weight:800;font-size:14px;cursor:pointer}
 .picker-row button:disabled,.picker-row input:disabled{opacity:.5}
 @media(max-width:375px){.picker-row button{font-size:12px}}
-</style><script src="site-visitor.js" defer></script></head><body><main class="app"><header class="hero"><div class="brand">SAMRAT</div><div class="sub">X-TREME</div><p class="small">VIRTUAL COINS • NO CASH VALUE • NON-WITHDRAWABLE</p></header><nav class="links"><a href="index.html">Home</a><a href="player-profile.html">My Profile</a><a href="referral.html">Referral</a><a href="reward.html">Rewards</a></nav><section class="panel night-banner hide" id="nightBreakBanner" role="status" aria-live="polite"><strong>🌙 Night Break (10:00 PM – 9:00 AM). Next Lucky Draw opens sharply at 9:00 AM IST!</strong><div class="small">Reopens in</div><div class="night-clock" id="nightCountdown">--:--:--</div></section><section class="panel"><div class="flex"><div><h1 style="font-size:20px;color:#ffe28a;margin:0 0 10px">Lucky Number Draw — Every 20 Minutes</h1><div class="small" id="roundLabel">Connecting…</div></div><span class="pill" id="roundStatus">LOADING</span></div><div class="flex"><div class="small">Time left: <strong id="countdown">--:--</strong></div><div class="small">Entries close 1 minute early</div></div></section><section class="panel" id="dailyStreakPanel" aria-live="polite">
+</style><script src="site-visitor.js" defer></script></head><body><main class="app"><header class="hero"><div class="brand">SAMRAT</div><div class="sub">X-TREME</div><p class="small">VIRTUAL COINS • NO CASH VALUE • NON-WITHDRAWABLE</p></header><nav class="links"><a href="index.html">Home</a><a href="player-profile.html">My Profile</a><a href="referral.html">Referral</a><a href="reward.html">Rewards</a></nav><section class="panel night-banner hide" id="nightBreakBanner" role="status" aria-live="polite"><strong>🌙 Night Break (10:00 PM – 9:00 AM). Next Lucky Draw opens sharply at 9:00 AM IST!</strong><div class="small">Reopens in</div><div class="night-clock" id="nightCountdown">--:--:--</div></section><section class="panel"><div class="flex"><div><h1 style="font-size:20px;color:#ffe28a;margin:0 0 10px">Lucky Number Draw — Every 20 Minutes</h1><div class="small" id="roundLabel">Connecting…</div></div><span class="pill" id="roundStatus">LOADING</span></div><div class="flex"><div class="small">Time left: <strong id="countdown">--:--</strong></div><div class="small">Entries close 1 minute early</div></div></section><section class="panel" id="singleDigitDraw" aria-labelledby="singleDigitTitle" style="scroll-margin-top:16px;border-color:#aa82d4;background:linear-gradient(135deg,#2a1547,#171332)">
+<h2 id="singleDigitTitle" style="font-size:21px;margin:0 0 6px;color:#ffe28a">SINGLE DIGIT DRAW (0–9)</h2>
+<p class="small">Free prediction • हर 20 मिनट में एक अंक</p>
+<div class="flex" style="margin:14px 0"><div><div class="small">Last confirmed digit</div><div id="singleDigitResult" style="font-size:36px;font-weight:900;color:#ffe28a">—</div></div><div id="singleDigitRoundStatus" class="small" role="status">Connecting…</div></div>
+<p class="small">Choose one digit before entries close.</p>
+<div id="singleDigitButtons" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px" role="group" aria-label="Choose a digit">
+<button type="button" data-digit="0" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">0</button><button type="button" data-digit="1" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">1</button><button type="button" data-digit="2" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">2</button><button type="button" data-digit="3" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">3</button><button type="button" data-digit="4" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">4</button><button type="button" data-digit="5" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">5</button><button type="button" data-digit="6" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">6</button><button type="button" data-digit="7" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">7</button><button type="button" data-digit="8" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">8</button><button type="button" data-digit="9" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">9</button>
+</div>
+<button class="btn secondary" type="button" id="singleDigitConfirm" disabled>CONFIRM FREE PICK</button>
+<div id="singleDigitMessage" class="status" role="status" aria-live="polite">Select a digit to play.</div>
+<p class="small">Uses the last digit of the verified 00–99 result, not an independent draw. Your free prediction is saved on this browser only. No VC stake, reward, cash prize or wallet change.</p>
+</section><section class="panel" id="dailyStreakPanel" aria-live="polite">
 <h3>🔥 Daily Streak: <span id="dailyStreakCounter">0</span>/5 Draws (+50 VC Bonus)</h3>
 <div class="streak-meter" id="dailyStreakProgress" role="progressbar" aria-label="Daily completed draws" aria-valuenow="0" aria-valuemin="0" aria-valuemax="5"><div class="streak-fill" id="dailyStreakFill"></div></div>
 <div class="streak-hint" id="dailyStreakMessage">Sign in to track completed draws. Resets daily at 9:00 AM IST.</div>
@@ -172,6 +183,57 @@ $('freeFinaleButton').onclick=async()=>{
   }catch(e){msg('finaleMessage',e.message);await drawRefreshLoyalty();}
   finally{drawUpdateFinale();}
 };
+
+// Free single-digit prediction, browser-local only; no wallet/entry mutations.
+const singleDigitKey="samrat_free_single_digit_v1";
+let singleDigitPick=null,singleDigitFresh=false,singleDigitResultData=null,singleDigitSelectedRound=null;
+let singleDigitSaved=null;
+try{
+ const saved=JSON.parse(localStorage.getItem(singleDigitKey)||"null");
+ if(saved&&typeof saved.roundId==="string"&&Number.isInteger(saved.digit)&&saved.digit>=0&&saved.digit<=9)singleDigitSaved=saved;
+}catch{}
+function singleDigitOpen(){
+ return !!(singleDigitFresh&&round&&round.acceptingEntries&&!currentNightInfo().closed&&
+  Date.parse(round.endsAt)-currentNightInfo().now>60000);
+}
+function singleDigitUpdate(){
+ if(!round)return;
+ if(singleDigitSelectedRound!==round.roundId){singleDigitPick=null;singleDigitSelectedRound=round.roundId;}
+ const locked=singleDigitSaved?.roundId===round.roundId;
+ const open=singleDigitOpen();
+ msg("singleDigitRoundStatus",!singleDigitFresh?"Checking round":currentNightInfo().closed?"Night break":open?"OPEN • "+$("countdown").textContent:"PICKS CLOSED");
+ for(const btn of $("singleDigitButtons").querySelectorAll("button")){
+  const selected=Number(btn.dataset.digit)===(locked?singleDigitSaved.digit:singleDigitPick);
+  btn.disabled=!open||locked;
+  btn.setAttribute("aria-pressed",String(selected));
+  btn.style.background=selected?"#ffe28a":"#342252";
+  btn.style.color=selected?"#271936":"white";
+ }
+ $("singleDigitConfirm").disabled=!open||locked||singleDigitPick===null;
+ if(singleDigitSaved&&singleDigitResultData?.roundId===singleDigitSaved.roundId){
+  msg("singleDigitMessage","Your pick: "+singleDigitSaved.digit+" • Result: "+singleDigitResultData.digit+
+    (singleDigitSaved.digit===singleDigitResultData.digit?" • Correct prediction!":" • Not matched"));
+ }else if(singleDigitSaved&&(locked||!open)){
+  msg("singleDigitMessage","Saved pick: "+singleDigitSaved.digit+" • Awaiting confirmed result");
+ }else if(singleDigitPick!==null)msg("singleDigitMessage","Selected: "+singleDigitPick+". Confirm your free pick.");
+ else msg("singleDigitMessage",open?"Select a digit to play.":"Waiting for next open round.");
+}
+function singleDigitReceive(d){
+ if(!d||!d.available&&d.available!==undefined||!Number.isInteger(d.winningNumber)||d.winningNumber<0||d.winningNumber>99||typeof d.roundId!=="string")return;
+ singleDigitResultData={roundId:d.roundId,digit:d.winningNumber%10};
+ msg("singleDigitResult",singleDigitResultData.digit);
+ singleDigitUpdate();
+}
+for(const btn of $("singleDigitButtons").querySelectorAll("button"))btn.onclick=()=>{
+ if(!singleDigitOpen()||singleDigitSaved?.roundId===round.roundId)return;
+ singleDigitPick=Number(btn.dataset.digit);singleDigitSelectedRound=round.roundId;singleDigitUpdate();
+};
+$("singleDigitConfirm").onclick=()=>{
+ if(!singleDigitOpen()||singleDigitPick===null||singleDigitSaved?.roundId===round.roundId)return;
+ const saved={roundId:round.roundId,digit:singleDigitPick};
+ try{localStorage.setItem(singleDigitKey,JSON.stringify(saved));}catch{msg("singleDigitMessage","Browser storage unavailable. Enable storage and try again.");return;}
+ singleDigitSaved=saved;singleDigitUpdate();
+};
 function updateCountdown(){
   if(!round)return;
   const n=currentNightInfo();
@@ -193,6 +255,7 @@ function updateCountdown(){
   }
   if(lastNightState!==null&&lastNightState!==n.closed)void refreshRound();
   lastNightState=n.closed;
+  singleDigitUpdate();
 }
 async function refreshRound(){
   try{
@@ -200,6 +263,7 @@ async function refreshRound(){
     const next=await api('get_round');
     serverDelta=new Date(next.serverTime).getTime()-Date.now();
     round=next;
+    singleDigitFresh=true;
     msg('roundLabel',round.roundId);
     msg('roundStatus',round.acceptingEntries?'OPEN':'LOCKED');
     if(previous&&previous.roundId!==round.roundId&&observedLiveRound===previous.roundId){
@@ -207,7 +271,7 @@ async function refreshRound(){
     }
     updateCountdown();
     drawUpdateFinale();
-  }catch(e){msg('roundLabel',e.message);msg('roundStatus','ERROR');$('submitEntry').disabled=true;}
+  }catch(e){singleDigitFresh=false;singleDigitUpdate();msg('roundLabel',e.message);msg('roundStatus','ERROR');$('submitEntry').disabled=true;}
 }
 // SAMRAT_HOT_COLD_NEAR_MISS_V1: suspense is visual only; server owns the result and wallet.
 let suspenseRoundId=null, suspenseStarted=0, suspenseSpin=null, suspensePoll=null;
@@ -267,6 +331,7 @@ function finishSuspenseIfReady(){
   $('winningNumber').classList.remove('slot-spinning');
   msg('winningNumber',fmt2(result.winningNumber));
   msg('lastRound',result.roundId+' • Verified result');
+  singleDigitReceive(result);
   void refreshDrawTrends();
   if(user){void refreshWallet();void refreshEntry();void drawRefreshLoyalty();void showNearMissForRound(result.roundId,result.winningNumber);}
 }
@@ -287,6 +352,7 @@ async function refreshResult(){
     }
     if(d.available){
       msg('winningNumber',fmt2(d.winningNumber));msg('lastRound',d.roundId);
+      singleDigitReceive(d);
       if(user&&lastBonusCheckedRoundId!==d.roundId){
         lastBonusCheckedRoundId=d.roundId;void showNearMissForRound(d.roundId,d.winningNumber);
       }
