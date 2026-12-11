@@ -46,9 +46,10 @@ async function finishVerifiedSignup(){
   const user=await account.get();
   const status=await SamratPhone.getPhoneOtpStatus(functions);
   if(status.verified!==true)throw Error('Mobile not verified. Enter your APITxT SMS OTP first.');
+  let referralCode='';try{referralCode=sessionStorage.getItem('samratReferral:'+user.$id)||'';}catch{}
   const execution=await functions.createExecution({
     functionId:'6ae1bcc500208a5a7efb',
-    body:JSON.stringify({action:'register_profile',name:user.name||'',email:user.email||''}),
+    body:JSON.stringify({action:'register_profile',name:user.name||'',email:user.email||'',referralCode}),
     async:false
   });
   let response;try{response=JSON.parse(execution.responseBody||'{}')}catch{throw Error('Invalid wallet server response')}
@@ -56,6 +57,7 @@ async function finishVerifiedSignup(){
   if(response.created===true&&response.signupBonusVC===1000){
     try{sessionStorage.setItem('samratSignupBonusVC','1000')}catch{}
   }
+  try{sessionStorage.removeItem('samratReferral:'+user.$id);}catch{}
   window.location.replace('number-draw.html');
 }
 async function prepare(){
