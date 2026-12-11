@@ -144,6 +144,60 @@ const valid = (r) =>
   r.winningNumber >= 0 &&
   r.winningNumber <= 99;
 
+
+// Account-scoped rewards and referral views. No client-side balance mutation.
+const safeAccountPoints=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+async function accountHistory(table,field,user,key){
+  const data=await request("GET",tablePath(table,[eq(field,user),order("$createdAt","desc"),lim(100)]),key);
+  const items=(data.rows||[]).filter(x=>x[field]===user);
+  return {items,total:Number.isSafeInteger(data.total)?data.total:items.length};
+}
+async function getReferralAccount(user,key){
+  const p=await profile(user,key);
+  let code=typeof p.referralCode==="string"?p.referralCode.trim():"";
+  let codeError=null;
+  if(!code){
+    const candidate="SX"+createHash("sha256").update(user).digest("hex").slice(0,18).toUpperCase();
+    try{
+      const matches=await rows("user_profiles",[eq("referralCode",candidate),lim(2)],key);
+      if(matches.some(x=>x.userId!==user))throw Error("Referral code conflict");
+      const saved=await request("PATCH",tablePath("user_profiles")+"/"+encodeURIComponent(p.$id),key,{data:{referralCode:candidate}});
+      if(saved.referralCode!==candidate)throw Error("Referral code not saved");
+      code=candidate;
+    }catch(e){console.error("Referral code setup: "+e.message);codeError="Invite code unavailable. Please retry later.";}
+  }
+  let history=null;
+  try{
+    const h=await accountHistory("referrals","referrerUserId",user,key);
+    history={total:h.total,items:h.items.map(x=>({referredUserId:x.referredUserId,Points:safeAccountPoints(x.Points??x.points),createdAt:x.createdAt||x.$createdAt}))};
+  }catch(e){console.error("Referral history: "+e.message);}
+  return {ok:true,referralCode:code||null,referralPoints:safeAccountPoints(p.referralPoints),history,codeError};
+}
+async function getRewardAccount(user,key){
+  const p=await profile(user,key);
+  let history=null;
+  try{
+    const h=await accountHistory("reward_claims","userId",user,key);
+    history=h.items.map(x=>({rewardName:x.rewardName||"Reward Claim",status:x.status,pointUsed:safeAccountPoints(x.pointUsed),claimedAt:x.claimedAt||x.$createdAt}));
+  }catch(e){console.error("Reward history: "+e.message);}
+  return {ok:true,rewardPoints:safeAccountPoints(p.rewardPoints),referralPoints:safeAccountPoints(p.referralPoints),history,claimsEnabled:false};
+}
+async function recordNewReferral(user,input,key){
+  const code=typeof input==="string"?input.trim().toUpperCase():"";
+  if(!/^[A-Z0-9-]{1,32}$/.test(code))return false;
+  const refs=await rows("user_profiles",[eq("referralCode",code),lim(2)],key);
+  if(refs.length!==1||refs[0].userId===user)return false;
+  const referrerUserId=refs[0].userId;
+  if(!referrerUserId)return false;
+  const prior=await rows("referrals",[eq("referredUserId",user),lim(1)],key);
+  if(prior.length)return false;
+  const rowId="ref_"+createHash("sha256").update(user).digest("hex").slice(0,30);
+  try{
+    await request("POST",tablePath("referrals"),key,{rowId,data:{referrerUserId,referredUserId:user,Points:0}});
+    return true;
+  }catch(e){if(e.status===409)return false;throw e;}
+}
+
 async function profile(user, key) {
   const x = await rows("user_profiles", [eq("userId", user), lim(2)], key);
   if (x.length !== 1) throw Error("Profile missing or duplicated");
@@ -3855,6 +3909,8 @@ export default async ({ req, res, error }) => {
   if (
     ![
       "get_wallet",
+      "get_referral_account",
+      "get_reward_account",
       "get_round",
       "get_last_result",
       "get_recent_activity",
@@ -4051,13 +4107,19 @@ export default async ({ req, res, error }) => {
         if (e.status !== 409) throw e;
       }
 
+      let referralRecorded=false;
+      if(created&&b.referralCode){try{referralRecorded=await recordNewReferral(user,b.referralCode,key);}catch(e){console.error("New referral not recorded: "+e.message);}}
       return send(res, 200, {
         ok: true,
         created,
+        referralRecorded,
         signupBonusVC: created ? SIGN_UP_BONUS_VC : 0,
         signupBonusLabel: "Sign Up Bonus",
       });
     }
+
+    if(action==="get_referral_account")return send(res,200,await getReferralAccount(user,key));
+    if(action==="get_reward_account")return send(res,200,await getRewardAccount(user,key));
 
     if (action === "get_wallet") {
       const p = await profile(user, key);
