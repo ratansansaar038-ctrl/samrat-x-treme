@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08010f">
 <title>Rewards | Samrat X-Treme</title>
-<script src="https://cdn.jsdelivr.net/npm/appwrite@17.0.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@21.4.0"></script>
 <style>
 :root{
   --bg:#08010f;
@@ -223,37 +223,11 @@ footer{
   </div>
 
   <div class="message" id="message">
-    Connecting to your account...
+    Loading points…
   </div>
 </section>
 
-<div class="notice">
-  🔒 <strong>Reward Claim Security Upgrade</strong>
-  <div>
-    New reward claims are temporarily paused
-    while secure backend processing is prepared.
-    Your existing points remain unchanged by this page.
-  </div>
-</div>
-
-<section class="card">
-  <div class="title">Reward Catalogue</div>
-  <p style="font-size:12px;color:var(--muted);line-height:1.7">
-    Reward offers will be available again after
-    server-side points verification is enabled.
-  </p>
-  <div class="reward">
-    <h3>🎁 Reward Redemption</h3>
-    <p>
-      Existing reward offers are temporarily
-      unavailable for new claims.
-    </p>
-    <div class="row">
-      <span class="points">SECURE UPGRADE</span>
-      <button disabled>CLAIM PAUSED</button>
-    </div>
-  </div>
-</section>
+<section class="card"><div class="title">Rewards</div><p style="font-size:13px;color:var(--muted)">No rewards available to claim right now.</p></section>
 
 <section class="card">
   <div class="title">Your Claim History</div>
@@ -287,7 +261,13 @@ const client = new Appwrite.Client()
   .setProject(PROJECT_ID);
 
 const account = new Appwrite.Account(client);
-const tablesDB = new Appwrite.TablesDB(client);
+const functions = new Appwrite.Functions(client);
+async function api(action){
+  const response=await functions.createExecution({functionId:"6ae1bcc500208a5a7efb",body:JSON.stringify({action}),async:false});
+  const d=JSON.parse(response.responseBody||"{}");
+  if(response.responseStatusCode!==200||!d.ok)throw Error(d.error||"Account data unavailable");
+  return d;
+}
 
 const el = id => document.getElementById(id);
 
@@ -298,57 +278,6 @@ function safePoints(value) {
 
 function showMessage(text) {
   el("message").textContent = text;
-}
-
-async function loadProfile(user) {
-  let profile = null;
-
-  try {
-    profile = await tablesDB.getRow({
-      databaseId: DATABASE_ID,
-      tableId: PROFILES_TABLE,
-      rowId: user.$id
-    });
-  } catch (error) {
-    console.warn("Direct profile lookup:", error.message);
-  }
-
-  if (!profile) {
-    const response = await tablesDB.listRows({
-      databaseId: DATABASE_ID,
-      tableId: PROFILES_TABLE,
-      queries: [
-        Appwrite.Query.equal("userId", user.$id),
-        Appwrite.Query.limit(2)
-      ]
-    });
-
-    const rows = response.rows || [];
-
-    if (rows.length !== 1) {
-      throw new Error("Profile not uniquely found");
-    }
-
-    profile = rows[0];
-  }
-
-  if (String(profile.userId) !== String(user.$id)) {
-    throw new Error("Profile ownership mismatch");
-  }
-
-  const reward = safePoints(profile.rewardPoints);
-  const referral = safePoints(profile.referralPoints);
-
-  el("rewardPoints").textContent =
-    reward.toLocaleString("en-IN");
-
-  el("referralPoints").textContent =
-    referral.toLocaleString("en-IN");
-
-  el("totalPoints").textContent =
-    (reward + referral).toLocaleString("en-IN");
-
-  showMessage("Existing points loaded • Read-only mode");
 }
 
 function renderClaim(item) {
@@ -391,78 +320,24 @@ function renderClaim(item) {
   return wrapper;
 }
 
-async function loadClaims(user) {
-  const list = el("claimHistory");
-
-  try {
-    const response = await tablesDB.listRows({
-      databaseId: DATABASE_ID,
-      tableId: CLAIMS_TABLE,
-      queries: [
-        Appwrite.Query.equal("userId", user.$id),
-        Appwrite.Query.limit(50)
-      ]
-    });
-
-    const rows = (response.rows || [])
-      .filter(row =>
-        String(row.userId) === String(user.$id)
-      );
-
-    rows.sort((a, b) => {
-      const first = new Date(
-        a.claimedAt || a.$createdAt || 0
-      ).getTime();
-
-      const second = new Date(
-        b.claimedAt || b.$createdAt || 0
-      ).getTime();
-
-      return second - first;
-    });
-
-    list.replaceChildren();
-
-    if (!rows.length) {
-      const empty = document.createElement("div");
-      empty.className = "empty";
-      empty.textContent = "No reward claims yet.";
-      list.appendChild(empty);
-      return;
-    }
-
-    rows.forEach(item => {
-      list.appendChild(renderClaim(item));
-    });
-
-  } catch (error) {
-    console.error("Claims load failed:", error);
-    list.textContent =
-      "Claim history unavailable. Please try again later.";
+async function start(){
+  try{
+    const d=await api("get_reward_account");
+    el("rewardPoints").textContent=safePoints(d.rewardPoints).toLocaleString("en-IN");
+    el("referralPoints").textContent=safePoints(d.referralPoints).toLocaleString("en-IN");
+    el("totalPoints").textContent=(safePoints(d.rewardPoints)+safePoints(d.referralPoints)).toLocaleString("en-IN");
+    showMessage("");
+    const list=el("claimHistory");list.replaceChildren();
+    if(!Array.isArray(d.history)){list.textContent="Claim history temporarily unavailable.";return;}
+    if(!d.history.length){list.textContent="No reward claims yet.";return;}
+    d.history.forEach(item=>list.appendChild(renderClaim(item)));
+  }catch(e){
+    showMessage("Unable to load points. Please sign in or retry.");
+    el("claimHistory").textContent="Claim history temporarily unavailable.";
+    try{await account.get();}catch{window.location.replace("login.html");}
   }
 }
-
-async function start() {
-  let user;
-
-  try {
-    user = await account.get();
-  } catch {
-    window.location.replace("login.html");
-    return;
-  }
-
-  try {
-    await loadProfile(user);
-  } catch (error) {
-    console.error("Profile load failed:", error);
-    showMessage(
-      "Unable to load points. No balance was changed."
-    );
-  }
-
-  await loadClaims(user);
-}
+el("message").setAttribute("role","status");
 
 start();
 </script>
