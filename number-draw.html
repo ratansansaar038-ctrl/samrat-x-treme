@@ -222,7 +222,8 @@ function singleDigitUpdate(){
  const serverLocked=singleDigitEntryRound===round.roundId&&!!singleDigitEntry;
  const locked=vc&&serverLocked;
  const amount=singleDigitAmount();
- const open=singleDigitOpen()&&(!vc||singleDigitEntryRound===round.roundId);
+ // Selection follows the round clock; server transaction remains authoritative for duplicate entries.
+ const open=singleDigitOpen();
  $("singleDigitVCPanel").classList.remove("hide");
  $("singleDigitStake").disabled=!vc||locked||singleDigitBusy;
  msg("singleDigitIntro",vc?"9× VC total on a correct digit • every 20 minutes":active?"Free preview • Sign in to use your virtual coins":user?"VC mode unavailable • free preview only":"Free prediction • हर 20 मिनट में एक अंक");
@@ -230,7 +231,7 @@ function singleDigitUpdate(){
  msg("singleDigitPotential",!active?"VC entry temporarily unavailable. Server activation required.":!user?"Sign in to use free VC.":amount===null?"Enter a whole VC amount from 1 to 100000.":"Correct match: "+(amount*9).toLocaleString("en-IN")+" VC total.");
  msg("singleDigitConfirm",vc?"CONFIRM VC ENTRY":!active?"AWAITING ACTIVATION":user?"SYNCING ENTRY":"CONFIRM FREE PREVIEW");
  msg("exactDrawMultiplier",round.drawPayouts?.exact===90?90:50);
- msg("singleDigitRoundStatus",!singleDigitFresh?"Checking round":currentNightInfo().closed?"Night break":open?"OPEN • "+$("countdown").textContent:"PICKS CLOSED / SYNCING");
+ msg("singleDigitRoundStatus",!singleDigitFresh?"Checking round":currentNightInfo().closed?"Night break":open?"OPEN • "+$("countdown").textContent:"PICKS CLOSED");
  for(const btn of $("singleDigitButtons").querySelectorAll("button")){
   const selected=Number(btn.dataset.digit)===(locked?singleDigitEntry.number:singleDigitPick);
   btn.disabled=!open||locked||singleDigitBusy;
@@ -241,7 +242,7 @@ function singleDigitUpdate(){
  if(singleDigitBusy)msg("singleDigitMessage","Saving your entry...");
  else if(singleDigitFeedback)msg("singleDigitMessage",singleDigitFeedback);
  else if(vc&&serverLocked)msg("singleDigitMessage","Entry: "+singleDigitEntry.number+" • "+singleDigitEntry.stakeVC+" VC • "+singleDigitEntry.status+(singleDigitEntry.payoutVC?" • +"+singleDigitEntry.payoutVC+" VC":""));
- else if(vc&&!open)msg("singleDigitMessage","Waiting for the current round and entry status.");
+ else if(vc&&!open)msg("singleDigitMessage","This round is closed. Wait for the next round.");
  else if(!vc&&singleDigitPick===null&&singleDigitSaved&&singleDigitResultData?.roundId===singleDigitSaved.roundId)
   msg("singleDigitMessage","Your pick: "+singleDigitSaved.digit+" • Result: "+singleDigitResultData.digit+(singleDigitSaved.digit===singleDigitResultData.digit?" • Correct prediction!":" • Not matched"));
  else if(!vc&&singleDigitSaved&&singleDigitPick===null&&!open)msg("singleDigitMessage","Saved pick: "+singleDigitSaved.digit+" • Awaiting confirmed result");
@@ -289,11 +290,11 @@ $("singleDigitConfirm").onclick=async()=>{
   singleDigitBusy=true;singleDigitUpdate();
   try{
    const x=await api('place_entry',{roundId:rid,number:digit,stakeVC:amount,drawMode:'single'});
-   if(x.drawMode!=="single"||x.multiplier!==9||x.resultSource!=="independent")throw Error("Unexpected response; check your game history before retrying");
+   if(x.committed!==true||x.drawMode!=="single"||x.multiplier!==9||x.resultSource!=="independent")throw Error("Unexpected response; check your game history before retrying");
    singleDigitEntry={number:digit,stakeVC:amount,status:"pending",payoutVC:0};singleDigitEntryRound=rid;
    singleDigitFeedback="Entry confirmed: "+digit+" • "+amount+" VC";
-  }catch(e){singleDigitFeedback=e.message;}
-  finally{await Promise.all([refreshWallet(),refreshEntry()]);singleDigitBusy=false;singleDigitUpdate();}
+  }catch(e){singleDigitFeedback="Entry not confirmed: "+e.message;}
+  finally{await Promise.allSettled([refreshWallet(),refreshEntry()]);singleDigitBusy=false;singleDigitUpdate();}
  }else{
   const saved={roundId:round.roundId,digit:singleDigitPick};
   try{localStorage.setItem(singleDigitKey,JSON.stringify(saved));}catch{singleDigitFeedback="Browser storage unavailable.";singleDigitUpdate();return;}
@@ -433,7 +434,7 @@ async function refreshResult(){
 }
 async function refreshWallet(){if(!user)return;try{const p=await api('get_wallet');msg('wallet',p.wallet);walletAvailable=Number.isSafeInteger(p.spendableVC)?p.spendableVC:p.wallet;try{if(sessionStorage.getItem('samratSignupBonusVC')==='1000'){$('signupBonusNotice').classList.remove('hide');sessionStorage.removeItem('samratSignupBonusVC')}}catch{}msg('walletVerificationStatus',p.unverifiedVC>0
   ? `${p.unverifiedVC} VC pending Gift Card verification · ${p.spendableVC} VC available for games`
-  : '');msg('wins',p.wins);msg('losses',p.losses);msg('rounds',p.rounds);$('adminPanel').classList.toggle('hide',!p.isAdmin)}catch(e){msg('walletVerificationStatus','Wallet refresh failed: '+e.message)}}async function refreshEntry(){if(!user)return;const rid=round?.roundId;try{const d=await api('my_entries');if(rid&&round?.roundId===rid&&(!d.roundId||d.roundId===rid)){singleDigitEntry=d.entries.find(x=>x.drawMode==='single')||null;singleDigitEntryRound=rid;singleDigitUpdate();}const visible=d.entries.filter(x=>gameView==='single'?x.drawMode==='single':x.drawMode!=='single');msg('myEntry',visible.length?visible.map(x=>`${x.drawMode==='single'?'Single digit '+x.number:'Number '+fmt2(x.number)} • ${x.stakeVC} VC • ${x.status}${x.payoutVC?(x.status==='lost'?' • Near-Miss Bonus +':' • Won ')+x.payoutVC+' VC':''}`).join(' | '):'No entry this round')}catch(e){singleDigitEntryRound=null;singleDigitUpdate();msg('myEntry','Entry status unavailable: '+e.message)}}async function loadUser(){try{user=await account.get();if(typeof user.email==='string'&&user.email.trim().toLowerCase()==='gauravguptabjr@gmail.com'){window.location.replace('admin-dashboard.html');return;}$('guestPanel').classList.add('hide');$('playerPanel').classList.remove('hide');$('sharedWalletPanel').classList.remove('hide');singleDigitUpdate();msg('userName',user.name||user.email);await Promise.all([refreshWallet(),refreshEntry(),drawRefreshLoyalty()])}catch{user=null;walletAvailable=null;singleDigitEntry=null;singleDigitEntryRound=null;singleDigitFeedback='';singleDigitUpdate();loyaltyData=null;void drawRefreshLoyalty();$('guestPanel').classList.remove('hide');$('playerPanel').classList.add('hide');$('sharedWalletPanel').classList.add('hide');$('adminPanel').classList.add('hide')}}$('guestPlay').onclick=()=>{const guestNumber=readPick('guestPick');if(currentNightInfo().closed)return msg('guestMsg','Night Break. Guest prediction resumes at 9:00 AM IST.');if(guestNumber===null)return msg('guestMsg','Choose a 00–99 number first.');if(!round)return msg('guestMsg','Wait for round to load.');try{localStorage.setItem('samrat_guest_prediction',JSON.stringify({roundId:round.roundId,number:guestNumber}));msg('guestMsg',`Number ${fmt2(guestNumber)} saved on this device for this round.`)}catch{msg('guestMsg','Unable to save on this device')}};$('logout').onclick=async()=>{try{await account.deleteSession({sessionId:'current'});await loadUser()}catch(e){msg('entryMsg',e.message)}};$('submitEntry').onclick=async()=>{
+  : '');msg('wins',p.wins);msg('losses',p.losses);msg('rounds',p.rounds);$('adminPanel').classList.toggle('hide',!p.isAdmin)}catch(e){msg('walletVerificationStatus','Wallet refresh failed: '+e.message)}}async function refreshEntry(){if(!user)return;const rid=round?.roundId;try{const d=await api('my_entries');if(rid&&round?.roundId===rid&&(!d.roundId||d.roundId===rid)){singleDigitEntry=d.entries.find(x=>x.drawMode==='single')||null;singleDigitEntryRound=rid;singleDigitUpdate();}const visible=d.entries.filter(x=>gameView==='single'?x.drawMode==='single':x.drawMode!=='single');msg('myEntry',visible.length?visible.map(x=>`${x.drawMode==='single'?'Single digit '+x.number:'Number '+fmt2(x.number)} • ${x.stakeVC} VC • ${x.status}${x.payoutVC?(x.status==='lost'?' • Near-Miss Bonus +':' • Won ')+x.payoutVC+' VC':''}`).join(' | '):'No entry this round')}catch(e){singleDigitUpdate();msg('myEntry','Entry status unavailable: '+e.message)}}async function loadUser(){try{user=await account.get();if(typeof user.email==='string'&&user.email.trim().toLowerCase()==='gauravguptabjr@gmail.com'){window.location.replace('admin-dashboard.html');return;}$('guestPanel').classList.add('hide');$('playerPanel').classList.remove('hide');$('sharedWalletPanel').classList.remove('hide');singleDigitUpdate();msg('userName',user.name||user.email);await Promise.all([refreshWallet(),refreshEntry(),drawRefreshLoyalty()])}catch{user=null;walletAvailable=null;singleDigitEntry=null;singleDigitEntryRound=null;singleDigitFeedback='';singleDigitUpdate();loyaltyData=null;void drawRefreshLoyalty();$('guestPanel').classList.remove('hide');$('playerPanel').classList.add('hide');$('sharedWalletPanel').classList.add('hide');$('adminPanel').classList.add('hide')}}$('guestPlay').onclick=()=>{const guestNumber=readPick('guestPick');if(currentNightInfo().closed)return msg('guestMsg','Night Break. Guest prediction resumes at 9:00 AM IST.');if(guestNumber===null)return msg('guestMsg','Choose a 00–99 number first.');if(!round)return msg('guestMsg','Wait for round to load.');try{localStorage.setItem('samrat_guest_prediction',JSON.stringify({roundId:round.roundId,number:guestNumber}));msg('guestMsg',`Number ${fmt2(guestNumber)} saved on this device for this round.`)}catch{msg('guestMsg','Unable to save on this device')}};$('logout').onclick=async()=>{try{await account.deleteSession({sessionId:'current'});await loadUser()}catch(e){msg('entryMsg',e.message)}};$('submitEntry').onclick=async()=>{
  if(exactBusy)return;
  const playerNumber=readPick('playerPick');
  if(playerNumber===null)return msg('entryMsg','Choose a number from 00 to 99 first.');
