@@ -223,7 +223,24 @@ async function getDrawTrends(key) {
 }
 
 // Exactly one +10 VC bonus per player per round, only if they had no winning pick.
+// Versioned virtual-point entries: existing entries keep their original payout.
+const draw90Enabled = () => process.env.SAMRAT_DRAW_90_9_ENABLED === "true";
+const isSingleDigitEntry = (entry) => /^s9_[a-f0-9]{30}$/.test(entry.$id || "");
+const isNewExactEntry = (entry) => /^e90_[a-f0-9]{30}$/.test(entry.$id || "");
+function entryMatches(entry, winningNumber) {
+  return entry.selectNumber === (isSingleDigitEntry(entry) ? winningNumber % 10 : winningNumber);
+}
+function entryMultiplier(entry) {
+  return isSingleDigitEntry(entry) ? 9 : isNewExactEntry(entry) ? 90 : 50;
+}
+async function drawEntryExists(id,key) {
+  try { await request("GET",tablePath("game_entries")+"/"+id,key); return true; }
+  catch(e) { if(e.status===404)return false; throw e; }
+}
+
 function nearMissBonus(entry, userEntries, winningNumber) {
+  if(isSingleDigitEntry(entry))return 0;
+  userEntries=userEntries.filter(e=>!isSingleDigitEntry(e));
   if (
     Math.abs(entry.selectNumber - winningNumber) !== 1 ||
     userEntries.some((e) => e.selectNumber === winningNumber)
@@ -496,11 +513,11 @@ async function settleRound(round, key) {
       )
         continue;
 
-      const win = entry.selectNumber === round.winningNumber;
+      const win = entryMatches(entry, round.winningNumber);
       let payout = win
         ? samratIsFreeEntry(entry, round)
           ? FREE_FINALE_WIN_VC
-          : entry.stakeVc * 50
+          : entry.stakeVc * entryMultiplier(entry)
         : 0;
       const p = await profile(entry.userId, key);
       const previousEntries = await rows(
@@ -592,7 +609,7 @@ async function winningUsersForRound(round, key) {
     if (cursor) queries.push({ method: "cursorAfter", values: [cursor] });
     const batch = await rows("game_entries", queries, key);
     for (const entry of batch) {
-      if (entry.selectNumber === round.winningNumber && entry.userId) {
+      if (entryMatches(entry, round.winningNumber) && entry.userId) {
         users.add(entry.userId);
         entries++;
       }
@@ -620,6 +637,7 @@ function drawResultTelegramText(round, stats) {
     "🎯 SAMRAT X-TREME | 20-MIN DRAW RESULT",
     "🕒 Draw ended: " + ended + " IST",
     "🏆 Winning Number: " + String(round.winningNumber).padStart(2, "0"),
+    "Single digit: " + (round.winningNumber % 10),
     "👥 Winning Users: " + stats.winningUsers,
     "🎟 Winning Entries: " + stats.winningEntries,
     "✅ Result settled",
@@ -778,6 +796,10 @@ async function recoverPendingRounds(key, justProcessedRoundId) {
 }
 
 async function placeEntry(user, b, key) {
+  const single=b.drawMode==="single";
+  if(b.drawMode!==undefined&&b.drawMode!=="exact"&&!single)return {ok:false,error:"Unknown draw mode"};
+  const enabled=draw90Enabled();
+  if(single&&!enabled)return {ok:false,error:"Single digit VC entries not active"};
   const current = roundFor(Date.now());
   const night = nightBreakInfo();
   if (night.closed || !roundIsDaytime(current))
@@ -795,7 +817,7 @@ async function placeEntry(user, b, key) {
   if (
     !Number.isInteger(b.number) ||
     b.number < 0 ||
-    b.number > 99 ||
+    b.number > (single ? 9 : 99) ||
     !Number.isSafeInteger(b.stakeVC) ||
     b.stakeVC < 1 ||
     b.stakeVC > MAX_CUSTOM_VC
@@ -814,12 +836,10 @@ async function placeEntry(user, b, key) {
         "Not enough available VC in your wallet for this entry.",
     };
 
-  const id =
-    "e_" +
-    createHash("sha256")
-      .update(user + "|" + current.roundId + "|" + b.number)
-      .digest("hex")
-      .slice(0, 30);
+  const hash=createHash("sha256").update(user+"|"+current.roundId+"|"+(single?"single":b.number)).digest("hex").slice(0,30);
+  const id=(single?"s9_":enabled?"e90_":"e_")+hash;
+  if(!single&&await drawEntryExists((enabled?"e_":"e90_")+hash,key))
+    return {ok:false,error:"Entry already placed for this number"};
 
   const beforeCommit = Date.now();
   const commitRound = roundFor(beforeCommit);
@@ -865,6 +885,8 @@ async function placeEntry(user, b, key) {
     roundId: current.roundId,
     number: b.number,
     stakeVC: b.stakeVC,
+    drawMode:single?'single':'exact',
+    multiplier:single?9:enabled?90:50,
   };
 }
 
@@ -1189,9 +1211,10 @@ async function adminRoundReport(user, b, key) {
     totalStakedVC += stake;
     allPlayerIds.add(entry.userId);
     if (entry.status === "pending") pendingEntries++;
-    const won = entry.selectNumber === winner;
+    const won = entryMatches(entry,winner);
     if (!won) {
       if (
+        !isSingleDigitEntry(entry) &&
         entry.status === "lost" &&
         entry.payoutVc === 10 &&
         Math.abs(entry.selectNumber - winner) === 1
@@ -1210,12 +1233,12 @@ async function adminRoundReport(user, b, key) {
     const payout =
       entry.status === "won" &&
       Number.isSafeInteger(entry.payoutVc) &&
-      (entry.payoutVc === stake * 8 ||
+      ((entryMultiplier(entry)===50 && entry.payoutVc === stake * 8) ||
         (samratIsFreeEntry(entry, round) && entry.payoutVc === 160))
         ? entry.payoutVc
         : samratIsFreeEntry(entry, round)
         ? FREE_FINALE_WIN_VC
-        : stake * 50;
+        : stake * entryMultiplier(entry);
     expectedPayoutVC += payout;
     if (!winners.has(entry.userId))
       winners.set(entry.userId, {
@@ -2873,6 +2896,7 @@ export default async ({ req, res, error }) => {
           (!r || r.status === "open"),
         isMegaFinale: samratIsFinale(current),
         mode: "free_virtual_coins",
+        drawPayouts: { exact: draw90Enabled()?90:50, single:draw90Enabled()?9:null },
       });
     }
 
@@ -3026,6 +3050,8 @@ export default async ({ req, res, error }) => {
 
         groups.get(e.roundId).push({
           number: e.selectNumber,
+          drawMode: isSingleDigitEntry(e)?'single':'exact',
+          multiplier: entryMultiplier(e),
           stakeVC: e.stakeVc,
           payoutVC: e.payoutVc || 0,
           status: e.status,
@@ -3051,7 +3077,7 @@ export default async ({ req, res, error }) => {
       const current = roundFor(Date.now());
       const x = await rows(
         "game_entries",
-        [eq("userId", user), eq("roundId", current.roundId), lim(10)],
+        [eq("userId", user), eq("roundId", current.roundId), lim(100)],
         key
       );
 
@@ -3059,6 +3085,8 @@ export default async ({ req, res, error }) => {
         ok: true,
         entries: x.map((y) => ({
           number: y.selectNumber,
+          drawMode: isSingleDigitEntry(y)?'single':'exact',
+          multiplier: entryMultiplier(y),
           stakeVC: y.stakeVc,
           status: y.status,
           payoutVC: y.payoutVc,
