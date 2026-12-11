@@ -27,8 +27,8 @@ button{padding:12px;border:0;border-radius:10px;background:#6c42a0;color:white;f
 <body>
 <main>
 <!-- SAMRAT_HISTORY_NEAR_MISS_V1 --><h1>SAMRAT X-TREME</h1>
-<p class="sub">NUMBER CHALLENGE • MY HISTORY</p>
-<a class="btn" href="number-draw.html">BACK TO NUMBER CHALLENGE</a>
+<p class="sub" id="historyTitle">NUMBER CHALLENGE • MY HISTORY</p>
+<a class="btn" id="backToGame" href="number-draw.html">BACK TO GAME</a><p><a href="number-history.html?game=exact">00–99 history</a> · <a href="number-history.html?game=single">0–9 history</a></p>
 <div class="card">
 <h2>Last 10 Played Rounds</h2>
 <p class="muted">Virtual coins only. No cash value.</p>
@@ -47,6 +47,9 @@ const functions=new Functions(client);
 const fn="6ae1bcc500208a5a7efb";
 const area=document.getElementById("history");
 const status=document.getElementById("status");
+const gameView=new URLSearchParams(location.search).get("game")==="single"?"single":"exact";
+document.getElementById("historyTitle").textContent=(gameView==="single"?"SINGLE DIGIT 0–9":"NUMBER DRAW 00–99")+" • MY HISTORY";
+document.getElementById("backToGame").href="number-draw.html?game="+gameView;
 
 function element(tag,text,cls){
   const e=document.createElement(tag);
@@ -70,14 +73,15 @@ async function load(){
     const d=JSON.parse(r.responseBody||"{}");
     if(!d.ok)throw Error(d.error||"History unavailable");
 
-    if(!d.rounds.length){
+    const rounds=d.rounds.map(r=>{const entries=r.entries.filter(e=>gameView==="single"?e.drawMode==="single":e.drawMode!=="single");return {...r,entries,spentVC:entries.reduce((n,e)=>n+e.stakeVC,0),wonVC:entries.reduce((n,e)=>n+(e.payoutVC||0),0)}}).filter(r=>r.entries.length);
+    if(!rounds.length){
       status.textContent="No previous entries found.";
       return;
     }
 
-    status.textContent=d.rounds.length+" rounds loaded";
+    status.textContent=rounds.length+" matching rounds loaded (latest 10 combined rounds).";
 
-    for(const round of d.rounds){
+    for(const round of rounds){
       const card=element("section","","card");
       card.appendChild(element("h2",round.roundId));
 
