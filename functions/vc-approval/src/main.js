@@ -224,14 +224,54 @@ async function getDrawTrends(key) {
 
 // Exactly one +10 VC bonus per player per round, only if they had no winning pick.
 // Versioned virtual-point entries: existing entries keep their original payout.
-const draw90Enabled = () => /^(true|1|yes|on)$/i.test(String(process.env.SAMRAT_DRAW_90_9_ENABLED || "").trim());
-const isSingleDigitEntry = (entry) => /^s9_[a-f0-9]{30}$/.test(entry.$id || "");
-const isNewExactEntry = (entry) => /^e90_[a-f0-9]{30}$/.test(entry.$id || "");
-function entryMatches(entry, winningNumber) {
-  return entry.selectNumber === (isSingleDigitEntry(entry) ? winningNumber % 10 : winningNumber);
+// 90x exact entries and independent 9x digit entries use free VC only.
+const draw90Enabled = () => true;
+const SINGLE_RESULT_TABLE="single_draw_results";
+const isIndependentDigitEntry = entry => /^sdi_[a-f0-9]{30}$/.test(entry.$id||"");
+const isLegacyDigitEntry = entry => /^s9_[a-f0-9]{30}$/.test(entry.$id||"");
+const isSingleDigitEntry = entry => isIndependentDigitEntry(entry)||isLegacyDigitEntry(entry);
+const isNewExactEntry = entry => /^e90_[a-f0-9]{30}$/.test(entry.$id||"");
+const validDigit=n=>Number.isInteger(n)&&n>=0&&n<=9;
+function entryMatches(entry, winningNumber, independentDigit=null) {
+  if(isIndependentDigitEntry(entry))return validDigit(independentDigit)&&entry.selectNumber===independentDigit;
+  return entry.selectNumber === (isLegacyDigitEntry(entry) ? winningNumber % 10 : winningNumber);
 }
 function entryMultiplier(entry) {
   return isSingleDigitEntry(entry) ? 9 : isNewExactEntry(entry) ? 90 : 50;
+}
+async function singleResultRow(id,key){
+  const found=await rows(SINGLE_RESULT_TABLE,[eq("$id",id),lim(1)],key);
+  return found[0]||null;
+}
+// Deliberate admin activation: add a row named independent-enable AFTER both deployments.
+async function independentReady(key){
+  try {return (await singleResultRow("independent-enable",key))?.winningNumber===1;}
+  catch(e){if(e.status!==404)console.error("Independent draw readiness: "+e.message);return false;}
+}
+async function readIndependentDigit(roundId,key){
+  try{
+    const row=await singleResultRow(roundId,key);
+    return validDigit(row?.winningNumber)?row.winningNumber:null;
+  }catch(e){if(e.status===404)return null;throw e;}
+}
+async function ensureIndependentDigit(round,key){
+  const start=Date.parse(round.startAt||round.startsAt);
+  const period=roundFor(start);
+  if(!Number.isFinite(start)||period.roundId!==round.roundId||!roundIsDaytime(period)||Date.parse(period.endsAt)>Date.now())throw Error("Independent result requested before round closure");
+  const existing=await readIndependentDigit(round.roundId,key);
+  if(validDigit(existing))return existing;
+  try{
+    const row=await request("POST",tablePath(SINGLE_RESULT_TABLE),key,{
+      rowId:round.roundId,data:{winningNumber:randomInt(0,10)}
+    });
+    if(!validDigit(row.winningNumber))throw Error("Invalid independent result");
+    return row.winningNumber;
+  }catch(e){
+    if(e.status!==409)throw e;
+    const storedDigit=await readIndependentDigit(round.roundId,key);
+    if(!validDigit(storedDigit))throw Error("Independent result not yet readable");
+    return storedDigit;
+  }
 }
 async function drawEntryExists(id,key) {
   const found=await rows("game_entries",[eq("$id",id),lim(1)],key);
@@ -490,7 +530,7 @@ async function samratClaimFinale(user, b, key) {
   };
 }
 
-async function settleRound(round, key) {
+async function settleRound(round, key, independentDigit=undefined) {
   if (!valid(round)) return 0;
   let total = 0;
   const loyaltyUsers = new Set();
@@ -513,7 +553,11 @@ async function settleRound(round, key) {
       )
         continue;
 
-      const win = entryMatches(entry, round.winningNumber);
+      if(isIndependentDigitEntry(entry)&&!validDigit(independentDigit)){
+        try{independentDigit=await ensureIndependentDigit(round,key);}
+        catch(e){console.error("Independent result unavailable; entry remains pending: "+e.message);continue;}
+      }
+      const win = entryMatches(entry, round.winningNumber, independentDigit);
       let payout = win
         ? samratIsFreeEntry(entry, round)
           ? FREE_FINALE_WIN_VC
@@ -543,6 +587,9 @@ async function settleRound(round, key) {
         }),
       ];
 
+      // Unique settlement marker in the same atomic transaction prevents repeat credit.
+      if(isIndependentDigitEntry(entry))operations.push(op("create",SINGLE_RESULT_TABLE,
+        "paid_"+entry.$id.slice(4),{winningNumber:independentDigit}));
       if (!win && payout === 10) {
         const rewardId =
           "nm_" +
@@ -595,7 +642,7 @@ async function settleRound(round, key) {
 }
 
 // One Telegram alert per newly created, settled draw. No schema changes required.
-async function winningUsersForRound(round, key) {
+async function winningUsersForRound(round, key, independentDigit=null) {
   const users = new Set();
   let entries = 0;
   let cursor = null;
@@ -609,7 +656,7 @@ async function winningUsersForRound(round, key) {
     if (cursor) queries.push({ method: "cursorAfter", values: [cursor] });
     const batch = await rows("game_entries", queries, key);
     for (const entry of batch) {
-      if (entryMatches(entry, round.winningNumber) && entry.userId) {
+      if (entryMatches(entry, round.winningNumber, independentDigit) && entry.userId) {
         users.add(entry.userId);
         entries++;
       }
@@ -623,7 +670,7 @@ async function winningUsersForRound(round, key) {
   throw Error("Draw winner count exceeded pagination limit");
 }
 
-function drawResultTelegramText(round, stats) {
+function drawResultTelegramText(round, stats, independentDigit=null) {
   const ended = new Intl.DateTimeFormat("en-IN", {
     timeZone: "Asia/Kolkata",
     day: "2-digit",
@@ -637,7 +684,7 @@ function drawResultTelegramText(round, stats) {
     "🎯 SAMRAT X-TREME | 20-MIN DRAW RESULT",
     "🕒 Draw ended: " + ended + " IST",
     "🏆 Winning Number: " + String(round.winningNumber).padStart(2, "0"),
-    "Single digit: " + (round.winningNumber % 10),
+    "Independent single digit: " + (validDigit(independentDigit)?independentDigit:"not available"),
     "👥 Winning Users: " + stats.winningUsers,
     "🎟 Winning Entries: " + stats.winningEntries,
     "✅ Result settled",
@@ -687,7 +734,17 @@ async function lastResult(key) {
     }
   }
 
-  const settled = valid(r) ? await settleRound(r, key) : 0;
+  let independentDigit=null;
+  if(valid(r)){
+    try{
+      independentDigit=await readIndependentDigit(r.roundId,key);
+      if(!validDigit(independentDigit)&&await independentReady(key))independentDigit=await ensureIndependentDigit(r,key);
+    }catch(e){console.error("Independent result: "+e.message);}
+  }
+  const settled = valid(r) ? await settleRound(r, key, independentDigit) : 0;
+  if(valid(r)&&!validDigit(independentDigit)){
+    try{independentDigit=await readIndependentDigit(r.roundId,key);}catch{}
+  }
   let recovery;
   try {
     recovery = await recoverPendingRounds(key, previous.roundId);
@@ -700,8 +757,8 @@ async function lastResult(key) {
   let drawAlert = null;
   if (created && valid(r)) {
     try {
-      const stats = await winningUsersForRound(r, key);
-      const telegramNotified = await sendVCTelegram(drawResultTelegramText(r, stats));
+      const stats = await winningUsersForRound(r, key, independentDigit);
+      const telegramNotified = await sendVCTelegram(drawResultTelegramText(r, stats, independentDigit));
       drawAlert = { ...stats, telegramNotified };
       if (!telegramNotified) console.error("Draw Telegram alert not delivered: " + r.roundId);
     } catch (e) {
@@ -715,6 +772,8 @@ async function lastResult(key) {
     available: valid(r),
     roundId: previous.roundId,
     winningNumber: valid(r) ? r.winningNumber : null,
+    singleAvailable: validDigit(independentDigit),
+    singleWinningNumber: validDigit(independentDigit)?independentDigit:null,
     settledEntries: settled,
     recovery,
   };
@@ -799,7 +858,7 @@ async function placeEntry(user, b, key) {
   const single=b.drawMode==="single";
   if(b.drawMode!==undefined&&b.drawMode!=="exact"&&!single)return {ok:false,error:"Unknown draw mode"};
   const enabled=draw90Enabled();
-  if(single&&!enabled)return {ok:false,error:"Single digit VC entries not active"};
+  if(single&&!(await independentReady(key)))return {ok:false,error:"Independent digit game not active"};
   const current = roundFor(Date.now());
   const night = nightBreakInfo();
   if (night.closed || !roundIsDaytime(current))
@@ -837,7 +896,8 @@ async function placeEntry(user, b, key) {
     };
 
   const hash=createHash("sha256").update(user+"|"+current.roundId+"|"+(single?"single":b.number)).digest("hex").slice(0,30);
-  const id=(single?"s9_":enabled?"e90_":"e_")+hash;
+  const id=(single?"sdi_":enabled?"e90_":"e_")+hash;
+  if(single&&await drawEntryExists("s9_"+hash,key))return {ok:false,error:"Legacy digit entry already placed in this round"};
   if(!single&&await drawEntryExists((enabled?"e_":"e90_")+hash,key))
     return {ok:false,error:"Entry already placed for this number"};
 
@@ -886,6 +946,7 @@ async function placeEntry(user, b, key) {
     number: b.number,
     stakeVC: b.stakeVC,
     drawMode:single?'single':'exact',
+    resultSource:single?'independent':'exact',
     multiplier:single?9:enabled?90:50,
   };
 }
@@ -1184,6 +1245,8 @@ async function adminRoundReport(user, b, key) {
 
   const selected=all.filter(e=>drawMode==="all"||(drawMode==="single" ? isSingleDigitEntry(e) : !isSingleDigitEntry(e)));
   const winner = round.winningNumber;
+  let independentDigit=null;
+  if(drawMode!=="exact"){try{independentDigit=await readIndependentDigit(roundId,key);}catch(e){return {ok:false,error:"Independent result unavailable: "+e.message};}}
   const allPlayerIds = new Set();
   const winners = new Map();
   const nearMissPlayers = new Set();
@@ -1214,7 +1277,8 @@ async function adminRoundReport(user, b, key) {
     totalStakedVC += stake;
     allPlayerIds.add(entry.userId);
     if (entry.status === "pending") pendingEntries++;
-    const won = entryMatches(entry,winner);
+    if(isIndependentDigitEntry(entry)&&!validDigit(independentDigit)){if(entry.status!=="pending")inconsistencies++;continue;}
+    const won = entryMatches(entry,winner,independentDigit);
     if (!won) {
       if (
         !isSingleDigitEntry(entry) &&
@@ -1278,7 +1342,9 @@ async function adminRoundReport(user, b, key) {
     ok: true,
     roundId,
     drawMode,
-    winningNumber: drawMode==="single"?winner%10:winner,
+    winningNumber: drawMode==="single"?(validDigit(independentDigit)?independentDigit:null):winner,
+    legacyDigitEntries: selected.filter(isLegacyDigitEntry).length,
+    legacyDigitResult: selected.some(isLegacyDigitEntry)?winner%10:null,
     endsAt: round.endsAt,
     totalPlayers: allPlayerIds.size,
     totalEntries: selected.length,
@@ -2900,8 +2966,9 @@ export default async ({ req, res, error }) => {
           (!r || r.status === "open"),
         isMegaFinale: samratIsFinale(current),
         mode: "free_virtual_coins",
-        drawPayouts: { exact: draw90Enabled()?90:50, single:draw90Enabled()?9:null },
-        drawRulesVersion: "90-9-v2",
+        drawPayouts: { exact:90, single:await independentReady(key)?9:null },
+        drawRulesVersion: "independent-90-9-v1",
+        singleResultSource:"independent",
       });
     }
 
@@ -3056,6 +3123,7 @@ export default async ({ req, res, error }) => {
         groups.get(e.roundId).push({
           number: e.selectNumber,
           drawMode: isSingleDigitEntry(e)?'single':'exact',
+          resultSource:isIndependentDigitEntry(e)?'independent':isLegacyDigitEntry(e)?'legacy':'exact',
           multiplier: entryMultiplier(e),
           stakeVC: e.stakeVc,
           payoutVC: e.payoutVc || 0,
@@ -3092,6 +3160,7 @@ export default async ({ req, res, error }) => {
         entries: x.map((y) => ({
           number: y.selectNumber,
           drawMode: isSingleDigitEntry(y)?'single':'exact',
+          resultSource:isIndependentDigitEntry(y)?'independent':isLegacyDigitEntry(y)?'legacy':'exact',
           multiplier: entryMultiplier(y),
           stakeVC: y.stakeVc,
           status: y.status,
