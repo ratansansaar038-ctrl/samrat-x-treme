@@ -235,7 +235,7 @@
   <div class="ticker-move" id="liveTicker">
     <span class="ticker-item"><span class="ticker-dot">●</span>🪙 100% Free Browser Skill Games — Play with Free Virtual Coins!</span>
     <span class="ticker-item"><span class="ticker-dot">●</span>⚡ Speed Tap, Memory X & Math Challenge — Instant Play, No Downloads!</span>
-    <span class="ticker-item"><span class="ticker-dot">●</span>🎯 Number Arena Live Rounds: Every 20 minutes (9 AM–10 PM IST) — Entertainment Only!</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span>🎯 Number Arena Live Rounds: Every 20 minutes (10 AM–1 AM IST) — Entertainment Only!</span>
     <span class="ticker-item"><span class="ticker-dot">●</span>📢 Join @samratxtreme on Telegram for community updates & daily free coin drops!</span>
   </div>
 </div>
@@ -309,7 +309,7 @@
     <div class="timer-box" id="drawCountdown">00:00</div>
   </div>
   <div class="panel hide" id="homeNightBreak" role="status" aria-live="polite" style="text-align:center;border-color:#9869cb;background:linear-gradient(145deg,#201536,#13213e)">
-    <strong style="color:#ffe080">🌙 Night Break (10:00 PM – 9:00 AM IST). Skill games above remain open 24/7!</strong>
+    <strong style="color:#ffe080">🌙 Night Break (1:00 AM – 10:00 AM IST). Skill games above remain open 24/7!</strong>
     <div class="small" style="margin-top:8px">Number Arena reopens in</div>
     <div id="homeNightClock" style="color:#a4ffda;font-size:23px;font-weight:900;font-variant-numeric:tabular-nums">--:--:--</div>
   </div>
@@ -318,7 +318,7 @@
     <a class="skill-card draw" href="number-draw.html?game=exact&amp;v=92">
       <span class="skill-icon">🎯</span>
       <div>
-        <small style="color:#ff9cd2;">● EVERY 20 MINUTES · 9 AM–10 PM IST</small>
+        <small style="color:#ff9cd2;">● EVERY 20 MINUTES · 10 AM–1 AM IST</small>
         <h2>NUMBER ARENA (00–99)</h2>
         <p>Pick 00–99 with Free Virtual Points</p>
         <strong>ENTER FREE ARENA →</strong>
@@ -478,12 +478,12 @@ function startDrawTimer() {
     const now = Date.now();
     const ist = new Date(now + 19800000);
     const hour = ist.getUTCHours(), mins = ist.getUTCMinutes(), secs = ist.getUTCSeconds();
-    const closed = hour >= 22 || hour < 9;
+    const closed = hour >= 1 && hour < 10;
     $('homeDrawLiveBar').classList.toggle('hide', closed);
     $('homeNightBreak').classList.toggle('hide', !closed);
     if (closed) {
       const midnight = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate()) - 19800000;
-      const until = midnight + (hour >= 22 ? 86400000 : 0) + 9 * 3600000 - now;
+      const until = midnight + 10 * 3600000 - now;
       const n = Math.max(0, Math.ceil(until / 1000));
       $('homeNightClock').textContent = `${String(Math.floor(n / 3600)).padStart(2, '0')}:${String(Math.floor((n % 3600) / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
     } else {
