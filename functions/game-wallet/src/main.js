@@ -99,13 +99,13 @@ const IST_OFFSET_MS = 330 * 60 * 1000;
 function nightBreakInfo(nowMs = Date.now()) {
   const local = new Date(nowMs + IST_OFFSET_MS);
   const hour = local.getUTCHours();
-  const closed = hour >= 22 || hour < 9;
+  const closed = hour >= 1 && hour < 10;
   if (!closed) return { closed: false, nextOpensAt: null };
   const localMidnightUTC =
     Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) -
     IST_OFFSET_MS;
   const nextOpenMs =
-    localMidnightUTC + (hour >= 22 ? 86400000 : 0) + 9 * 3600000;
+    localMidnightUTC + 10 * 3600000;
   return { closed: true, nextOpensAt: new Date(nextOpenMs).toISOString() };
 }
 function roundIsDaytime(round) {
@@ -118,6 +118,15 @@ function roundIsDaytime(round) {
     !nightBreakInfo(start).closed &&
     !nightBreakInfo(end - 1).closed
   );
+}
+
+// Historical 9–10 AM entries accepted under the former schedule remain settleable.
+function roundCanRecover(round){
+  if(roundIsDaytime(round))return true;
+  const start=Date.parse(round.startsAt),end=Date.parse(round.endsAt);
+  if(!Number.isFinite(start)||!Number.isFinite(end)||end-start!==ROUND_MS)return false;
+  const a=new Date(start+IST_OFFSET_MS),b=new Date(end-1+IST_OFFSET_MS);
+  return a.getUTCHours()===9&&b.getUTCHours()===9;
 }
 
 function roundFor(t) {
@@ -323,7 +332,7 @@ async function readIndependentDigit(roundId,key){
 async function ensureIndependentDigit(round,key){
   const start=Date.parse(round.startAt||round.startsAt);
   const period=roundFor(start);
-  if(!Number.isFinite(start)||period.roundId!==round.roundId||!roundIsDaytime(period)||Date.parse(period.endsAt)>Date.now())throw Error("Independent result requested before round closure");
+  if(!Number.isFinite(start)||period.roundId!==round.roundId||!roundCanRecover(period)||Date.parse(period.endsAt)>Date.now())throw Error("Independent result requested before round closure");
   const existing=await readIndependentDigit(round.roundId,key);
   if(validDigit(existing))return existing;
   try{
@@ -871,7 +880,7 @@ async function recoverPendingRounds(key, justProcessedRoundId) {
     if (
       round.roundId !== rid ||
       Date.parse(round.endsAt) > cutoff ||
-      !roundIsDaytime(round)
+      !roundCanRecover(round)
     )
       continue;
     candidates.set(rid, round);
@@ -930,7 +939,7 @@ async function placeEntry(user, b, key) {
     return {
       ok: false,
       error:
-        "Night Break (10:00 PM – 9:00 AM IST). Entry opens at 9:00 AM.",
+        "Night Break (1:00 AM – 10:00 AM IST). Entry opens at 10:00 AM.",
       nightBreak: true,
       nextOpensAt: night.nextOpensAt,
     };
