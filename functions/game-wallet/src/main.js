@@ -1408,6 +1408,8 @@ async function adminRoundReport(user, b, key) {
   if (!valid(round))
     return { ok: false, error: "Winning result unavailable for this round" };
 
+  const drawMode=b.drawMode??"all";
+  if(!["all","exact","single"].includes(drawMode))return {ok:false,error:"Invalid report mode"};
   const all = [];
   let cursor = null;
   for (let page = 0; page < 31; page++) {
@@ -1433,6 +1435,7 @@ async function adminRoundReport(user, b, key) {
       return { ok: false, error: "Report pagination limit reached" };
   }
 
+  const selected=all.filter(e=>drawMode==="all"||(drawMode==="single" ? isSingleDigitEntry(e) : !isSingleDigitEntry(e)));
   const winner = round.winningNumber;
   const allPlayerIds = new Set();
   const winners = new Map();
@@ -1448,7 +1451,7 @@ async function adminRoundReport(user, b, key) {
     winningPendingEntries = 0,
     inconsistencies = 0;
 
-  for (const entry of all) {
+  for (const entry of selected) {
     const stake = entry.stakeVc;
     if (
       !Number.isSafeInteger(stake) ||
@@ -1527,10 +1530,11 @@ async function adminRoundReport(user, b, key) {
   return {
     ok: true,
     roundId,
-    winningNumber: winner,
+    drawMode,
+    winningNumber: drawMode==="single"?winner%10:winner,
     endsAt: round.endsAt,
     totalPlayers: allPlayerIds.size,
-    totalEntries: all.length,
+    totalEntries: selected.length,
     totalStakedVC,
     winningPlayers: players.length,
     winningEntries,
