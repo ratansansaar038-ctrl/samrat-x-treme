@@ -30,7 +30,7 @@
 </style><script src="site-visitor.js" defer></script><style>html[data-draw="single"] .exact-only,html[data-draw="exact"] #singleDigitDraw{display:none!important}.draw-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.draw-switch a{padding:12px 6px;border:1px solid #9572bd;border-radius:12px;text-align:center;color:#ffe080;text-decoration:none;font-weight:800}.draw-switch a[aria-current="page"]{background:#ffe080;color:#28153c}.wallet-top{margin:12px 0}#sharedWalletPanel .row{margin-bottom:0!important}</style><script>document.documentElement.dataset.draw=(new URLSearchParams(location.search).get("game")==="single"||location.hash==="#singleDigitDraw")?"single":"exact";</script></head><body><main class="app"><header class="hero"><div class="brand">SAMRAT</div><div class="sub">X-TREME</div><p class="small">VIRTUAL COINS • NO CASH VALUE • NON-WITHDRAWABLE</p></header><nav class="links"><a href="index.html">Home</a><a href="player-profile.html">My Profile</a><a href="referral.html">Referral</a><a href="reward.html">Rewards</a></nav><nav class="draw-switch" aria-label="Choose number game"><a id="exactTab" href="number-draw.html?game=exact&amp;v=92">00–99 DRAW</a><a id="singleTab" href="number-draw.html?game=single&amp;v=92">0–9 DRAW</a></nav><section class="panel hide wallet-top" id="sharedWalletPanel"></section><section class="panel night-banner hide" id="nightBreakBanner" role="status" aria-live="polite"><strong>🌙 Night Break (10:00 PM – 9:00 AM). Next Lucky Draw opens sharply at 9:00 AM IST!</strong><div class="small">Reopens in</div><div class="night-clock" id="nightCountdown">--:--:--</div></section><section class="panel"><div class="flex"><div><h1 id="gameHeading" style="font-size:20px;color:#ffe28a;margin:0 0 10px">Lucky Number Draw — Every 20 Minutes</h1><div class="small" id="roundLabel">Connecting…</div><p class="small" id="payoutStatus" role="status">Checking server rules…</p></div><span class="pill" id="roundStatus">LOADING</span></div><div class="flex"><div class="small">Time left: <strong id="countdown">--:--</strong></div><div class="small">Entries close 1 minute early</div></div></section><section class="panel" id="singleDigitDraw" aria-labelledby="singleDigitTitle" style="scroll-margin-top:16px;border-color:#aa82d4;background:linear-gradient(135deg,#2a1547,#171332)">
 <h2 id="singleDigitTitle" style="font-size:21px;margin:0 0 6px;color:#ffe28a">SINGLE DIGIT DRAW (0–9)</h2>
 <p class="small" id="singleDigitIntro">Free prediction • हर 20 मिनट में एक अंक</p>
-<div class="flex" style="margin:14px 0"><div><div class="small">Last confirmed digit</div><div id="singleDigitResult" style="font-size:36px;font-weight:900;color:#ffe28a">—</div></div><div id="singleDigitRoundStatus" class="small" role="status">Connecting…</div></div>
+<div class="flex" style="margin:14px 0"><div><div class="small">Last confirmed digit</div><div id="singleDigitResult" style="font-size:36px;font-weight:900;color:#ffe28a">—</div><div id="singleResultStatus" class="small" role="status">Checking result…</div><button type="button" id="singleResultRefresh" class="btn secondary">REFRESH RESULT</button></div><div id="singleDigitRoundStatus" class="small" role="status">Connecting…</div></div>
 <p class="small">Choose one digit before entries close.</p>
 <div id="singleDigitButtons" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px" role="group" aria-label="Choose a digit">
 <button type="button" data-digit="0" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">0</button><button type="button" data-digit="1" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">1</button><button type="button" data-digit="2" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">2</button><button type="button" data-digit="3" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">3</button><button type="button" data-digit="4" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">4</button><button type="button" data-digit="5" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">5</button><button type="button" data-digit="6" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">6</button><button type="button" data-digit="7" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">7</button><button type="button" data-digit="8" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">8</button><button type="button" data-digit="9" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">9</button>
@@ -249,12 +249,31 @@ function singleDigitUpdate(){
  else msg("singleDigitMessage",open?"Select a digit to play.":"Waiting for next open round.");
 }
 function singleDigitReceive(d){
- if(!d||d.singleAvailable!==true||!Number.isInteger(d.singleWinningNumber)||d.singleWinningNumber<0||d.singleWinningNumber>9||typeof d.roundId!=="string"){
-  singleDigitResultData=null;msg("singleDigitResult","—");return;
+ const n=d?.singleWinningNumber;
+ if(d?.singleAvailable!==true||!Number.isInteger(n)||n<0||n>9||typeof d.roundId!=="string"){
+  msg("singleResultStatus","Independent result pending or temporarily unavailable. Retrying automatically.");
+  return false;
  }
- singleDigitResultData={roundId:d.roundId,digit:d.singleWinningNumber};
- msg("singleDigitResult",singleDigitResultData.digit);singleDigitUpdate();
+ if(singleDigitResultData&&d.roundId<singleDigitResultData.roundId)return false;
+ singleDigitResultData={roundId:d.roundId,digit:n};
+ msg("singleDigitResult",String(n));
+ msg("singleResultStatus","Verified independent result • "+d.roundId);
+ singleDigitUpdate();
+ return true;
 }
+let singleResultBusy=false;
+async function refreshSingleResult(){
+ if(singleResultBusy)return;
+ singleResultBusy=true;
+ $("singleResultRefresh").disabled=true;
+ try{
+  const d=await api("get_last_result");
+  const received=singleDigitReceive(d);
+  if(received&&user)await Promise.allSettled([refreshWallet(),refreshEntry()]);
+ }catch(e){msg("singleResultStatus","Result check failed: "+e.message);}
+ finally{singleResultBusy=false;$("singleResultRefresh").disabled=false;}
+}
+$("singleResultRefresh").onclick=refreshSingleResult;
 $("singleDigitStake").oninput=()=>{singleDigitFeedback="";singleDigitUpdate();};
 for(const btn of $("singleDigitButtons").querySelectorAll("button"))btn.onclick=()=>{
  if(btn.disabled)return;
@@ -286,7 +305,7 @@ function updateCountdown(){
   const n=currentNightInfo();
   const msUntilEnd=Date.parse(round.endsAt)-n.now;
   if(!n.closed&&msUntilEnd>0)observedLiveRound=round.roundId;
-  if(msUntilEnd<=0&&observedLiveRound===round.roundId)beginSuspense(round.roundId);
+  if(msUntilEnd<=0&&observedLiveRound===round.roundId&&gameView!=='single')beginSuspense(round.roundId);
   $('nightBreakBanner').classList.toggle('hide',!n.closed);
   $('roundStatus').textContent=n.closed?'NIGHT BREAK':round.acceptingEntries?'OPEN':'LOCKED';
   $('submitEntry').disabled=exactBusy||!singleDigitFresh||n.closed||!round.acceptingEntries;
@@ -313,7 +332,7 @@ async function refreshRound(){
     singleDigitFresh=true;
     msg('roundLabel',round.roundId);
     msg('roundStatus',round.acceptingEntries?'OPEN':'LOCKED');
-    if(previous&&previous.roundId!==round.roundId&&observedLiveRound===previous.roundId){
+    if(gameView!=='single'&&previous&&previous.roundId!==round.roundId&&observedLiveRound===previous.roundId){
       beginSuspense(previous.roundId);
     }
     updateCountdown();
@@ -391,6 +410,7 @@ async function showNearMissForRound(roundId,winningNumber){
   }catch{ $('nearMissNotice').classList.add('hide'); }
 }
 async function refreshResult(){
+  if(gameView==='single')return refreshSingleResult();
   try{
     const d=await api('get_last_result');
     if(suspenseRoundId){
@@ -474,4 +494,4 @@ $('voucherRedeemForm').addEventListener('submit', async event => {
     button.disabled = false;
   }
 });
-$('grant').onclick=async()=>{const btn=$('grant');btn.disabled=true;try{const x=await api('grant_coins',{targetUserId:$('targetUser').value.trim(),amount:Number($('coinAmount').value)});msg('adminMsg',`${x.amount} VC added to ${x.targetUserId}`);await refreshWallet()}catch(e){msg('adminMsg',e.message)}finally{btn.disabled=false}};(async()=>{await Promise.all([refreshRound(),refreshResult(),loadUser(),refreshDrawTrends()]);setInterval(updateCountdown,1000);setInterval(async()=>{await refreshRound();await refreshResult();if(user)await Promise.all([refreshWallet(),refreshEntry(),drawRefreshLoyalty()])},30000)})();</script></body></html>
+$('grant').onclick=async()=>{const btn=$('grant');btn.disabled=true;try{const x=await api('grant_coins',{targetUserId:$('targetUser').value.trim(),amount:Number($('coinAmount').value)});msg('adminMsg',`${x.amount} VC added to ${x.targetUserId}`);await refreshWallet()}catch(e){msg('adminMsg',e.message)}finally{btn.disabled=false}};(async()=>{await Promise.all([refreshRound(),refreshResult(),loadUser(),refreshDrawTrends()]);setInterval(updateCountdown,1000);if(gameView==='single')setInterval(refreshSingleResult,15000);setInterval(async()=>{await refreshRound();await refreshResult();if(user)await Promise.all([refreshWallet(),refreshEntry(),drawRefreshLoyalty()])},30000)})();</script></body></html>
