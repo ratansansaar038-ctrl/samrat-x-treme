@@ -168,7 +168,16 @@ async function getReferralAccount(user,key){
   }
   let history=null;
   try{
-    const h=await accountHistory("referrals","referrerUserId",user,key);
+    let h;
+    try{h=await accountHistory("referrals","referrerUserId",user,key);}
+    catch(first){
+      // Older referral tables may lack an index for the combined filter/sort.
+      // Keep the authenticated owner filter and never list unrelated players.
+      const data=await request("GET",tablePath("referrals",[eq("referrerUserId",user),lim(100)]),key);
+      const items=(data.rows||[]).filter(x=>x.referrerUserId===user);
+      items.sort((a,b)=>String(b.createdAt||b.$createdAt||"").localeCompare(String(a.createdAt||a.$createdAt||"")));
+      h={items,total:Number.isSafeInteger(data.total)?data.total:items.length};
+    }
     history={total:h.total,items:h.items.map(x=>({referredUserId:x.referredUserId,Points:safeAccountPoints(x.Points??x.points),createdAt:x.createdAt||x.$createdAt}))};
   }catch(e){console.error("Referral history: "+e.message);}
   return {ok:true,referralCode:code||null,referralPoints:safeAccountPoints(p.referralPoints),history,codeError};
