@@ -92,7 +92,7 @@ async function load(){
         const item=element("div","","entry");
         const label=element(
 "div",
-"Number "+fmt2(entry.number)+
+(entry.drawMode==="single"?"Single digit "+entry.number:"Number "+fmt2(entry.number))+
 " • "+entry.stakeVC+" VC"
         );
         item.appendChild(label);
