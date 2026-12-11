@@ -117,7 +117,7 @@ async function loadWinningReport(roundId){
    if(d.drawMode!==drawMode)throw Error('Separate report requires updated game-wallet deployment.');
    status.textContent='Round '+d.roundId+' · End '+date(d.endsAt)+(d.pendingEntries?' · Settlement pending':' · Settlement checked');
    for(const [label,value] of [
-     ['Winning Number',drawMode==='single'?String(d.winningNumber):fmt2(d.winningNumber)],['Winning Players',d.winningPlayers],
+     ['Winning Number',drawMode==='single'?(Number.isInteger(d.winningNumber)?String(d.winningNumber):'Not available'):fmt2(d.winningNumber)],['Winning Players',d.winningPlayers],
      ['Winning Entries',d.winningEntries],['VC on Winning Number',d.winningStakedVC+' VC'],
      ['Expected VC Reward',d.expectedPayoutVC+' VC'],['Credited VC Reward',d.creditedPayoutVC+' VC'],
      ['Near-Miss Bonus VC',String(d.nearMissPayoutVC??0)+' VC'],
@@ -126,6 +126,7 @@ async function loadWinningReport(roundId){
    ]){
      const card=node('div',null,'metric');card.append(node('small',label),node('strong',String(value)));metrics.append(card);
    }
+   if(drawMode==='single'&&d.legacyDigitEntries)players.append(node('p','Legacy linked entries: '+d.legacyDigitEntries+' · historical result: '+d.legacyDigitResult,'hint'));
    players.append(node('h3','Winning players & VC rewards'));
    if(!d.players?.length)players.append(node('p',d.totalEntries===0?'इस Round में कोई Entry नहीं लगी।':'इस Round में किसी ने Winning Number नहीं चुना।','blank'));
    for(const p of d.players||[]){
