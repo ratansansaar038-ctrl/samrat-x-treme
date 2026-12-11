@@ -227,7 +227,7 @@ async function getDrawTrends(key) {
 }
 
 // Versioned virtual-point entries: existing entries keep their original payout.
-const draw90Enabled = () => process.env.SAMRAT_DRAW_90_9_ENABLED === "true";
+const draw90Enabled = () => /^(true|1|yes|on)$/i.test(String(process.env.SAMRAT_DRAW_90_9_ENABLED || "").trim());
 const isSingleDigitEntry = (entry) => /^s9_[a-f0-9]{30}$/.test(entry.$id || "");
 const isNewExactEntry = (entry) => /^e90_[a-f0-9]{30}$/.test(entry.$id || "");
 function entryMatches(entry, winningNumber) {
@@ -237,8 +237,8 @@ function entryMultiplier(entry) {
   return isSingleDigitEntry(entry) ? 9 : isNewExactEntry(entry) ? 90 : 50;
 }
 async function drawEntryExists(id,key) {
-  try { await request("GET",tablePath("game_entries")+"/"+id,key); return true; }
-  catch(e) { if(e.status===404)return false; throw e; }
+  const found=await rows("game_entries",[eq("$id",id),lim(1)],key);
+  return found.length>0;
 }
 
 function nearMissBonus(entry, userEntries, winningNumber) {
@@ -3923,6 +3923,7 @@ export default async ({ req, res, error }) => {
         isMegaFinale: samratIsFinale(current),
         mode: "free_virtual_coins",
         drawPayouts: { exact: draw90Enabled()?90:50, single:draw90Enabled()?9:null },
+        drawRulesVersion: "90-9-v2",
       });
     }
 
@@ -4152,6 +4153,7 @@ export default async ({ req, res, error }) => {
 
       return send(res, 200, {
         ok: true,
+        roundId: current.roundId,
         entries: x.map((y) => ({
           number: y.selectNumber,
           drawMode: isSingleDigitEntry(y)?'single':'exact',
