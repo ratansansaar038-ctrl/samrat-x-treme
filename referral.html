@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08010f">
 <title>Referral | Samrat X-Treme</title>
-<script src="https://cdn.jsdelivr.net/npm/appwrite@17.0.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@21.4.0"></script>
 
 <style>
 :root{
@@ -260,15 +260,7 @@ footer{
   <div class="message" id="shareMessage"></div>
 </section>
 
-<div class="notice">
-  🔒 <strong>Referral Security Upgrade</strong>
-  <div>
-    Existing referral codes and points are displayed
-    without changing the database.
-    New referral-code creation and point awards
-    require secure backend verification.
-  </div>
-</div>
+<p class="message" style="text-align:center">Invite friends using your link. New referral point bonuses are not available right now.</p>
 
 <section class="card">
   <div class="title">Referral History</div>
@@ -304,7 +296,13 @@ const client = new Appwrite.Client()
   .setProject(PROJECT_ID);
 
 const account = new Appwrite.Account(client);
-const tablesDB = new Appwrite.TablesDB(client);
+const functions = new Appwrite.Functions(client);
+async function api(action){
+  const response=await functions.createExecution({functionId:"6ae1bcc500208a5a7efb",body:JSON.stringify({action}),async:false});
+  const d=JSON.parse(response.responseBody||"{}");
+  if(response.responseStatusCode!==200||!d.ok)throw Error(d.error||"Account data unavailable");
+  return d;
+}
 
 const el = id => document.getElementById(id);
 
@@ -324,74 +322,6 @@ function showAccountMessage(text) {
 
 function showShareMessage(text) {
   el("shareMessage").textContent = text;
-}
-
-async function loadProfile() {
-  let profile = null;
-
-  try {
-    profile = await tablesDB.getRow({
-      databaseId: DATABASE_ID,
-      tableId: PROFILES_TABLE,
-      rowId: currentUser.$id
-    });
-  } catch (error) {
-    console.warn("Direct profile lookup:", error.message);
-  }
-
-  if (!profile) {
-    const response = await tablesDB.listRows({
-      databaseId: DATABASE_ID,
-      tableId: PROFILES_TABLE,
-      queries: [
-        Appwrite.Query.equal("userId", currentUser.$id),
-        Appwrite.Query.limit(2)
-      ]
-    });
-
-    const rows = response.rows || [];
-
-    if (rows.length !== 1) {
-      throw new Error("Profile not uniquely found");
-    }
-
-    profile = rows[0];
-  }
-
-  if (String(profile.userId) !== String(currentUser.$id)) {
-    throw new Error("Profile ownership mismatch");
-  }
-
-  const points = safeNumber(profile.referralPoints);
-  const code = String(profile.referralCode || "").trim();
-
-  el("referralPoints").textContent =
-    points.toLocaleString("en-IN");
-
-  if (code) {
-    el("referralCode").textContent = code;
-
-    const url = new URL("signup.html", window.location.href);
-    url.searchParams.set("ref", code);
-
-    referralLink = url.href;
-
-    el("referralLink").textContent = referralLink;
-    el("copyButton").disabled = false;
-    el("whatsappButton").disabled = false;
-
-    showAccountMessage(
-      "Existing referral code loaded • Read-only mode"
-    );
-  } else {
-    el("referralCode").textContent = "NOT ASSIGNED";
-    el("referralLink").textContent =
-      "Referral code creation is temporarily paused.";
-
-    showAccountMessage(
-      "Your referral code needs secure backend setup."
-    );
-  }
 }
 
 function renderHistory(rows) {
@@ -447,54 +377,6 @@ function renderHistory(rows) {
   });
 }
 
-async function loadReferrals() {
-  const list = el("historyList");
-
-  try {
-    const response = await tablesDB.listRows({
-      databaseId: DATABASE_ID,
-      tableId: REFERRALS_TABLE,
-      queries: [
-        Appwrite.Query.equal(
-          "referrerUserId",
-          currentUser.$id
-        ),
-        Appwrite.Query.limit(100)
-      ]
-    });
-
-    const rows = (response.rows || [])
-      .filter(item =>
-        String(item.referrerUserId) ===
-        String(currentUser.$id)
-      );
-
-    rows.sort((a, b) => {
-      const first = new Date(
-        a.createdAt || a.$createdAt || 0
-      ).getTime();
-
-      const second = new Date(
-        b.createdAt || b.$createdAt || 0
-      ).getTime();
-
-      return second - first;
-    });
-
-    el("totalReferrals").textContent =
-      rows.length.toLocaleString("en-IN");
-
-    renderHistory(rows);
-
-  } catch (error) {
-    console.error("Referral history error:", error);
-
-    el("totalReferrals").textContent = "—";
-    list.textContent =
-      "Referral history unavailable. Please try again.";
-  }
-}
-
 async function copyReferralLink() {
   if (!referralLink) return;
 
@@ -545,30 +427,30 @@ el("whatsappButton").addEventListener(
   shareWhatsApp
 );
 
-async function start() {
-  try {
-    currentUser = await account.get();
-  } catch {
-    window.location.replace("login.html");
-    return;
+async function start(){
+  try{
+    const d=await api("get_referral_account");
+    el("referralPoints").textContent=safeNumber(d.referralPoints).toLocaleString("en-IN");
+    if(d.referralCode){
+      el("referralCode").textContent=d.referralCode;
+      const url=new URL("signup.html",location.href);url.searchParams.set("ref",d.referralCode);referralLink=url.href;
+      el("referralLink").textContent=referralLink;
+      el("copyButton").disabled=false;el("whatsappButton").disabled=false;showAccountMessage("");
+    }else{
+      el("referralCode").textContent="Unavailable";el("referralLink").textContent="Try again later.";
+      showAccountMessage(d.codeError||"Invite code temporarily unavailable.");
+    }
+    if(d.history&&Array.isArray(d.history.items)){
+      el("totalReferrals").textContent=safeNumber(d.history.total).toLocaleString("en-IN");
+      renderHistory(d.history.items);
+    }else{el("historyList").textContent="Referral history temporarily unavailable.";}
+  }catch(e){
+    showAccountMessage("Unable to load referral details. Please sign in or retry.");
+    el("referralLink").textContent="Unavailable";el("historyList").textContent="Referral history temporarily unavailable.";
+    try{await account.get();}catch{window.location.replace("login.html");}
   }
-
-  try {
-    await loadProfile();
-  } catch (error) {
-    console.error("Referral profile error:", error);
-
-    showAccountMessage(
-      "Unable to load referral profile. No data changed."
-    );
-
-    el("referralCode").textContent = "UNAVAILABLE";
-    el("referralLink").textContent = "Unavailable";
-    el("referralPoints").textContent = "—";
-  }
-
-  await loadReferrals();
 }
+el("accountMessage").setAttribute("role","status");
 
 start();
 </script>
