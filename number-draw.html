@@ -35,12 +35,12 @@
 <div id="singleDigitButtons" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px" role="group" aria-label="Choose a digit">
 <button type="button" data-digit="0" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">0</button><button type="button" data-digit="1" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">1</button><button type="button" data-digit="2" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">2</button><button type="button" data-digit="3" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">3</button><button type="button" data-digit="4" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">4</button><button type="button" data-digit="5" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">5</button><button type="button" data-digit="6" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">6</button><button type="button" data-digit="7" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">7</button><button type="button" data-digit="8" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">8</button><button type="button" data-digit="9" aria-pressed="false" disabled style="min-height:48px;border-radius:12px;border:1px solid #997ac9;background:#342252;color:white;font-size:21px;font-weight:800">9</button>
 </div>
-<div id="singleDigitVCPanel" class="hide">
+<div id="singleDigitVCPanel">
 <label for="singleDigitStake">Virtual coins for this entry (1–100,000 VC)</label>
-<input type="number" id="singleDigitStake" min="1" max="100000" step="1" inputmode="numeric" value="1">
-<p class="small" id="singleDigitPotential">Correct match returns 9 VC total.</p>
+<input type="number" id="singleDigitStake" min="1" max="100000" step="1" inputmode="numeric" value="1" disabled>
+<p class="small" id="singleDigitPotential">Checking server settings…</p>
 </div>
-<button class="btn secondary" type="button" id="singleDigitConfirm" disabled>CONFIRM FREE PICK</button>
+<button class="btn secondary" type="button" id="singleDigitConfirm" disabled>CHECKING SERVER</button>
 <div id="singleDigitMessage" class="status" role="status" aria-live="polite">Select a digit to play.</div>
 <p class="small" id="singleDigitRules">Uses the last digit of the verified 00–99 result, not an independent draw. Your free prediction is saved on this browser only. No VC stake, reward, cash prize or wallet change.</p><a class="small" style="color:#ffe16a" href="number-history.html?game=single">View game history</a>
 </section><section class="panel" id="dailyStreakPanel" aria-live="polite">
@@ -90,7 +90,7 @@
   <button class="btn secondary" id="requestVCBtn">REQUEST VC</button>
   <div class="status" id="vcRequestMsg"></div>
 </div>
-<div class="exact-only"><h3>Choose Winning Number</h3><div class="picker-row"><input id="playerPick" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="00" aria-label="Your lucky number from 00 to 99"><button id="playerRandom" type="button">🎲 Random Lucky Pick</button></div><label for="stake">Virtual coins for this round</label><select id="stake"><option value="1">1 VC</option><option value="10">10 VC</option><option value="100" selected>100 VC</option><option value="200">200 VC</option><option value="500">500 VC</option><option value="custom">Custom amount</option></select><div id="stakeCustomWrap" class="hide"><label for="stakeCustom">Custom VC to play</label><input id="stakeCustom" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="Enter VC (1–100000)"></div><button class="btn" id="submitEntry" disabled>CONFIRM GAME ENTRY</button><p class="small">Multiple different numbers allowed per round. One entry per number. Exact match pays <span id="exactDrawMultiplier">50</span>× VC total. Custom stakes up to 100,000 VC, limited by your available wallet. Pick from 00 to 99.</p></div><div class="status" id="entryMsg"></div><h3>Current Game Entries</h3><a class="btn secondary" id="currentHistoryLink" href="number-history.html?game=exact">MY GAME HISTORY</a><div class="small" id="myEntry">No entry yet</div></section><section class="panel hide" id="adminPanel"><h3>Admin • Allocate Virtual Coins</h3><a class="btn secondary" href="admin-dashboard.html">OPEN ADMIN CONTROL ROOM</a><input id="targetUser" placeholder="Player User ID"><input id="coinAmount" type="number" min="1" max="100000" placeholder="Virtual coins to grant"><button class="btn" id="grant">ADD COINS TO WALLET</button><div class="status" id="adminMsg"></div></section><footer class="small" style="text-align:center">Samrat X-Treme • Entertainment only</footer><section class="panel exact-only" id="aboutLuckyNumberDraw">
+<div class="exact-only"><h3>Choose Winning Number</h3><div class="picker-row"><input id="playerPick" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="00" aria-label="Your lucky number from 00 to 99"><button id="playerRandom" type="button">🎲 Random Lucky Pick</button></div><label for="stake">Virtual coins for this round</label><select id="stake"><option value="1">1 VC</option><option value="10">10 VC</option><option value="100" selected>100 VC</option><option value="200">200 VC</option><option value="500">500 VC</option><option value="custom">Custom amount</option></select><div id="stakeCustomWrap" class="hide"><label for="stakeCustom">Custom VC to play</label><input id="stakeCustom" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="Enter VC (1–100000)"></div><button class="btn" id="submitEntry" disabled>CONFIRM GAME ENTRY</button><p class="small">Multiple different numbers allowed per round. One entry per number. Exact match pays <span id="exactDrawMultiplier">50</span>× VC total. Custom stakes up to 100,000 VC, limited by your available wallet. Pick from 00 to 99.</p></div><div class="status" id="entryMsg" role="status" aria-live="polite" style="overflow-wrap:anywhere"></div><h3>Current Game Entries</h3><a class="btn secondary" id="currentHistoryLink" href="number-history.html?game=exact">MY GAME HISTORY</a><div class="small" id="myEntry">No entry yet</div></section><section class="panel hide" id="adminPanel"><h3>Admin • Allocate Virtual Coins</h3><a class="btn secondary" href="admin-dashboard.html">OPEN ADMIN CONTROL ROOM</a><input id="targetUser" placeholder="Player User ID"><input id="coinAmount" type="number" min="1" max="100000" placeholder="Virtual coins to grant"><button class="btn" id="grant">ADD COINS TO WALLET</button><div class="status" id="adminMsg"></div></section><footer class="small" style="text-align:center">Samrat X-Treme • Entertainment only</footer><section class="panel exact-only" id="aboutLuckyNumberDraw">
 <h2 style="color:#ffe28a">How the free Lucky Number Draw works</h2>
 <p class="small">Samrat X-Treme's main game is a free 00–99 number prediction challenge. Each round has one winning number. New results settle every 20 minutes while the game is open, from 9:00 AM until 10:00 PM India time.</p>
 <h3>Try a free prediction</h3>
@@ -198,7 +198,7 @@ $('freeFinaleButton').onclick=async()=>{
 // Server-backed VC mode when enabled; browser preview otherwise.
 const singleDigitKey="samrat_free_single_digit_v1";
 let singleDigitPick=null,singleDigitFresh=false,singleDigitResultData=null,singleDigitSelectedRound=null;
-let singleDigitSaved=null,singleDigitEntry=null,singleDigitEntryRound=null,singleDigitBusy=false,singleDigitFeedback="";
+let singleDigitSaved=null,singleDigitEntry=null,singleDigitEntryRound=null,singleDigitBusy=false,singleDigitFeedback="",exactBusy=false,walletAvailable=null;
 try{
  const saved=JSON.parse(localStorage.getItem(singleDigitKey)||"null");
  if(saved&&typeof saved.roundId==="string"&&Number.isInteger(saved.digit)&&saved.digit>=0&&saved.digit<=9)singleDigitSaved=saved;
@@ -220,19 +220,19 @@ function singleDigitUpdate(){
  msg('payoutStatus',!serverKnown?'Server update not detected. New payout is not verified.':gameView==='single'?(active?'Server rule: 9× VC total':'9× VC mode not active on server'):'Server rule: '+round.drawPayouts.exact+'× VC total');
  if(singleDigitSelectedRound!==round.roundId){singleDigitPick=null;singleDigitSelectedRound=round.roundId;singleDigitFeedback="";}
  const serverLocked=singleDigitEntryRound===round.roundId&&!!singleDigitEntry;
- const locked=vc?serverLocked:singleDigitSaved?.roundId===round.roundId;
+ const locked=vc&&serverLocked;
  const amount=singleDigitAmount();
  const open=singleDigitOpen()&&(!vc||singleDigitEntryRound===round.roundId);
- $("singleDigitVCPanel").classList.toggle("hide",!vc);
- $("singleDigitStake").disabled=locked||singleDigitBusy;
+ $("singleDigitVCPanel").classList.remove("hide");
+ $("singleDigitStake").disabled=!vc||locked||singleDigitBusy;
  msg("singleDigitIntro",vc?"9× VC total on a correct digit • every 20 minutes":active?"Free preview • Sign in to use your virtual coins":user?"VC mode unavailable • free preview only":"Free prediction • हर 20 मिनट में एक अंक");
  msg("singleDigitRules",vc?"One entry per round. Winning digit is the last digit of the verified 00–99 result. A match returns 9× the entry VC including the original amount. No cash value, purchase or withdrawal.":"Uses the last digit of the verified 00–99 result. Browser preview only: no wallet changes or rewards.");
- msg("singleDigitPotential",amount===null?"Enter a whole VC amount from 1 to 100000.":"Correct match: "+(amount*9).toLocaleString("en-IN")+" VC total.");
- msg("singleDigitConfirm",vc?"CONFIRM VC ENTRY":"CONFIRM FREE PICK");
+ msg("singleDigitPotential",!active?"VC entry temporarily unavailable. Server activation required.":!user?"Sign in to use free VC.":amount===null?"Enter a whole VC amount from 1 to 100000.":"Correct match: "+(amount*9).toLocaleString("en-IN")+" VC total.");
+ msg("singleDigitConfirm",vc?"CONFIRM VC ENTRY":"CONFIRM FREE PREVIEW");
  msg("exactDrawMultiplier",round.drawPayouts?.exact===90?90:50);
  msg("singleDigitRoundStatus",!singleDigitFresh?"Checking round":currentNightInfo().closed?"Night break":open?"OPEN • "+$("countdown").textContent:"PICKS CLOSED / SYNCING");
  for(const btn of $("singleDigitButtons").querySelectorAll("button")){
-  const selected=Number(btn.dataset.digit)===(locked?(vc?singleDigitEntry.number:singleDigitSaved.digit):singleDigitPick);
+  const selected=Number(btn.dataset.digit)===(locked?singleDigitEntry.number:singleDigitPick);
   btn.disabled=!open||locked||singleDigitBusy;
   btn.setAttribute("aria-pressed",String(selected));
   btn.style.background=selected?"#ffe28a":"#342252";btn.style.color=selected?"#271936":"white";
@@ -242,9 +242,9 @@ function singleDigitUpdate(){
  else if(singleDigitFeedback)msg("singleDigitMessage",singleDigitFeedback);
  else if(vc&&serverLocked)msg("singleDigitMessage","Entry: "+singleDigitEntry.number+" • "+singleDigitEntry.stakeVC+" VC • "+singleDigitEntry.status+(singleDigitEntry.payoutVC?" • +"+singleDigitEntry.payoutVC+" VC":""));
  else if(vc&&!open)msg("singleDigitMessage","Waiting for the current round and entry status.");
- else if(!vc&&singleDigitSaved&&singleDigitResultData?.roundId===singleDigitSaved.roundId)
+ else if(!vc&&singleDigitPick===null&&singleDigitSaved&&singleDigitResultData?.roundId===singleDigitSaved.roundId)
   msg("singleDigitMessage","Your pick: "+singleDigitSaved.digit+" • Result: "+singleDigitResultData.digit+(singleDigitSaved.digit===singleDigitResultData.digit?" • Correct prediction!":" • Not matched"));
- else if(!vc&&singleDigitSaved&&(locked||!open))msg("singleDigitMessage","Saved pick: "+singleDigitSaved.digit+" • Awaiting confirmed result");
+ else if(!vc&&singleDigitSaved&&singleDigitPick===null&&!open)msg("singleDigitMessage","Saved pick: "+singleDigitSaved.digit+" • Awaiting confirmed result");
  else if(singleDigitPick!==null)msg("singleDigitMessage","Selected: "+singleDigitPick+". Confirm your entry.");
  else msg("singleDigitMessage",open?"Select a digit to play.":"Waiting for next open round.");
 }
@@ -264,6 +264,7 @@ $("singleDigitConfirm").onclick=async()=>{
  if(singleDigitVCMode()){
   const amount=singleDigitAmount(),rid=round.roundId,digit=singleDigitPick;
   if(amount===null)return;
+  if(walletAvailable!==null&&amount>walletAvailable){singleDigitFeedback="Not enough available VC.";singleDigitUpdate();return;}
   singleDigitBusy=true;singleDigitUpdate();
   try{
    const x=await api('place_entry',{roundId:rid,number:digit,stakeVC:amount,drawMode:'single'});
@@ -275,7 +276,7 @@ $("singleDigitConfirm").onclick=async()=>{
  }else{
   const saved={roundId:round.roundId,digit:singleDigitPick};
   try{localStorage.setItem(singleDigitKey,JSON.stringify(saved));}catch{singleDigitFeedback="Browser storage unavailable.";singleDigitUpdate();return;}
-  singleDigitSaved=saved;singleDigitUpdate();
+  singleDigitSaved=saved;singleDigitFeedback="Free preview saved: "+saved.digit+" • no VC deducted. You may change your preview before closing.";singleDigitUpdate();
  }
 };
 function updateCountdown(){
@@ -286,7 +287,7 @@ function updateCountdown(){
   if(msUntilEnd<=0&&observedLiveRound===round.roundId)beginSuspense(round.roundId);
   $('nightBreakBanner').classList.toggle('hide',!n.closed);
   $('roundStatus').textContent=n.closed?'NIGHT BREAK':round.acceptingEntries?'OPEN':'LOCKED';
-  $('submitEntry').disabled=n.closed||!round.acceptingEntries;
+  $('submitEntry').disabled=exactBusy||!singleDigitFresh||n.closed||!round.acceptingEntries;
   $('guestPlay').disabled=n.closed;
   for(const id of ['playerPick','guestPick','playerRandom','guestRandom'])$(id).disabled=n.closed;
   if(n.closed){$('nightCountdown').textContent=clockHHMMSS(n.nextOpen-n.now);$('countdown').textContent='--:--';}
@@ -408,9 +409,26 @@ async function refreshResult(){
     }
   }catch(e){if(!suspenseRoundId)msg('lastRound',e.message);}
 }
-async function refreshWallet(){if(!user)return;try{const p=await api('get_wallet');msg('wallet',p.wallet);try{if(sessionStorage.getItem('samratSignupBonusVC')==='1000'){$('signupBonusNotice').classList.remove('hide');sessionStorage.removeItem('samratSignupBonusVC')}}catch{}msg('walletVerificationStatus',p.unverifiedVC>0
+async function refreshWallet(){if(!user)return;try{const p=await api('get_wallet');msg('wallet',p.wallet);walletAvailable=Number.isSafeInteger(p.spendableVC)?p.spendableVC:p.wallet;try{if(sessionStorage.getItem('samratSignupBonusVC')==='1000'){$('signupBonusNotice').classList.remove('hide');sessionStorage.removeItem('samratSignupBonusVC')}}catch{}msg('walletVerificationStatus',p.unverifiedVC>0
   ? `${p.unverifiedVC} VC pending Gift Card verification · ${p.spendableVC} VC available for games`
-  : '');msg('wins',p.wins);msg('losses',p.losses);msg('rounds',p.rounds);$('adminPanel').classList.toggle('hide',!p.isAdmin)}catch(e){msg('entryMsg',e.message)}}async function refreshEntry(){if(!user)return;const rid=round?.roundId;try{const d=await api('my_entries');if(rid&&round?.roundId===rid){singleDigitEntry=d.entries.find(x=>x.drawMode==='single')||null;singleDigitEntryRound=rid;singleDigitUpdate();}const visible=d.entries.filter(x=>gameView==='single'?x.drawMode==='single':x.drawMode!=='single');msg('myEntry',visible.length?visible.map(x=>`${x.drawMode==='single'?'Single digit '+x.number:'Number '+fmt2(x.number)} • ${x.stakeVC} VC • ${x.status}${x.payoutVC?(x.status==='lost'?' • Near-Miss Bonus +':' • Won ')+x.payoutVC+' VC':''}`).join(' | '):'No entry this round')}catch(e){msg('myEntry',e.message)}}async function loadUser(){try{user=await account.get();if(typeof user.email==='string'&&user.email.trim().toLowerCase()==='gauravguptabjr@gmail.com'){window.location.replace('admin-dashboard.html');return;}$('guestPanel').classList.add('hide');$('playerPanel').classList.remove('hide');$('sharedWalletPanel').classList.remove('hide');singleDigitUpdate();msg('userName',user.name||user.email);await Promise.all([refreshWallet(),refreshEntry(),drawRefreshLoyalty()])}catch{user=null;singleDigitEntry=null;singleDigitEntryRound=null;singleDigitFeedback='';singleDigitUpdate();loyaltyData=null;void drawRefreshLoyalty();$('guestPanel').classList.remove('hide');$('playerPanel').classList.add('hide');$('sharedWalletPanel').classList.add('hide');$('adminPanel').classList.add('hide')}}$('guestPlay').onclick=()=>{const guestNumber=readPick('guestPick');if(currentNightInfo().closed)return msg('guestMsg','Night Break. Guest prediction resumes at 9:00 AM IST.');if(guestNumber===null)return msg('guestMsg','Choose a 00–99 number first.');if(!round)return msg('guestMsg','Wait for round to load.');try{localStorage.setItem('samrat_guest_prediction',JSON.stringify({roundId:round.roundId,number:guestNumber}));msg('guestMsg',`Number ${fmt2(guestNumber)} saved on this device for this round.`)}catch{msg('guestMsg','Unable to save on this device')}};$('logout').onclick=async()=>{try{await account.deleteSession({sessionId:'current'});await loadUser()}catch(e){msg('entryMsg',e.message)}};$('submitEntry').onclick=async()=>{const playerNumber=readPick('playerPick');if(currentNightInfo().closed)return msg('entryMsg','Night Break (10 PM–9 AM IST). Try at 9 AM.');if(playerNumber===null)return msg('entryMsg','Choose a number from 00 to 99 first.');if(!round?.acceptingEntries)return msg('entryMsg','Round closed. Wait for next draw.');const btn=$('submitEntry');btn.disabled=true;try{const stakeVC=readVCAmount('stake','stakeCustom');const x=await api('place_entry',{roundId:round.roundId,number:playerNumber,stakeVC});msg('entryMsg',`Entry saved! Number ${fmt2(x.number)}, ${x.stakeVC} VC deducted.`);await Promise.all([refreshWallet(),refreshEntry(),drawRefreshLoyalty()])}catch(e){msg('entryMsg',e.message)}finally{btn.disabled=currentNightInfo().closed||!round?.acceptingEntries}};
+  : '');msg('wins',p.wins);msg('losses',p.losses);msg('rounds',p.rounds);$('adminPanel').classList.toggle('hide',!p.isAdmin)}catch(e){msg('walletVerificationStatus','Wallet refresh failed: '+e.message)}}async function refreshEntry(){if(!user)return;const rid=round?.roundId;try{const d=await api('my_entries');if(rid&&round?.roundId===rid&&(!d.roundId||d.roundId===rid)){singleDigitEntry=d.entries.find(x=>x.drawMode==='single')||null;singleDigitEntryRound=rid;singleDigitUpdate();}const visible=d.entries.filter(x=>gameView==='single'?x.drawMode==='single':x.drawMode!=='single');msg('myEntry',visible.length?visible.map(x=>`${x.drawMode==='single'?'Single digit '+x.number:'Number '+fmt2(x.number)} • ${x.stakeVC} VC • ${x.status}${x.payoutVC?(x.status==='lost'?' • Near-Miss Bonus +':' • Won ')+x.payoutVC+' VC':''}`).join(' | '):'No entry this round')}catch(e){singleDigitEntryRound=null;singleDigitUpdate();msg('myEntry','Entry status unavailable: '+e.message)}}async function loadUser(){try{user=await account.get();if(typeof user.email==='string'&&user.email.trim().toLowerCase()==='gauravguptabjr@gmail.com'){window.location.replace('admin-dashboard.html');return;}$('guestPanel').classList.add('hide');$('playerPanel').classList.remove('hide');$('sharedWalletPanel').classList.remove('hide');singleDigitUpdate();msg('userName',user.name||user.email);await Promise.all([refreshWallet(),refreshEntry(),drawRefreshLoyalty()])}catch{user=null;walletAvailable=null;singleDigitEntry=null;singleDigitEntryRound=null;singleDigitFeedback='';singleDigitUpdate();loyaltyData=null;void drawRefreshLoyalty();$('guestPanel').classList.remove('hide');$('playerPanel').classList.add('hide');$('sharedWalletPanel').classList.add('hide');$('adminPanel').classList.add('hide')}}$('guestPlay').onclick=()=>{const guestNumber=readPick('guestPick');if(currentNightInfo().closed)return msg('guestMsg','Night Break. Guest prediction resumes at 9:00 AM IST.');if(guestNumber===null)return msg('guestMsg','Choose a 00–99 number first.');if(!round)return msg('guestMsg','Wait for round to load.');try{localStorage.setItem('samrat_guest_prediction',JSON.stringify({roundId:round.roundId,number:guestNumber}));msg('guestMsg',`Number ${fmt2(guestNumber)} saved on this device for this round.`)}catch{msg('guestMsg','Unable to save on this device')}};$('logout').onclick=async()=>{try{await account.deleteSession({sessionId:'current'});await loadUser()}catch(e){msg('entryMsg',e.message)}};$('submitEntry').onclick=async()=>{
+ if(exactBusy)return;
+ const playerNumber=readPick('playerPick');
+ if(playerNumber===null)return msg('entryMsg','Choose a number from 00 to 99 first.');
+ if(!singleDigitOpen())return msg('entryMsg','Round closed or syncing. Refresh.');
+ const rid=round.roundId;
+ let stakeVC;
+ try{stakeVC=readVCAmount('stake','stakeCustom');}catch(e){return msg('entryMsg',e.message);}
+ if(walletAvailable!==null&&stakeVC>walletAvailable)return msg('entryMsg','Not enough available VC.');
+ exactBusy=true;updateCountdown();
+ msg('entryMsg','Submitting number '+fmt2(playerNumber)+' • '+stakeVC+' VC…');
+ try{
+  const x=await api('place_entry',{roundId:rid,number:playerNumber,stakeVC,drawMode:'exact'});
+  if(!x.committed)throw Error('Server did not confirm this entry. Check current entries.');
+  msg('entryMsg','Confirmed: '+fmt2(x.number)+' • '+x.stakeVC+' VC deducted.');
+ }catch(e){msg('entryMsg','Entry not confirmed: '+e.message+' — check current entries before retrying.');}
+ finally{await Promise.allSettled([refreshWallet(),refreshEntry(),drawRefreshLoyalty()]);exactBusy=false;updateCountdown();}
+};
 $('requestVCBtn').onclick=async()=>{
   const btn=$('requestVCBtn');
   btn.disabled=true;
