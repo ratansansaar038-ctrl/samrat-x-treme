@@ -191,6 +191,54 @@ async function getReferralAccount(user,key){
   }catch(e){console.error("Referral history: "+e.message);}
   return {ok:true,referralCode:code||null,referralPoints:safeAccountPoints(p.referralPoints),history,codeError};
 }
+const SKILL_REWARD_POINTS=100;
+const SKILL_REDEEM_CODE="SKILL_REWARD_REDEEM";
+const skillRewardId=(user,game)=>"sr_"+createHash("sha256").update(user+"|"+game).digest("hex").slice(0,30);
+const skillRewardGame=game=>game==="memory_x"||game==="memory_x_24"?"memory":game;
+function skillRewardEligible(game,verified,events){
+  if(game==="speed_tap")return verified.score>=100&&verified.hits>=10;
+  if(game==="memory_x_24")return verified.score===12;
+  if(game==="memory_x")return verified.score===8;
+  if(game==="math_challenge")return events.length===10&&verified.score>=8;
+  return false;
+}
+async function awardSkillReward(user,game,verified,events,key){
+  if(!skillRewardEligible(game,verified,events))return 0;
+  const category=skillRewardGame(game),id=skillRewardId(user,category);
+  if(await samratGetLedger(id,key))return 0;
+  const p=await profile(user,key);
+  try{
+    await transact(key,[
+      op("create","voucher_redemptions",id,{code:"SKILL_POINTS_"+category.toUpperCase(),userId:user,coins:SKILL_REWARD_POINTS}),
+      op("increment","user_profiles",p.$id,{column:"rewardPoints",value:SKILL_REWARD_POINTS,max:900000000})
+    ]);
+    return SKILL_REWARD_POINTS;
+  }catch(e){if(e.status===409&&await samratGetLedger(id,key))return 0;throw e;}
+}
+async function redeemSkillPoints(user,b,key){
+  const token=typeof b.requestId==="string"?b.requestId:"";
+  if(!/^[a-f0-9]{32}$/.test(token))return {ok:false,error:"Invalid redemption request"};
+  const id="sp_"+createHash("sha256").update(user+"|"+token).digest("hex").slice(0,30);
+  const existing=await samratGetLedger(id,key);
+  if(existing)return {ok:true,coinsAdded:100,alreadyProcessed:true};
+  const p=await profile(user,key);
+  if(safeAccountPoints(p.rewardPoints)<100)return {ok:false,error:"You need at least 100 reward points"};
+  try{
+    await transact(key,[
+      op("create","voucher_redemptions",id,{code:SKILL_REDEEM_CODE,userId:user,coins:100}),
+      op("decrement","user_profiles",p.$id,{column:"rewardPoints",value:100,min:0}),
+      op("increment","user_profiles",p.$id,{column:"wallet",value:100,max:900000000})
+    ]);
+    return {ok:true,coinsAdded:100};
+  }catch(e){
+    if(e.status===409){
+      if(await samratGetLedger(id,key))return {ok:true,coinsAdded:100,alreadyProcessed:true};
+      return {ok:false,error:"Points changed. Refresh and try again."};
+    }
+    throw e;
+  }
+}
+
 async function getRewardAccount(user,key){
   const p=await profile(user,key);
   let history=null;
@@ -198,7 +246,17 @@ async function getRewardAccount(user,key){
     const h=await accountHistory("reward_claims","userId",user,key);
     history=h.items.map(x=>({rewardName:x.rewardName||"Reward Claim",status:x.status,pointUsed:safeAccountPoints(x.pointUsed),claimedAt:x.claimedAt||x.$createdAt}));
   }catch(e){console.error("Reward history: "+e.message);}
-  return {ok:true,rewardPoints:safeAccountPoints(p.rewardPoints),referralPoints:safeAccountPoints(p.referralPoints),history,claimsEnabled:false};
+  let redemptionHistory=null;
+  try{
+    const list=await rows("voucher_redemptions",[eq("userId",user),eq("code",SKILL_REDEEM_CODE),lim(100)],key);
+    redemptionHistory=list.filter(x=>x.userId===user&&x.code===SKILL_REDEEM_CODE).map(x=>({rewardName:"100 Free VC",status:"APPROVED",pointUsed:100,claimedAt:x.$createdAt}));
+    redemptionHistory.sort((a,b)=>String(b.claimedAt).localeCompare(String(a.claimedAt)));
+  }catch(e){console.error("Points redemption history: "+e.message);}
+  const achievements={};
+  await Promise.all(["speed_tap","memory","math_challenge"].map(async g=>{
+    try{achievements[g]=!!(await samratGetLedger(skillRewardId(user,g),key));}catch{achievements[g]=null;}
+  }));
+  return {ok:true,rewardPoints:safeAccountPoints(p.rewardPoints),referralPoints:safeAccountPoints(p.referralPoints),history,redemptionHistory,achievements,claimsEnabled:true};
 }
 const REFERRAL_BONUS_VC=200;
 async function recordNewReferral(user,input,key,authUser){
@@ -3632,11 +3690,15 @@ async function finishGame(user, b, key) {
     throw e;
   }
 
+  let rewardPointsEarned=0,rewardPending=false;
+  try{rewardPointsEarned=await awardSkillReward(user,session.gameid,verified,b.events,key);}
+  catch(e){console.error("Skill reward unavailable: "+e.message);rewardPending=true;}
   return {
     ok: true,
     verified: true,
     gameid: session.gameid,
     ...verified,
+    rewardPointsEarned,rewardPending,
   };
 }
 
@@ -3943,6 +4005,7 @@ export default async ({ req, res, error }) => {
       "get_wallet",
       "get_referral_account",
       "get_reward_account",
+      "redeem_skill_points",
       "get_round",
       "get_last_result",
       "get_recent_activity",
@@ -4153,6 +4216,7 @@ export default async ({ req, res, error }) => {
 
     if(action==="get_referral_account")return send(res,200,await getReferralAccount(user,key));
     if(action==="get_reward_account")return send(res,200,await getRewardAccount(user,key));
+    if(action==="redeem_skill_points"){const x=await redeemSkillPoints(user,b,key);return send(res,x.ok?200:409,x);}
 
     if (action === "get_wallet") {
       const p = await profile(user, key);
