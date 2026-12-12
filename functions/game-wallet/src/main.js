@@ -178,12 +178,12 @@ async function getReferralAccount(user,key){
   let history=null;
   try{
     let h;
-    try{h=await accountHistory("referrals","referrerUserId",user,key);}
+    try{h=await accountHistory("referrals","refrrerUserId",user,key);}
     catch(first){
       // Older referral tables may lack an index for the combined filter/sort.
       // Keep the authenticated owner filter and never list unrelated players.
-      const data=await request("GET",tablePath("referrals",[eq("referrerUserId",user),lim(100)]),key);
-      const items=(data.rows||[]).filter(x=>x.referrerUserId===user);
+      const data=await request("GET",tablePath("referrals",[eq("refrrerUserId",user),lim(100)]),key);
+      const items=(data.rows||[]).filter(x=>x.refrrerUserId===user);
       items.sort((a,b)=>String(b.createdAt||b.$createdAt||"").localeCompare(String(a.createdAt||a.$createdAt||"")));
       h={items,total:Number.isSafeInteger(data.total)?data.total:items.length};
     }
@@ -211,7 +211,7 @@ async function recordNewReferral(user,input,key){
   if(prior.length)return false;
   const rowId="ref_"+createHash("sha256").update(user).digest("hex").slice(0,30);
   try{
-    await request("POST",tablePath("referrals"),key,{rowId,data:{referrerUserId,referredUserId:user,Points:0}});
+    await request("POST",tablePath("referrals"),key,{rowId,data:{refrrerUserId:referrerUserId,referredUserId:user,referralCode:code,createdAt:new Date().toISOString(),Points:0}});
     return true;
   }catch(e){if(e.status===409)return false;throw e;}
 }
