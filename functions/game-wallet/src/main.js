@@ -187,7 +187,7 @@ async function getReferralAccount(user,key){
       items.sort((a,b)=>String(b.createdAt||b.$createdAt||"").localeCompare(String(a.createdAt||a.$createdAt||"")));
       h={items,total:Number.isSafeInteger(data.total)?data.total:items.length};
     }
-    history={total:h.total,items:h.items.map(x=>({referredUserId:x.referredUserId,Points:safeAccountPoints(x.Points??x.points),createdAt:x.createdAt||x.$createdAt}))};
+    history={total:h.total,items:h.items.map(x=>({referredUserId:x.referredUserId,Points:safeAccountPoints(x.Points??x.points),bonusVC:/^ref_[a-f0-9]{30}$/.test(x.$id||"")&&x.Points===200?200:0,createdAt:x.createdAt||x.$createdAt}))};
   }catch(e){console.error("Referral history: "+e.message);}
   return {ok:true,referralCode:code||null,referralPoints:safeAccountPoints(p.referralPoints),history,codeError};
 }
@@ -200,20 +200,34 @@ async function getRewardAccount(user,key){
   }catch(e){console.error("Reward history: "+e.message);}
   return {ok:true,rewardPoints:safeAccountPoints(p.rewardPoints),referralPoints:safeAccountPoints(p.referralPoints),history,claimsEnabled:false};
 }
-async function recordNewReferral(user,input,key){
+const REFERRAL_BONUS_VC=200;
+async function recordNewReferral(user,input,key,authUser){
   const code=typeof input==="string"?input.trim().toUpperCase():"";
-  if(!/^[A-Z0-9-]{1,32}$/.test(code))return false;
+  if(!/^[A-Z0-9-]{1,32}$/.test(code))return {recorded:false,bonusVC:0};
   const refs=await rows("user_profiles",[eq("referralCode",code),lim(2)],key);
-  if(refs.length!==1||refs[0].userId===user)return false;
+  if(refs.length!==1||refs[0].userId===user)return {recorded:false,bonusVC:0};
   const referrerUserId=refs[0].userId;
-  if(!referrerUserId)return false;
+  if(!referrerUserId)return {recorded:false,bonusVC:0};
   const prior=await rows("referrals",[eq("referredUserId",user),lim(1)],key);
-  if(prior.length)return false;
+  if(prior.length)return {recorded:false,bonusVC:0};
+  // A saved mobile number alone is not proof of verification.
+  let verified=authUser?.emailVerification===true||authUser?.phoneVerification===true;
+  if(!verified&&authUser?.phone){
+    try{verified=await smsOtpService(key).isVerified(user);}catch(e){console.error("Referral verification unavailable: "+e.message);}
+  }
+  const bonusVC=verified?REFERRAL_BONUS_VC:0;
   const rowId="ref_"+createHash("sha256").update(user).digest("hex").slice(0,30);
+  const data={refrrerUserId:referrerUserId,referredUserId:user,referralCode:code,createdAt:new Date().toISOString(),Points:bonusVC};
+  const ops=[op("create","referrals",rowId,data)];
+  if(bonusVC){
+    const referrer=await profile(referrerUserId,key);
+    ops.push(op("increment","user_profiles",referrer.$id,{column:"wallet",value:bonusVC,max:900000000}));
+  }
   try{
-    await request("POST",tablePath("referrals"),key,{rowId,data:{refrrerUserId:referrerUserId,referredUserId:user,referralCode:code,createdAt:new Date().toISOString(),Points:0}});
-    return true;
-  }catch(e){if(e.status===409)return false;throw e;}
+    // Unique referral row and wallet credit succeed together or roll back together.
+    await transact(key,ops);
+    return {recorded:true,bonusVC};
+  }catch(e){if(e.status===409)return {recorded:false,bonusVC:0};throw e;}
 }
 
 async function profile(user, key) {
@@ -4125,12 +4139,13 @@ export default async ({ req, res, error }) => {
         if (e.status !== 409) throw e;
       }
 
-      let referralRecorded=false;
-      if(created&&b.referralCode){try{referralRecorded=await recordNewReferral(user,b.referralCode,key);}catch(e){console.error("New referral not recorded: "+e.message);}}
+      let referralRecorded=false,referralBonusVC=0;
+      if(created&&b.referralCode){try{const referral=await recordNewReferral(user,b.referralCode,key,authUser);referralRecorded=referral.recorded;referralBonusVC=referral.bonusVC;}catch(e){console.error("New referral not recorded: "+e.message);}}
       return send(res, 200, {
         ok: true,
         created,
         referralRecorded,
+        referralBonusVC,
         signupBonusVC: created ? SIGN_UP_BONUS_VC : 0,
         signupBonusLabel: "Sign Up Bonus",
       });
