@@ -227,7 +227,11 @@ footer{
   </div>
 </section>
 
-<section class="card"><div class="title">Rewards</div><p style="font-size:13px;color:var(--muted)">No rewards available to claim right now.</p></section>
+<section class="card"><div class="title">Skill Challenges</div><p style="font-size:13px;color:var(--muted)">Earn 100 reward points once per challenge per account. Sign in for a verified score. Play at your own pace.</p>
+<div class="reward"><h3>⚡ Speed Tap Arena</h3><p>Score 100+ with at least 10 hits in a verified game.</p><div class="row"><span class="points" id="speedReward">100 points</span><a href="speed-tap.html">Play →</a></div></div>
+<div class="reward"><h3>🧠 Memory X</h3><p>Match all 12 pairs within 60 seconds.</p><div class="row"><span class="points" id="memoryReward">100 points</span><a href="memory-x.html">Play →</a></div></div>
+<div class="reward"><h3>🧮 Math Challenge</h3><p>Answer all 10 questions with at least 8 correct.</p><div class="row"><span class="points" id="mathReward">100 points</span><a href="math-challenge.html">Play →</a></div></div></section>
+<section class="card"><div class="title">Redeem Reward Points</div><div class="reward"><h3>100 Points = 100 Free VC</h3><p>Reward points only. VC is free, non-withdrawable and has no cash value.</p><button id="redeemPoints" disabled style="background:#ffe080;color:#24152e;width:100%">REDEEM 100 POINTS</button><p id="redeemStatus" class="message" role="status"></p></div></section>
 
 <section class="card">
   <div class="title">Your Claim History</div>
@@ -262,8 +266,8 @@ const client = new Appwrite.Client()
 
 const account = new Appwrite.Account(client);
 const functions = new Appwrite.Functions(client);
-async function api(action){
-  const response=await functions.createExecution({functionId:"6ae1bcc500208a5a7efb",body:JSON.stringify({action}),async:false});
+async function api(action,extra={}){
+  const response=await functions.createExecution({functionId:"6ae1bcc500208a5a7efb",body:JSON.stringify({action,...extra}),async:false});
   const d=JSON.parse(response.responseBody||"{}");
   if(response.responseStatusCode!==200||!d.ok)throw Error(d.error||"Account data unavailable");
   return d;
@@ -320,6 +324,7 @@ function renderClaim(item) {
   return wrapper;
 }
 
+let redeemEnabled=false,redeeming=false,requestId=null;
 async function start(){
   try{
     const d=await api("get_reward_account");
@@ -327,17 +332,36 @@ async function start(){
     el("referralPoints").textContent=safePoints(d.referralPoints).toLocaleString("en-IN");
     el("totalPoints").textContent=(safePoints(d.rewardPoints)+safePoints(d.referralPoints)).toLocaleString("en-IN");
     showMessage("");
+    redeemEnabled=d.claimsEnabled===true&&safePoints(d.rewardPoints)>=100;
+    el("redeemPoints").disabled=redeeming||!redeemEnabled;
+    for(const [game,id] of [["speed_tap","speedReward"],["memory","memoryReward"],["math_challenge","mathReward"]]){
+      el(id).textContent=d.achievements?.[game]===true?"✓ Earned":d.achievements?.[game]===false?"100 points":"Status unavailable";
+    }
     const list=el("claimHistory");list.replaceChildren();
-    if(!Array.isArray(d.history)){list.textContent="Claim history temporarily unavailable.";return;}
-    if(!d.history.length){list.textContent="No reward claims yet.";return;}
-    d.history.forEach(item=>list.appendChild(renderClaim(item)));
+    const records=[...(Array.isArray(d.history)?d.history:[]),...(Array.isArray(d.redemptionHistory)?d.redemptionHistory:[])];
+    records.sort((a,b)=>String(b.claimedAt||"").localeCompare(String(a.claimedAt||"")));
+    records.forEach(item=>list.appendChild(renderClaim(item)));
+    if(!Array.isArray(d.history)||!Array.isArray(d.redemptionHistory))list.append(document.createTextNode("Some claim history is unavailable."));
+    else if(!records.length)list.textContent="No reward claims yet.";
   }catch(e){
+    redeemEnabled=false;el("redeemPoints").disabled=true;
     showMessage("Unable to load points. Please sign in or retry.");
     el("claimHistory").textContent="Claim history temporarily unavailable.";
     try{await account.get();}catch{window.location.replace("login.html");}
   }
 }
 el("message").setAttribute("role","status");
+el("redeemPoints").addEventListener("click",async()=>{
+  if(redeeming||!redeemEnabled)return;
+  redeeming=true;el("redeemPoints").disabled=true;
+  try{
+    if(!requestId)requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
+    const d=await api("redeem_skill_points",{requestId});
+    el("redeemStatus").textContent=d.alreadyProcessed?"Redemption already completed.":"100 free VC credited to your wallet.";
+    requestId=null;
+  }catch(e){el("redeemStatus").textContent=e.message||"Please retry.";}
+  finally{redeeming=false;await start();}
+});
 
 start();
 </script>
