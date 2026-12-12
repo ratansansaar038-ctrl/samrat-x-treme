@@ -3359,20 +3359,34 @@ function shuffle(items) {
   return a;
 }
 
-function makeMathQuestion() {
-  const a = randomInt(1, 16),
-    b = randomInt(1, 13),
-    kind = randomInt(3);
-  const answer = kind === 0 ? a + b : kind === 1 ? a * b : Math.abs(a - b);
-  const label =
-    kind === 0
-      ? a + " + " + b + " = ?"
-      : kind === 1
-      ? a + " × " + b + " = ?"
-      : Math.max(a, b) + " − " + Math.min(a, b) + " = ?";
-  const options = new Set([answer]);
-  while (options.size < 4) options.add(Math.max(0, answer + randomInt(17) - 8));
-  return { label, options: shuffle([...options]), answer };
+function makeMathQuestion(kind) {
+  let label, answer;
+  if (kind === 0) {
+    const a=randomInt(35,100), b=randomInt(18,95);
+    if(randomInt(2)===0){answer=a+b;label=a+" + "+b+" = ?";}
+    else{answer=Math.abs(a-b);label=Math.max(a,b)+" − "+Math.min(a,b)+" = ?";}
+  } else if (kind === 1) {
+    const a=randomInt(12,30),b=randomInt(4,13);
+    answer=a*b;label=a+" × "+b+" = ?";
+  } else if (kind === 2) {
+    const a=randomInt(3,13),b=randomInt(12,36);
+    answer=b;label=(a*b)+" ÷ "+a+" = ?";
+  } else if (kind === 3) {
+    const rates=[10,20,25,50,75],p=rates[randomInt(rates.length)],n=20*randomInt(3,13);
+    answer=p*n/100;label=p+"% of "+n+" = ?";
+  } else {
+    const a=randomInt(8,41),b=randomInt(3,13),c=randomInt(3,10);
+    if(randomInt(2)===0){answer=a+b*c;label=a+" + "+b+" × "+c+" = ?";}
+    else{answer=(a+b)*c;label="("+a+" + "+b+") × "+c+" = ?";}
+  }
+  const step=answer>=100?5:1;
+  const candidates=[];
+  for(let i=-8;i<=8;i++)if(i!==0&&answer+i*step>=0)candidates.push(answer+i*step);
+  const options=shuffle([answer,...shuffle(candidates).slice(0,3)]);
+  return {label,options,answer};
+}
+function makeMathRound(){
+  return shuffle([0,0,1,1,2,2,3,3,4,4]).map(kind=>makeMathQuestion(kind));
 }
 
 function verifyMath(questions, events, elapsedMs) {
@@ -3435,7 +3449,7 @@ async function startGame(user, b, key) {
       deck: shuffle([...oldSymbols, ...oldSymbols]),
     };
   } else if (gameId === "math_challenge") {
-    challenge = { questions: Array.from({ length: 10 }, makeMathQuestion) };
+    challenge = { questions: makeMathRound() };
   } else {
     challenge = {
       targets: Array.from({ length: 500 }, () => randomInt(9)),
