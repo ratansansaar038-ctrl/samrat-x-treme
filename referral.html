@@ -260,7 +260,7 @@ footer{
   <div class="message" id="shareMessage"></div>
 </section>
 
-<p class="message" style="text-align:center">Invite friends using your link. New referral point bonuses are not available right now.</p>
+<p class="message" style="text-align:center">Invite a friend: receive 200 free VC in your wallet for a new account verified at signup using your link.</p>
 
 <section class="card">
   <div class="title">Referral History</div>
@@ -369,8 +369,8 @@ function renderHistory(rows) {
     points.className = "history-points";
 
     points.textContent =
-      "+" + safeNumber(item.Points).toLocaleString("en-IN")
-      + " pts";
+      "+" + safeNumber(item.bonusVC||item.Points).toLocaleString("en-IN")
+      + (item.bonusVC ? " VC" : " pts");
 
     wrapper.append(left, points);
     list.appendChild(wrapper);
