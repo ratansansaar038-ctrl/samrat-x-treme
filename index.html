@@ -240,8 +240,24 @@
       00–99 में नंबर चुनो, हर 20 मिनट में ड्रॉ। सही नंबर पर 90× वर्चुअल कॉइन्स। बिल्कुल मुफ्त।
     </p>
     <a class="btn green-btn" id="heroPlay" style="font-size:19px;padding:16px" href="number-draw.html?game=exact&amp;v=160">अभी फ्री खेलो →</a>
+    <p class="small" style="margin:5px 0">रोज सुबह 10 बजे से रात 1 बजे तक (IST) • पहला Result 10:20 AM</p>
     <p class="small" style="margin:5px 0">Browser में खेलें • ऐप जरूरी नहीं • 18+ only</p>
+    <div class="row hide" id="guestAccountLinks"><a class="btn secondary" href="signup.html">CREATE FREE ACCOUNT</a><a class="btn secondary" href="login.html">LOGIN</a></div>
   </header>
+
+  <section class="panel hide" id="signedPanel">
+    <div class="flex">
+      <div>
+        <h3>Welcome back!</h3>
+        <div id="signedName" class="small"></div>
+        <div id="walletSummary" style="color:#89ffb4; font-weight:800; font-size:13px; margin-top:4px;">Wallet: Loading...</div>
+      </div>
+      <button class="btn secondary" style="width:auto" id="logout">
+        LOG OUT
+      </button>
+    </div>
+    <div class="status" id="signedMsg"></div>
+  </section>
 
   <!-- NUMBER DRAW TIMER -->
   <div class="live-bar" id="homeDrawLiveBar">
@@ -265,16 +281,9 @@
   </section>
   <a class="btn tg-btn" href="https://t.me/samratxtreme" target="_blank" rel="noopener">📢 Result alerts के लिए Telegram join करो</a>
 
-  <section class="skill-grid" aria-label="Number Arena">
-    <a class="skill-card draw" href="number-draw.html?game=exact&amp;v=92">
-      <span class="skill-icon">🎯</span>
-      <div>
-        <small style="color:#ff9cd2;">● EVERY 20 MINUTES · 10 AM–1 AM IST</small>
-        <h2>NUMBER ARENA (00–99)</h2>
-        <p>Pick 00–99 with Free Virtual Points</p>
-        <strong>ENTER FREE ARENA →</strong>
-      </div>
-    </a>
+  <details class="panel" id="otherGames">
+    <summary style="cursor:pointer;font-weight:900;color:#ffe080;font-size:17px">और Games देखें ▾</summary>
+    <section class="skill-grid" aria-label="Other games">
     <a class="skill-card draw" href="number-draw.html?game=single&amp;v=92">
       <span class="skill-icon">🔢</span>
       <div>
@@ -284,24 +293,7 @@
         <strong>TRY FREE →</strong>
       </div>
     </a>
-  </section>
-
-
-  <!-- Public leaderboard: server-verified skill scores, not private wallet balances. -->
-  <section class="panel" id="homeTopPlayers" aria-labelledby="homeTopPlayersHeading">
-    <h3 id="homeTopPlayersHeading">🏆 Top Players • Live Rankings</h3>
-    <p class="small">Top 3 verified skill-game scores • Skill Challenge rewards available.</p>
-    <div class="top-board-tabs" role="group" aria-label="Choose ranking game">
-      <button id="homeBoardSpeed" type="button" aria-pressed="true">⚡ Speed Tap</button>
-      <button id="homeBoardMemory" type="button" aria-pressed="false">🧠 Memory X</button>
-      <button id="homeBoardMath" type="button" aria-pressed="false">🔢 Math</button>
-    </div>
-    <div id="homeTopPlayersList" class="small" aria-live="polite">Select a game to view verified rankings.</div>
-    <a href="player-profile.html" class="btn secondary">VIEW TOP 10 &amp; MY RANK →</a>
-    <p class="small">Verified game scores only • No cash prizes • Rankings are not based on VC wallet balances.</p>
-  </section>
-
-  <!-- SKILL GAMES FIRST (MAINSTREAM AD POLICY FRIENDLY) -->
+    </section>
   <section class="skill-grid" aria-label="Skill games">
     <a class="skill-card speed" href="speed-tap.html">
       <span class="skill-icon">⚡</span>
@@ -334,28 +326,15 @@
     </a>
   </section>
 
-  <section class="panel" id="freeVcPanel" style="text-align:center; border: 1px solid #5cff9d;">
-    <h3 style="color:#89ffb4; margin-bottom:4px;">🪙 100% FREE VIRTUAL COINS</h3>
-    <p class="small">Play all games using free virtual points. Coins are strictly for in-game entertainment and carry zero monetary value.</p>
-    <p class="small">No real-money deposits, paid purchases, or cash withdrawals.</p>
-    <a class="btn green-btn" href="#authPanel">NEW PLAYER? CREATE FREE ACCOUNT →</a>
-    <a class="btn secondary" href="number-draw.html">Already joined? Open Lucky Number Draw →</a>
-  </section>
 
-  <section class="panel" id="freeGameGuides" aria-labelledby="freeGameGuidesHeading">
-    <h3 id="freeGameGuidesHeading">📘 How to Play Free Skill Games</h3>
-    <p class="small">Sharpen your reflexes in Speed Tap, train your focus in Memory X, solve fast equations in Math Challenge, or join our 20-minute virtual Number Arena rounds.</p>
-    <div class="links" aria-label="Free game guides">
-      <a href="speed-tap-arena.html">⚡ Speed Tap guide</a>
-      <a href="memory-x-challenge.html">🧠 Memory X guide</a>
-      <a href="math-challenge-guide.html">🔢 Math Challenge guide</a>
-    </div>
-  </section>
-
-  <!-- Account access after game information -->
-  <section class="panel hide" id="authPanel">
+    <p class="small">Skill Challenges: प्रत्येक योग्य Challenge पर एक बार 100 Reward Points। 100 Reward Points = 100 मुफ्त VC। कोई नकद या Gift Card इनाम नहीं।</p>
+    <a class="btn secondary" href="reward.html">VIEW REWARDS</a>
+  </details>
+  <p class="small" style="text-align:center">नए Account पर 1,000 मुफ्त VC • सिर्फ गेम के अंदर इस्तेमाल के लिए</p>
+  <details id="inlineAccount" class="panel hide"><summary style="cursor:pointer;font-weight:800">Account / Login</summary>
+  <section class="panel" id="authPanel">
     <h3>Login or create a free account</h3>
-    <div class="welcome-badge">🎁 Join free • New players receive 1,000 in-game VC after successful registration • Challenge the leaderboard!</div>
+    <div class="welcome-badge">🎁 Join free • New players receive 1,000 in-game VC after successful registration</div>
 
     <input id="name" type="text" placeholder="Your Name (for new signup)" autocomplete="name">
     <input id="email" type="email" placeholder="Email address" autocomplete="email">
@@ -372,20 +351,8 @@
     <div class="status" id="authMsg"></div>
   </section>
 
-  <section class="panel hide" id="signedPanel">
-    <div class="flex">
-      <div>
-        <h3>Welcome back!</h3>
-        <div id="signedName" class="small"></div>
-        <div id="walletSummary" style="color:#89ffb4; font-weight:800; font-size:13px; margin-top:4px;">Wallet: Loading...</div>
-      </div>
-      <button class="btn secondary" style="width:auto" id="logout">
-        LOG OUT
-      </button>
-    </div>
-    <div class="status" id="signedMsg"></div>
-  </section>
 
+  </details>
   <section class="panel" id="permanentApkDownload" aria-label="Download Android app" style="text-align:center;padding:14px;margin:10px 0">
     <h3>Better experience के लिए ऐप डाउनलोड करो</h3>
     <a class="btn secondary" style="display:block;width:100%;text-decoration:none;text-align:center" href="https://github.com/ratansansaar038-ctrl/samrat-x-treme/releases/download/v1.0.4/app-release.apk">⬇ DOWNLOAD ANDROID APK</a>
@@ -482,51 +449,6 @@ function startDrawTimer() {
   setInterval(tick, 1000);
 }
 
-const HOME_BOARD_GAMES = Object.freeze({
-  homeBoardSpeed: 'speed_tap',
-  homeBoardMemory: 'memory_x_24',
-  homeBoardMath: 'math_challenge'
-});
-let activeHomeBoard = 'homeBoardSpeed';
-let homeBoardRequestId = 0;
-
-async function loadHomeTopPlayers(buttonId = 'homeBoardSpeed') {
-  if (!Object.hasOwn(HOME_BOARD_GAMES, buttonId)) return;
-  activeHomeBoard = buttonId;
-  const requestId = ++homeBoardRequestId;
-  for (const id of Object.keys(HOME_BOARD_GAMES))
-    $(id).setAttribute('aria-pressed', id === buttonId ? 'true' : 'false');
-  const list = $('homeTopPlayersList');
-  list.textContent = 'Loading verified rankings…';
-  try {
-    // Existing public, verified-only Appwrite leaderboard API. No new DB table.
-    const data = await api('get_leaderboard', { gameId: HOME_BOARD_GAMES[buttonId] });
-    if (requestId !== homeBoardRequestId) return;
-    const entries = Array.isArray(data.entries) ? data.entries.slice(0, 3) : [];
-    if (!entries.length) {
-      list.textContent = 'No verified scores yet. Play free and be first on the leaderboard!';
-      return;
-    }
-    list.replaceChildren();
-    entries.forEach((entry, index) => {
-      if (!Number.isSafeInteger(entry.score) || entry.score < 0) return;
-      const row = document.createElement('div');
-      row.className = 'top-board-row';
-      const name = document.createElement('span');
-      const score = document.createElement('strong');
-      const label = typeof entry.player === 'string' ? entry.player.slice(0, 40) : 'Player';
-      name.textContent = '#' + (index + 1) + ' · ' + label;
-      score.textContent = entry.score.toLocaleString('en-IN') + ' pts';
-      row.append(name, score);
-      list.appendChild(row);
-    });
-    if (!list.childNodes.length) list.textContent = 'No verified scores yet.';
-  } catch {
-    if (requestId === homeBoardRequestId)
-      list.textContent = 'Rankings are temporarily unavailable. Try again later.';
-  }
-}
-
 async function refreshWalletSummary() {
   if (!currentUser) return;
   try {
@@ -562,7 +484,8 @@ async function refreshUser() {
       window.location.replace('admin-dashboard.html');
       return;
     }
-    $('authPanel').classList.add('hide');
+    $('inlineAccount').classList.add('hide');
+    $('guestAccountLinks').classList.add('hide');
     $('signedPanel').classList.remove('hide');
     msg('signedName', currentUser.name || currentUser.email);
     await refreshWalletSummary();
@@ -576,7 +499,8 @@ async function refreshUser() {
   } catch {
     currentUser = null;
     msg('signedName','');msg('walletSummary','');msg('signedMsg','');
-    $('authPanel').classList.remove('hide');
+    $('inlineAccount').classList.remove('hide');
+    $('guestAccountLinks').classList.remove('hide');
     $('signedPanel').classList.add('hide');
   }
 }
@@ -690,9 +614,6 @@ $('logout').onclick = async () => {
   }
 };
 
-for (const id of Object.keys(HOME_BOARD_GAMES)) {
-  $(id).onclick = () => loadHomeTopPlayers(id);
-}
 startDrawTimer();void syncHomeClock();
 let homeResultSlot=null,homeResultsBusy=false,homeResultLoaded=false;
 async function loadHomeResults(){
@@ -711,7 +632,7 @@ async function loadHomeResults(){
     const firstOpen=hour===10&&min<20;
     homeResultLoaded=closed||firstOpen||!!(results[0]&&Date.parse(results[0].endsAt)>=slot*1200000-19800000);
     homeResultSlot=slot;
-    msg('homeResultsStatus',results.length?'Confirmed results • IST • newest first':'Results will appear after a completed draw.');
+    msg('homeResultsStatus',results.length?(closed||firstOpen?'पिछले उपलब्ध Results • नया Result सुबह 10:20 बजे':'Confirmed results • IST • newest first'):'Results will appear after a completed draw.');
   }catch{if(!$('homeRecentNumbers').querySelector('.result-chip'))msg('homeRecentNumbers','Results temporarily unavailable.');msg('homeResultsStatus','Unable to refresh confirmed results.');}
   finally{homeResultsBusy=false;}
 }
@@ -719,7 +640,6 @@ void loadHomeResults();
 setInterval(loadHomeResults,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){void syncHomeClock();void loadHomeResults();}});
 
-void loadHomeTopPlayers();
 refreshUser();
 </script>
 
