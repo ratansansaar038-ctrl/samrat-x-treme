@@ -83,3 +83,33 @@ test("successful declaration and one-time reward values",()=>{
 test("resume: inactivity closes safely, no VC",()=>{
  const g=newGame("m","easy",0,rng);advance(g,300000,rng);assert.equal(g.outcome,"abandoned");assert.equal(rewardFor(g),0);
 });
+
+test("multiplayer private views and alternating human turns",()=>{
+ const g=newGame("m","easy",0,rng,"human");
+ const a=publicView(g,0,0),b=publicView(g,0,1);
+ assert.equal(a.turn,0);assert.equal(b.turn,1);
+ assert.ok(a.hand.every(id=>!b.hand.includes(id)));
+ assert.ok(!("hands" in a)&&!("pile" in b));
+ assert.throws(()=>humanMove(g,"draw",{source:"pile"},1000,rng,1));
+ humanMove(g,"draw",{source:"pile"},1000,rng,0);
+ humanMove(g,"discard",{card:g.hands[0].at(-1)},2000,rng,0);
+ assert.equal(g.turn,1);assert.equal(g.botAt,null);assert.equal(advance(g,10000,rng),false);
+ humanMove(g,"draw",{source:"pile"},11000,rng,1);
+ humanMove(g,"discard",{card:g.hands[1].at(-1)},12000,rng,1);
+ assert.equal(g.turn,0);assert.equal(g.hands[1].length,13);
+});
+test("player two timeout is processed without bot interference",()=>{
+ const g=newGame("m","easy",0,rng,"human");
+ humanMove(g,"draw",{source:"pile"},1000,rng,0);
+ humanMove(g,"discard",{card:g.hands[0].at(-1)},2000,rng,0);
+ assert.equal(advance(g,32000,rng),true);assert.equal(g.turn,0);
+ assert.equal(g.banks[1],25000);assert.equal(g.events.at(-1).player,1);
+});
+test("multiplayer result and reward are relative to each player",()=>{
+ const g=newGame("m","easy",0,rng,"human");
+ g.turn=1;g.hands[1]=[...valid,"C2"];g.phase="discard";g.seen[1]=[];g.forbidden=null;
+ humanMove(g,"declare",{card:"C2"},1000,rng,1);
+ assert.equal(g.outcome,"loss");assert.equal(publicView(g,1000,1).outcome,"win");
+ assert.equal(rewardFor(g,1),50);assert.equal(rewardFor(g,0),10);
+ assert.equal(publicView(g,1000,1).badge,true);
+});
