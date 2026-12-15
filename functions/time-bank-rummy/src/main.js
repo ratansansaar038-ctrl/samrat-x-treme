@@ -56,7 +56,7 @@ async function weeklyOps(user,s,key,p=0){
   const rankScore=next.wins*120001+next.bestBank;
   if(!Number.isSafeInteger(rankScore))throw Error("Weekly score limit");
   const data={state:JSON.stringify(next),rankScore};
-  return [old?op("update",TABLE,id,data):op("create",TABLE,id,{...data,kind:"weekly",userId:user,version:1,weekKey:week})];
+  return old?casUpdate(old,data):[op("create",TABLE,id,{...data,kind:"weekly",userId:user,version:1,weekKey:week})];
 }
 async function persist(user,r,s,previousStatus,key){
   // Monotonic version increment with a max of expected+1 is a CAS guard.
