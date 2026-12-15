@@ -174,7 +174,7 @@ function renderHand(force=false){
  if(!force&&key===handKey)return;handKey=key;
  const hand=$('hand'),scroll=hand.scrollLeft;hand.replaceChildren();
  for(const id of handOrder){
-  const c=document.createElement('button');c.type='button';c.dataset.cardId=id;c.className='card'+(id===selected?' selected':'')+(groupStarts.has(id)?' group-start':'');
+  const c=document.createElement('button');c.type='button';c.draggable=false;c.dataset.cardId=id;c.className='card'+(id===selected?' selected':'')+(groupStarts.has(id)?' group-start':'');
   c.setAttribute('aria-pressed',String(id===selected));c.setAttribute('aria-label',face(id)+(id===view?.forbidden?' keep':'')+(groupStarts.has(id)?' group start':''));
   c.append(playingFace(id));
   if(id===view?.forbidden){const tag=document.createElement('small');tag.className='keep-tag';tag.textContent='KEEP';c.append(tag)}
@@ -187,6 +187,7 @@ function renderHand(force=false){
 function finishDrag(e,cancel=false){
  if(!drag||e.pointerId!==drag.pointer)return;
  const d=drag;drag=null;
+ if(!d.moved&&!cancel&&view?.hand.includes(d.id)){selected=d.id;suppressClick=Date.now()+400;}
  if(d.moved){
   suppressClick=Date.now()+400;
   const target=document.elementFromPoint(e.clientX,e.clientY),card=target?.closest('.card[data-card-id]'),discard=target?.closest('#discardDrop');
@@ -260,7 +261,7 @@ function clock(){
 }
 function render(){
  const active=!!view&&view.status==='active',waiting=mode==='mp'&&room?.status==='waiting',finished=!!view&&view.status==='finished'&&!reviewedResult;
- document.body.classList.toggle('rummy-playing',active);toggle('lobby',logged&&!active&&!waiting&&!finished);toggle('board',active);toggle('waiting',waiting);toggle('result',finished);
+ document.body.classList.toggle('rummy-playing',active);if(!active&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});toggle('lobby',logged&&!active&&!waiting&&!finished);toggle('board',active);toggle('waiting',waiting);toggle('result',finished);
  toggle('botLobby',mode==='bot');toggle('multiLobby',mode==='mp');
  if(waiting){renderWaitingSeats();$('waitingNo').textContent=room.number;$('invite').textContent=room.private?'Private invite code: '+room.code:'Share table number '+room.number;}
  if(view){
