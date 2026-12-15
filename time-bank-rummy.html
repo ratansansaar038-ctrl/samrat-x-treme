@@ -154,18 +154,22 @@ body.rummy-playing #board .seat-table .bank .portrait-avatar{width:54px;height:5
 body.rummy-playing #board .seat-table .bank.empty .portrait-avatar{width:44px;height:44px;margin:-25px auto 1px}
 body.rummy-playing #board .seat-table .bank[data-position="2"],body.rummy-playing #board .seat-table .bank[data-position="3"]{top:12%}
 }
+
+#board #discardDrop.discard-ready{background:#b54a31;border:2px solid #ffe2a4;color:#fff;box-shadow:0 0 10px #ffa74e88;font-weight:900;opacity:1}
+#board #moveHint{color:#ffe3a0;font-weight:750;text-align:right;overflow-wrap:anywhere}
+#board .card.selected{outline:3px solid #ffd77d}
 </style></head><body><main>
-<a href="index.html">← Samrat X-Treme Home</a><h1>Time-Bank Rummy <small style="font-size:11px;color:#b7c9bd">R8</small></h1><p class="muted">Skill Card Game • Free to play • 18+ • No stake, no entry fee, no cash value</p>
+<a href="index.html">← Samrat X-Treme Home</a><h1>Time-Bank Rummy <small style="font-size:11px;color:#b7c9bd">R9</small></h1><p class="muted">Skill Card Game • Free to play • 18+ • No stake, no entry fee, no cash value</p>
 <details class="panel" open><summary>3-step tutorial / कैसे खेलें</summary><p>1. एक ही suit में लगातार cards की sequence बनाएं।</p><p>2. पहली बार बना valid meld आपके Time Bank में +5 सेकंड जोड़ सकता है।</p><p>3. 13 cards को कम से कम 2 sequences (1 pure) और बाकी valid groups में लगाकर एक card discard करते हुए Declare करें। Printed joker pure sequence में नहीं चलता।</p><p class="muted">60s starting bank · 30s max turn · 15s floor · 120s max · timeout: auto-discard और -5s (floor तक)।</p></details>
 <div class="panel" id="auth"><p id="authText">Checking Samrat account…</p><a class="btn" href="login.html?next=time-bank-rummy.html">LOGIN</a> <a class="btn" href="signup.html">CREATE FREE ACCOUNT</a></div>
 <section class="panel hide" id="lobby"><div class="avatar-settings"><div id="avatarPreview"></div><div class="grow"><strong>My Rummy Avatar</strong><div class="muted">अपनी पसंद का Avatar चुनें</div></div><button id="chooseAvatar" type="button">Change</button></div><div id="avatarPicker" class="hide" role="group" aria-label="Choose your Rummy avatar"></div><h2>Choose mode / गेम चुनें</h2><div class="split"><button id="botMode">🤖 Play vs Bot</button><button id="multiMode" class="primary">👥 Multiplayer</button></div>
 <div id="botLobby" class="hide"><p>Bot level</p><div class="row"><button id="easy" class="grow">Easy</button><button id="medium" class="grow">Medium</button></div></div>
 <div id="multiLobby"><p>Tables 1–1,000 · 2–5 players per table</p><button id="quick" class="primary full">QUICK JOIN / खिलाड़ी ढूंढें</button><p class="muted">या अपने दोस्त के साथ Table चुनें</p><label for="slot">Table number</label><input id="slot" type="number" min="1" max="1000" value="1"><label for="code">Private code (अगर जरूरत हो)</label><input id="code" type="text" maxlength="8" autocomplete="off" placeholder="Invite code"><div class="row"><button id="join" class="grow">JOIN / OPEN</button><button id="private" class="grow">CREATE PRIVATE</button></div><p class="muted">Available public rooms</p><div id="rooms" class="roomlist"></div><button id="refreshRooms">Refresh rooms</button></div></section>
 <section id="waiting" class="panel hide"><h2>Table <span id="waitingNo"></span> · Waiting</h2><p id="waitingCount"></p><div id="waitingSeats" class="waiting-seats"></div><p class="muted">Host can start with 2–5 players. पाँच सीटें भरते ही गेम शुरू होगा।</p><button id="startMatch" class="primary full hide">START MATCH / खेल शुरू करें</button><p id="invite"></p><button id="shareRoom">Share table</button> <button id="leaveWaiting">Leave</button><p class="muted">Waiting room expires after 5 minutes.</p></section>
-<section id="board" class="panel hide"><header class="game-header"><div class="grow"><div class="game-brand">SAMRAT · TIME BANK <small style="opacity:.6">R8</small></div><div class="game-title" id="matchTitle">Rummy</div></div><div class="turn" id="turn"><span id="turnLabel">Your turn</span><strong id="turnSeconds" aria-label="Seconds remaining">--</strong></div><button id="fullscreen" type="button" aria-label="Toggle fullscreen">⛶</button><button id="leave">Leave</button></header>
+<section id="board" class="panel hide"><header class="game-header"><div class="grow"><div class="game-brand">SAMRAT · TIME BANK <small style="opacity:.6">R9</small></div><div class="game-title" id="matchTitle">Rummy</div></div><div class="turn" id="turn"><span id="turnLabel">Your turn</span><strong id="turnSeconds" aria-label="Seconds remaining">--</strong></div><button id="fullscreen" type="button" aria-label="Toggle fullscreen">⛶</button><button id="leave">Leave</button></header>
 <p id="screenNote" class="hide">Auto landscape is unavailable on this browser. Turn your phone sideways for the wide table.</p><div class="table-stage"><div id="seatTable" class="seat-table" aria-label="Five-seat Rummy table"></div><div class="piles"><button class="pile" id="drawPile" aria-label="Draw from closed deck"></button><button class="pile" id="drawDiscard" aria-label="Draw from open deck"></button></div></div>
 <div class="flash" id="flash" aria-live="polite"></div><p id="opponentCards" class="muted"></p>
-<div class="hand-area"><div class="hand-caption"><strong>YOUR HAND · <span id="cardCount"></span></strong><span>FREE PLAY · NO STAKE</span></div><div class="cards" id="hand" aria-label="Your cards; drag to rearrange"></div><div class="game-actions"><button id="sort">Sort</button><button id="group">Group ±</button><button id="discardDrop">Discard</button><button id="declare" class="primary">DECLARE</button></div><p class="game-hint">Drag to arrange · Select a card + Group to separate a sequence/set · Select final discard to Declare</p></div></section>
+<div class="hand-area"><div class="hand-caption"><strong>YOUR HAND · <span id="cardCount"></span></strong><span id="moveHint" aria-live="polite">FREE PLAY · NO STAKE</span></div><div class="cards" id="hand" aria-label="Your cards; drag to rearrange"></div><div class="game-actions"><button id="sort">Sort</button><button id="group">Group ±</button><button id="discardDrop">Discard</button><button id="declare" class="primary">DECLARE</button></div><p class="game-hint">Drag to arrange · Select a card + Group to separate a sequence/set · Select final discard to Declare</p></div></section>
 <section class="panel result hide" id="result"><h2 id="resultTitle">Result</h2><p id="resultInfo"></p><p id="badge"></p><div class="row"><button id="shareScore" class="grow">Share my score</button><button id="again" class="primary grow">New game / नया गेम</button></div></section>
 <div class="status" id="status" role="status" aria-live="polite"></div><button id="reconnect" class="hide">Reconnect / Sync</button>
 <section class="panel"><h2>Weekly verified leaderboard</h2><p class="muted">Rank by wins, then best remaining Time Bank. Not VC wallet balance.</p><button id="leader">Refresh ranking</button><div id="ranks" class="muted"></div></section>
@@ -238,16 +242,22 @@ function renderHand(force=false){
   c.setAttribute('aria-pressed',String(id===selected));c.setAttribute('aria-label',face(id)+(id===view?.forbidden?' keep':'')+(groupStarts.has(id)?' group start':''));
   c.append(playingFace(id));
   if(id===view?.forbidden){const tag=document.createElement('small');tag.className='keep-tag';tag.textContent='KEEP';c.append(tag)}
-  c.onclick=()=>{if(Date.now()<suppressClick)return;selected=id;renderHand();controls()};
+  c.onclick=()=>{if(Date.now()<suppressClick)return;selectHandCard(id);renderHand()};
   c.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const i=handOrder.indexOf(id),j=i+(e.key==='ArrowLeft'?-1:1);if(j<0||j>=handOrder.length)return;[handOrder[i],handOrder[j]]=[handOrder[j],handOrder[i]];selected=id;renderHand();[...hand.children].find(el=>el.dataset.cardId===id)?.focus();controls()};
   hand.append(c);
  }
  hand.scrollLeft=scroll;$('cardCount').textContent=handOrder.length+' cards';
 }
+function selectHandCard(id){
+ if(!view?.hand.includes(id))return;
+ selected=id;
+ for(const node of $('hand').children){const on=node.dataset.cardId===id;node.classList.toggle('selected',on);node.setAttribute('aria-pressed',String(on));}
+ controls();
+}
 function finishDrag(e,cancel=false){
  if(!drag||e.pointerId!==drag.pointer)return;
  const d=drag;drag=null;
- if(!d.moved&&!cancel&&view?.hand.includes(d.id)){selected=d.id;suppressClick=Date.now()+400;}
+ if(!d.moved&&!cancel&&view?.hand.includes(d.id)){selectHandCard(d.id);suppressClick=Date.now()+400;}
  if(d.moved){
   suppressClick=Date.now()+400;
   const target=document.elementFromPoint(e.clientX,e.clientY),card=target?.closest('.card[data-card-id]'),discard=target?.closest('#discardDrop');
@@ -265,9 +275,10 @@ function finishDrag(e,cancel=false){
  renderHand(true);controls();
 }
 $('hand').addEventListener('pointerdown',e=>{
- const node=e.target.closest('.card[data-card-id]');if(!node||!e.isPrimary||e.button!==0||drag)return;
+ const node=e.target.closest('.card[data-card-id]');if(!node||e.isPrimary===false||e.button!==0||drag)return;
+ selectHandCard(node.dataset.cardId);
  drag={id:node.dataset.cardId,node,pointer:e.pointerId,x:e.clientX,y:e.clientY,moved:false,ghost:null};
- node.setPointerCapture(e.pointerId);
+ try{node.setPointerCapture(e.pointerId)}catch{}
 });
 $('hand').addEventListener('pointermove',e=>{
  if(!drag||drag.pointer!==e.pointerId)return;
@@ -280,11 +291,24 @@ $('hand').addEventListener('pointermove',e=>{
 });
 $('hand').addEventListener('pointerup',e=>finishDrag(e));
 $('hand').addEventListener('pointercancel',e=>finishDrag(e,true));
+function discardState(v,id,now,inFlight){
+ if(!v||v.status!=='active'||v.turn!==0||now>=Number(v.turnEndsAt))return 'wait';
+ if(inFlight)return 'sync';
+ if(v.phase==='draw')return 'draw';
+ if(v.phase!=='discard')return 'wait';
+ if(!id||!v.hand.includes(id))return 'select';
+ if(id===v.forbidden)return 'keep';
+ return 'ready';
+}
 function controls(){
- const active=canMove(),draw=active&&view.phase==='draw',discard=active&&view.phase==='discard'&&selected&&view.hand.includes(selected)&&selected!==view.forbidden;
+ const state=discardState(view,selected,serverNow(),busy),draw=state==='draw',discard=state==='ready';
  $('drawPile').disabled=!draw;
  $('drawDiscard').disabled=!draw||!view?.top;
  $('discardDrop').disabled=!discard;$('declare').disabled=!discard;$('group').disabled=!selected||!view?.hand.includes(selected);
+ $('discardDrop').classList.toggle('discard-ready',discard);
+ $('discardDrop').textContent=discard?'Discard '+face(selected):'Discard';
+ $('moveHint').textContent=({wait:'Wait for your turn',sync:'Syncing…',draw:'Draw 1 card from either deck',select:'Tap a card to discard',keep:'Choose another card — open deck card must stay',ready:'Selected '+(selected?face(selected):'')+' · tap Discard'})[state];
+
  for(const id of ['easy','medium','quick','join','private','refreshRooms','leave','leaveWaiting','botMode','multiMode','again','startMatch'])$(id).disabled=busy;
 }
 function playerAvatar(position,occupied,isBot){
@@ -464,7 +488,7 @@ $('shareRoom').onclick=()=>share('Join Time-Bank Rummy at https://samratxtreme.o
 $('shareScore').onclick=()=>{if(view?.status==='finished')void share('Time-Bank Rummy: '+(view.outcome==='win'?'Won':view.outcome==='loss'?'Completed':'Finished')+' · '+Math.ceil(view.banks[0]/1000)+' seconds remaining'+(view.badge?' · Time Bank Champion':'')+' · https://samratxtreme.online/time-bank-rummy.html')};
 $('leader').onclick=async()=>{if(!logged)return;try{const d=await api('leaderboard');const root=$('ranks');root.replaceChildren();const p=document.createElement('p');p.textContent='Week of '+d.week+' (IST)';root.append(p);if(!d.entries.length){root.append(document.createTextNode('No verified winners yet.'));return}const table=document.createElement('table');for(const values of [['Rank','Wins','Best bank'],...d.entries.map(x=>['#'+x.rank+(x.isYou?' You':''),x.wins,Math.ceil(x.bestBank/1000)+'s'+(x.badge?' 🏅':'')])]){const row=document.createElement('tr');for(const value of values){const td=document.createElement('td');td.textContent=value;row.append(td)}table.append(row)}root.append(table);}catch(e){status(e.message)}};
 setInterval(()=>{try{clock()}catch(e){console.error('Rummy timer:',e);}},200);
-setInterval(()=>{if(!logged||busy||document.hidden)return;const live=view?.status==='active'||room?.status==='waiting';if(!live)return;const wait=mode==='mp'?(unsubscribe?15000:5000):5000;if(view?.botAt&&view.turn===1&&serverNow()>=view.botAt&&Date.now()-lastPoll>=3000){void refresh();return}if(Date.now()-lastPoll>=wait)void refresh()},1000);
+setInterval(()=>{if(!logged||busy||document.hidden)return;const live=view?.status==='active'||room?.status==='waiting';if(!live)return;if(view?.status==='active'&&view.turn===0&&serverNow()<Number(view.turnEndsAt))return;const wait=mode==='mp'?(unsubscribe?15000:5000):3000;if(view?.botAt&&view.turn===1&&serverNow()>=view.botAt&&Date.now()-lastPoll>=3000){void refresh();return}if(Date.now()-lastPoll>=wait)void refresh()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&logged)void refresh()});window.addEventListener('online',()=>{if(logged)void refresh()});
 (async()=>{try{const user=await account.get();if(!user.email)throw Error();ownName=String(user.name||'You').trim().slice(0,24)||'You';avatarKey='samrat-rummy-avatar:'+user.$id;try{const saved=Number(localStorage.getItem(avatarKey));if(Number.isInteger(saved)&&saved>=0&&saved<AVATAR_COUNT)ownAvatar=saved}catch{}renderAvatarPicker();logged=true;toggle('auth',false);render();await refresh();if(!room||room.status==='finished'){if(!busy)void listRooms()}}catch{$('authText').textContent='Sign in with your existing Samrat account to play.'}})();
 </script></body></html>
