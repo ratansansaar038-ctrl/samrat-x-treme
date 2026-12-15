@@ -218,6 +218,7 @@
     .public-stat small { display:block; color:#ddc2ff; font-size:11px; line-height:1.4; font-weight:700; }
     .public-stats-note { text-align:center; font-size:11px; color:#cdb8e0; margin:-5px 0 14px; }
 
+    .result-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.result-chip {display:grid;place-items:center;gap:3px;border:1px solid #8054ba;background:#180b2a;border-radius:10px;padding:9px 2px;color:#ffe080;font-weight:900;font-size:20px}.result-chip small {font-size:10px;color:#d7c0f5;font-weight:500}.hero p.small {font-size:14px;line-height:1.55;max-width:440px;margin:10px auto}
     .top-board-tabs { display:flex; gap:7px; flex-wrap:wrap; margin:12px 0; }
     .top-board-tabs button { flex:1; min-width:95px; border:1px solid #9266c2; border-radius:10px; background:#2b1740; padding:9px 5px; color:#ecd8ff; font-weight:800; }
     .top-board-tabs button[aria-pressed="true"] { border-color:#ffdc66; background:#513070; color:#ffe38b; }
@@ -230,89 +231,39 @@
 
 <body>
 
-<!-- LIVE SCROLLING TICKER -->
-<div class="ticker-wrap">
-  <div class="ticker-move" id="liveTicker">
-    <span class="ticker-item"><span class="ticker-dot">●</span>🪙 100% Free Browser Skill Games — Play with Free Virtual Coins!</span>
-    <span class="ticker-item"><span class="ticker-dot">●</span>⚡ Speed Tap, Memory X & Math Challenge — Instant Play, No Downloads!</span>
-    <span class="ticker-item"><span class="ticker-dot">●</span>🎯 Number Arena Live Rounds: Every 20 minutes (10 AM–1 AM IST) — Entertainment Only!</span>
-    <span class="ticker-item"><span class="ticker-dot">●</span>📢 Join @samratxtreme on Telegram for community updates & daily free coin drops!</span>
-  </div>
-</div>
-
 <main class="app">
 
   <header class="hero">
     <div class="brand">SAMRAT</div>
     <div class="sub">X-TREME</div>
     <p class="small">
-      FREE SKILL & NUMBER ARENA • TOP RANKS • DAILY STREAKS • FREE VOUCHERS
+      00–99 में नंबर चुनो, हर 20 मिनट में ड्रॉ। सही नंबर पर 90× वर्चुअल कॉइन्स। बिल्कुल मुफ्त।
     </p>
+    <a class="btn green-btn" id="heroPlay" style="font-size:19px;padding:16px" href="number-draw.html?game=exact&amp;v=160">अभी फ्री खेलो →</a>
+    <p class="small" style="margin:5px 0">Browser में खेलें • ऐप जरूरी नहीं • 18+ only</p>
   </header>
 
-  <section class="panel" id="permanentApkDownload" aria-label="Download Android app" style="text-align:center;padding:14px;margin:10px 0">
-    <a class="btn green-btn" style="display:block;width:100%;text-decoration:none;text-align:center" href="https://github.com/ratansansaar038-ctrl/samrat-x-treme/releases/download/v1.0.4/app-release.apk">⬇ DOWNLOAD ANDROID APK</a>
-    <p class="small" style="margin:6px 0 0">Android • v1.0.4 • 2.12 MB</p>
-  </section>
-
-  <!-- Previously reported visit total; live unique-browser analytics remain separate. -->
-  <section aria-label="Samrat X-Treme community totals">
-    <div class="public-stats">
-      <div class="public-stat">
-        <small>🏆 Total Players &amp; Visitors</small>
-        <strong id="publicTotalVisitors">12,156+</strong>
-        <small>Reported visits + new recorded browsers</small>
-      </div>
-    </div>
-  </section>
-
-  <!-- INSTANT SIGNUP / LOGIN ABOVE THE FOLD FOR FAST CONVERSION -->
-  <section class="panel" id="authPanel">
-    <h3>⚡ Instant Free Account (10 Seconds)</h3>
-    <div class="welcome-badge">🎁 Join free • New players receive 1,000 in-game VC after successful registration • Challenge the leaderboard!</div>
-
-    <input id="name" type="text" placeholder="Your Name (for new signup)" autocomplete="name">
-    <input id="email" type="email" placeholder="Email address" autocomplete="email">
-    <input id="password" type="password" placeholder="Create or enter password (8+ chars)" autocomplete="current-password">
-
-    <div class="row">
-      <button class="btn green-btn" id="signup">CREATE FREE ACCOUNT</button>
-      <button class="btn secondary" id="login">LOGIN</button>
-    </div>
-
-    <p style="text-align:center;margin:10px 0 4px;font-size:13px;">
-      <a href="forgot-password.html" style="color:#ffe16a">Forgot Password?</a>
-    </p>
-    <div class="status" id="authMsg"></div>
-  </section>
-
-  <section class="panel hide" id="signedPanel">
-    <div class="flex">
-      <div>
-        <h3>Welcome back!</h3>
-        <div id="signedName" class="small"></div>
-        <div id="walletSummary" style="color:#89ffb4; font-weight:800; font-size:13px; margin-top:4px;">Wallet: Loading...</div>
-      </div>
-      <button class="btn secondary" style="width:auto" id="logout">
-        LOG OUT
-      </button>
-    </div>
-    <div class="status" id="signedMsg"></div>
-  </section>
-
-  <!-- NUMBER ARENA LIVE TIMER -->
+  <!-- NUMBER DRAW TIMER -->
   <div class="live-bar" id="homeDrawLiveBar">
     <div>
       <div class="live-badge"><span class="pulse-dot"></span> NUMBER ARENA LIVE</div>
-      <div style="font-size:12px; color:#f3d9ff; margin-top:2px;">Next Free Virtual Round in:</div>
+      <div style="font-size:12px; color:#f3d9ff; margin-top:2px;">Next draw result in:</div>
     </div>
-    <div class="timer-box" id="drawCountdown">00:00</div>
+    <div class="timer-box" id="drawCountdown">--:--</div>
   </div>
   <div class="panel hide" id="homeNightBreak" role="status" aria-live="polite" style="text-align:center;border-color:#9869cb;background:linear-gradient(145deg,#201536,#13213e)">
-    <strong style="color:#ffe080">🌙 Night Break (1:00 AM – 10:00 AM IST). Skill games above remain open 24/7!</strong>
+    <strong style="color:#ffe080">🌙 Night Break (1:00 AM – 10:00 AM IST). Skill games remain open 24/7!</strong>
     <div class="small" style="margin-top:8px">Number Arena reopens in</div>
     <div id="homeNightClock" style="color:#a4ffda;font-size:23px;font-weight:900;font-variant-numeric:tabular-nums">--:--:--</div>
   </div>
+
+
+  <section class="panel" id="homeResults" aria-labelledby="homeResultsTitle" style="padding:14px">
+    <h3 id="homeResultsTitle" style="font-size:17px">पिछले 10 Draw Results (00–99)</h3>
+    <div id="homeRecentNumbers" class="result-grid" aria-live="polite">Loading results…</div>
+    <p id="homeResultsStatus" class="small" style="margin:8px 0 0">Latest completed draws, newest first.</p>
+  </section>
+  <a class="btn tg-btn" href="https://t.me/samratxtreme" target="_blank" rel="noopener">📢 Result alerts के लिए Telegram join करो</a>
 
   <section class="skill-grid" aria-label="Number Arena">
     <a class="skill-card draw" href="number-draw.html?game=exact&amp;v=92">
@@ -329,7 +280,7 @@
       <div>
         <small style="color:#ff9cd2;">SINGLE DIGIT · FREE VIRTUAL COINS</small>
         <h2>SINGLE DIGIT DRAW (0–9)</h2>
-        <p>Independent 0–9 result · separate game screen · shared player wallet.</p>
+        <p>Choose 0–9 • free virtual coins</p>
         <strong>TRY FREE →</strong>
       </div>
     </a>
@@ -339,7 +290,7 @@
   <!-- Public leaderboard: server-verified skill scores, not private wallet balances. -->
   <section class="panel" id="homeTopPlayers" aria-labelledby="homeTopPlayersHeading">
     <h3 id="homeTopPlayersHeading">🏆 Top Players • Live Rankings</h3>
-    <p class="small">Real, server-verified skill-game scores. Can you reach the top 3?</p>
+    <p class="small">Top 3 verified skill-game scores • Skill Challenge rewards available.</p>
     <div class="top-board-tabs" role="group" aria-label="Choose ranking game">
       <button id="homeBoardSpeed" type="button" aria-pressed="true">⚡ Speed Tap</button>
       <button id="homeBoardMemory" type="button" aria-pressed="false">🧠 Memory X</button>
@@ -401,11 +352,45 @@
     </div>
   </section>
 
-  <div style="text-align:center; margin: 14px 0;">
-    <a class="btn tg-btn" href="https://t.me/samratxtreme" target="_blank" rel="noopener" style="max-width:300px; margin:0 auto; padding:12px 16px;">
-      📢 JOIN TELEGRAM (@samratxtreme)
-    </a>
-  </div>
+  <!-- Account access after game information -->
+  <section class="panel hide" id="authPanel">
+    <h3>Login or create a free account</h3>
+    <div class="welcome-badge">🎁 Join free • New players receive 1,000 in-game VC after successful registration • Challenge the leaderboard!</div>
+
+    <input id="name" type="text" placeholder="Your Name (for new signup)" autocomplete="name">
+    <input id="email" type="email" placeholder="Email address" autocomplete="email">
+    <input id="password" type="password" placeholder="Create or enter password (8+ chars)" autocomplete="current-password">
+
+    <div class="row">
+      <button class="btn green-btn" id="signup">CREATE FREE ACCOUNT</button>
+      <button class="btn secondary" id="login">LOGIN</button>
+    </div>
+
+    <p style="text-align:center;margin:10px 0 4px;font-size:13px;">
+      <a href="forgot-password.html" style="color:#ffe16a">Forgot Password?</a>
+    </p>
+    <div class="status" id="authMsg"></div>
+  </section>
+
+  <section class="panel hide" id="signedPanel">
+    <div class="flex">
+      <div>
+        <h3>Welcome back!</h3>
+        <div id="signedName" class="small"></div>
+        <div id="walletSummary" style="color:#89ffb4; font-weight:800; font-size:13px; margin-top:4px;">Wallet: Loading...</div>
+      </div>
+      <button class="btn secondary" style="width:auto" id="logout">
+        LOG OUT
+      </button>
+    </div>
+    <div class="status" id="signedMsg"></div>
+  </section>
+
+  <section class="panel" id="permanentApkDownload" aria-label="Download Android app" style="text-align:center;padding:14px;margin:10px 0">
+    <h3>Better experience के लिए ऐप डाउनलोड करो</h3>
+    <a class="btn secondary" style="display:block;width:100%;text-decoration:none;text-align:center" href="https://github.com/ratansansaar038-ctrl/samrat-x-treme/releases/download/v1.0.4/app-release.apk">⬇ DOWNLOAD ANDROID APK</a>
+    <p class="small" style="margin:6px 0 0">Android • v1.0.4 • 2.12 MB</p>
+  </section>
 
   <nav class="links">
     <a href="index.html">Home</a>
@@ -422,7 +407,7 @@
   </div>
 
   <footer class="small" style="text-align:center;margin-top:22px">
-    Free-to-play entertainment only • Virtual coins have no cash or monetary value
+    18+ only • Free virtual coins • असली पैसा नहीं • No deposits, purchases or cash withdrawals
   </footer>
 
 </main>
@@ -473,9 +458,11 @@ async function api(action, extra = {}) {
   return data;
 }
 
+let homeServerDelta=0;
+async function syncHomeClock(){try{const d=await api('get_round');const t=Date.parse(d.serverTime);if(Number.isFinite(t))homeServerDelta=t-Date.now();}catch{}}
 function startDrawTimer() {
   function tick() {
-    const now = Date.now();
+    const now = Date.now() + homeServerDelta;
     const ist = new Date(now + 19800000);
     const hour = ist.getUTCHours(), mins = ist.getUTCMinutes(), secs = ist.getUTCSeconds();
     const closed = hour >= 1 && hour < 10;
@@ -493,26 +480,6 @@ function startDrawTimer() {
   }
   tick();
   setInterval(tick, 1000);
-}
-
-async function loadLiveTicker() {
-  try {
-    const res = await api('get_recent_activity');
-    if (res && Array.isArray(res.items) && res.items.length > 0) {
-      const ticker = $('liveTicker');
-      ticker.textContent = '';
-      res.items.forEach(text => {
-        const span = document.createElement('span');
-        span.className = 'ticker-item';
-        const dot = document.createElement('span');
-        dot.className = 'ticker-dot';
-        dot.textContent = '●';
-        span.appendChild(dot);
-        span.appendChild(document.createTextNode(String(text).replace(/@samratxtremegame\b/gi, '@samratxtreme')));
-        ticker.appendChild(span);
-      });
-    }
-  } catch {}
 }
 
 const HOME_BOARD_GAMES = Object.freeze({
@@ -589,6 +556,7 @@ async function refreshWalletSummary() {
 async function refreshUser() {
   try {
     currentUser = await account.get();
+    if(!currentUser?.email)throw Error('Guest session');
     // Admin always goes straight to the control room; only the backend grants access.
     if (isPrimaryAdmin(currentUser)) {
       window.location.replace('admin-dashboard.html');
@@ -607,6 +575,7 @@ async function refreshUser() {
     } catch {}
   } catch {
     currentUser = null;
+    msg('signedName','');msg('walletSummary','');msg('signedMsg','');
     $('authPanel').classList.remove('hide');
     $('signedPanel').classList.add('hide');
   }
@@ -724,41 +693,33 @@ $('logout').onclick = async () => {
 for (const id of Object.keys(HOME_BOARD_GAMES)) {
   $(id).onclick = () => loadHomeTopPlayers(id);
 }
-startDrawTimer();
-loadLiveTicker();
-// Fetch only the new quota-safe endpoint. No legacy full-scan fallback.
-const visitorCountCacheKey = 'samratVisitorCountV2';
-let visitorCounterPending = false;
-let visitorCounterLastAttempt = 0;
-function showVisitorCount(data) {
-  if (!Number.isSafeInteger(data?.totalVisitors) || data.totalVisitors < 7529) return;
-  const value = 12156 + data.totalVisitors - 7529;
-  if (Number.isSafeInteger(value)) $('publicTotalVisitors').textContent = value.toLocaleString('en-US') + '+';
+startDrawTimer();void syncHomeClock();
+let homeResultSlot=null,homeResultsBusy=false,homeResultLoaded=false;
+async function loadHomeResults(){
+  if(homeResultsBusy||document.visibilityState==='hidden')return;
+  const slot=Math.floor((Date.now()+homeServerDelta)/1200000);
+  if(homeResultSlot===slot&&homeResultLoaded)return;
+  homeResultsBusy=true;
+  try{
+    const d=await api('get_draw_trends');
+    const results=(Array.isArray(d.results)?d.results:[]).filter(x=>Number.isInteger(x.number)&&x.number>=0&&x.number<=99&&Number.isFinite(Date.parse(x.endsAt))).sort((a,b)=>Date.parse(b.endsAt)-Date.parse(a.endsAt)).slice(0,10);
+    const area=$('homeRecentNumbers');area.replaceChildren();
+    for(const x of results){const chip=document.createElement('div');chip.className='result-chip';const n=document.createElement('span');n.textContent=String(x.number).padStart(2,'0');const t=document.createElement('small');t.textContent=new Date(x.endsAt).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'});chip.append(n,t);area.append(chip);}
+    if(!results.length)area.textContent='No confirmed results yet.';
+    const hour=new Date(Date.now()+homeServerDelta+19800000).getUTCHours(),min=new Date(Date.now()+homeServerDelta+19800000).getUTCMinutes();
+    const closed=hour>=1&&hour<10;
+    const firstOpen=hour===10&&min<20;
+    homeResultLoaded=closed||firstOpen||!!(results[0]&&Date.parse(results[0].endsAt)>=slot*1200000);
+    homeResultSlot=slot;
+    msg('homeResultsStatus',results.length?'Confirmed results • IST • newest first':'Results will appear after a completed draw.');
+  }catch{if(!$('homeRecentNumbers').querySelector('.result-chip'))msg('homeRecentNumbers','Results temporarily unavailable.');msg('homeResultsStatus','Unable to refresh confirmed results.');}
+  finally{homeResultsBusy=false;}
 }
-async function loadPublicVisitCounter() {
-  if (visitorCounterPending || Date.now() - visitorCounterLastAttempt < 300000) return;
-  visitorCounterLastAttempt = Date.now();
-  visitorCounterPending = true;
-  try {
-    let cached = null;
-    try { cached = JSON.parse(localStorage.getItem(visitorCountCacheKey) || 'null'); } catch {}
-    if (cached?.data) showVisitorCount(cached.data);
-    if (cached?.data && Date.now() - cached.at < 300000) return;
-    const data = await api('get_public_visit_counter_v2');
-    showVisitorCount(data);
-    try { localStorage.setItem(visitorCountCacheKey, JSON.stringify({ at: Date.now(), data: { totalVisitors: data.totalVisitors } })); } catch {}
-  } catch {
-    // Display the previously reported visit count if the safe endpoint is unavailable.
-  } finally {
-    visitorCounterPending = false;
-  }
-}
-void loadPublicVisitCounter();
-setInterval(() => {
-  if (document.visibilityState !== 'hidden') void loadPublicVisitCounter();
-}, 300000);
+void loadHomeResults();
+setInterval(loadHomeResults,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){void syncHomeClock();void loadHomeResults();}});
 
-// Load verified rankings only when the visitor selects a game.
+void loadHomeTopPlayers();
 refreshUser();
 </script>
 
