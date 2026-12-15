@@ -23,13 +23,13 @@
 const $=id=>document.getElementById(id),toggle=(id,show)=>$(id).classList.toggle('hide',!show);
 const client=new Appwrite.Client().setEndpoint('https://sgp.cloud.appwrite.io/v1').setProject('6a7f2add0011a7bfc21a');
 const account=new Appwrite.Account(client),functions=new Appwrite.Functions(client);
-const DB='6a7f2d1d0035d9815939',FUNCTION='time-bank-rummy';
+const DB='6a7f2d1d0035d9815939',FUNCTION='6adf3c3a003718eab6c2';
 let mode='mp',view=null,room=null,version=0,selected=null,sorted=false,busy=false,logged=false,delta=0,lastEvent=0,lastMatch='',unsubscribe=null,subscribedId='',lastPoll=0,deadlineRequest=0,reviewedResult=false,epoch=0;
 const status=t=>$('status').textContent=t||'';
 const suits={S:'♠',H:'♥',D:'♦',C:'♣'};
 const face=id=>id==='JOKER'?'JOKER':({1:'A',11:'J',12:'Q',13:'K'}[Number(id.slice(1))]||id.slice(1))+suits[id[0]];
 async function api(action,extra={}){
- const execution=await functions.createExecution({functionId:FUNCTION,body:JSON.stringify({action,...extra}),async:false});
+ const execution=await functions.createExecution({functionId:FUNCTION,body:JSON.stringify({action,...extra,service:'time-bank-rummy'}),async:false});
  let d;try{d=JSON.parse(execution.responseBody||'{}')}catch{throw Error('Rummy server setup pending or unavailable.');}
  if(execution.responseStatusCode!==200||!d.ok)throw Error(d.error||'Rummy server setup pending. Please try again later.');
  return d;
