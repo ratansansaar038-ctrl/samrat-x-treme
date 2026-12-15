@@ -166,15 +166,19 @@ body.rummy-playing #board .seat-table .bank[data-position="2"],body.rummy-playin
 @keyframes rummyDeal{from{opacity:.25;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
 @keyframes rummyDiscard{50%{filter:brightness(1.4)}}
 @media(prefers-reduced-motion:reduce){#board .card.new-card,#board .discard-animation{animation:none}}
+
+.voice-settings{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 15px;padding:9px;background:#0d302c;border-radius:10px}
+.voice-settings label{font-size:13px;font-weight:750}.voice-settings select{flex:1;min-width:90px;width:auto}.voice-settings button{font-size:12px}
+#board #voiceToggle{min-width:32px;padding:5px}
 </style></head><body><main>
-<a href="index.html">← Samrat X-Treme Home</a><h1>Time-Bank Rummy <small style="font-size:11px;color:#b7c9bd">R11</small></h1><p class="muted">Skill Card Game • Free to play • 18+ • No stake, no entry fee, no cash value</p>
+<a href="index.html">← Samrat X-Treme Home</a><h1>Time-Bank Rummy <small style="font-size:11px;color:#b7c9bd">R12</small></h1><p class="muted">Skill Card Game • Free to play • 18+ • No stake, no entry fee, no cash value</p>
 <details class="panel" open><summary>3-step tutorial / कैसे खेलें</summary><p>1. एक ही suit में लगातार cards की sequence बनाएं।</p><p>2. पहली बार बना valid meld आपके Time Bank में +5 सेकंड जोड़ सकता है।</p><p>3. 13 cards को कम से कम 2 sequences (1 pure) और बाकी valid groups में लगाकर एक card discard करते हुए Declare करें। Printed joker pure sequence में नहीं चलता।</p><p class="muted">60s starting bank · 30s max turn · 15s floor · 120s max · timeout: auto-discard और -5s (floor तक)।</p></details>
 <div class="panel" id="auth"><p id="authText">Checking Samrat account…</p><a class="btn" href="login.html?next=time-bank-rummy.html">LOGIN</a> <a class="btn" href="signup.html">CREATE FREE ACCOUNT</a></div>
-<section class="panel hide" id="lobby"><div class="avatar-settings"><div id="avatarPreview"></div><div class="grow"><strong>My Rummy Avatar</strong><div class="muted">अपनी पसंद का Avatar चुनें</div></div><button id="chooseAvatar" type="button">Change</button></div><div id="avatarPicker" class="hide" role="group" aria-label="Choose your Rummy avatar"></div><h2>Choose mode / गेम चुनें</h2><div class="split"><button id="botMode">🤖 Play vs Bot</button><button id="multiMode" class="primary">👥 Multiplayer</button></div>
+<section class="panel hide" id="lobby"><div class="avatar-settings"><div id="avatarPreview"></div><div class="grow"><strong>My Rummy Avatar</strong><div class="muted">अपनी पसंद का Avatar चुनें</div></div><button id="chooseAvatar" type="button">Change</button></div><div id="avatarPicker" class="hide" role="group" aria-label="Choose your Rummy avatar"></div><div class="voice-settings"><label for="voiceLanguage">Game voice / आवाज</label><select id="voiceLanguage"><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option><option value="off">Off / बंद</option></select><button id="voicePreview" type="button">🔊 Test voice</button></div><h2>Choose mode / गेम चुनें</h2><div class="split"><button id="botMode">🤖 Play vs Bot</button><button id="multiMode" class="primary">👥 Multiplayer</button></div>
 <div id="botLobby" class="hide"><p>Bot level</p><label for="botSeats">Practice table</label><select id="botSeats"><option value="2">You + 1 Bot</option><option value="5" disabled>You + 4 Bots (server update pending)</option></select><div class="row"><button id="easy" class="grow">Easy</button><button id="medium" class="grow">Medium</button></div></div>
 <div id="multiLobby"><p>Tables 1–1,000 · 2–5 players per table</p><button id="quick" class="primary full">QUICK JOIN / खिलाड़ी ढूंढें</button><p class="muted">या अपने दोस्त के साथ Table चुनें</p><label for="slot">Table number</label><input id="slot" type="number" min="1" max="1000" value="1"><label for="code">Private code (अगर जरूरत हो)</label><input id="code" type="text" maxlength="8" autocomplete="off" placeholder="Invite code"><div class="row"><button id="join" class="grow">JOIN / OPEN</button><button id="private" class="grow">CREATE PRIVATE</button></div><p class="muted">Available public rooms</p><div id="rooms" class="roomlist"></div><button id="refreshRooms">Refresh rooms</button></div></section>
 <section id="waiting" class="panel hide"><h2>Table <span id="waitingNo"></span> · Waiting</h2><p id="waitingCount"></p><div id="waitingSeats" class="waiting-seats"></div><p class="muted">Host can start with 2–5 players. पाँच सीटें भरते ही गेम शुरू होगा।</p><button id="startMatch" class="primary full hide">START MATCH / खेल शुरू करें</button><p id="invite"></p><button id="shareRoom">Share table</button> <button id="leaveWaiting">Leave</button><p class="muted">Waiting room expires after 5 minutes.</p></section>
-<section id="board" class="panel hide"><header class="game-header"><div class="grow"><div class="game-brand">SAMRAT · TIME BANK <small style="opacity:.6">R11</small></div><div class="game-title" id="matchTitle">Rummy</div></div><div class="turn" id="turn"><span id="turnLabel">Your turn</span><strong id="turnSeconds" aria-label="Seconds remaining">--</strong></div><button id="soundToggle" type="button" aria-label="Toggle sound" aria-pressed="true">🔊</button><button id="fullscreen" type="button" aria-label="Toggle fullscreen">⛶</button><button id="leave">Leave</button></header>
+<section id="board" class="panel hide"><header class="game-header"><div class="grow"><div class="game-brand">SAMRAT · TIME BANK <small style="opacity:.6">R12</small></div><div class="game-title" id="matchTitle">Rummy</div></div><div class="turn" id="turn"><span id="turnLabel">Your turn</span><strong id="turnSeconds" aria-label="Seconds remaining">--</strong></div><button id="voiceToggle" type="button" aria-label="Toggle voice announcements" aria-pressed="true">🎙</button><button id="soundToggle" type="button" aria-label="Toggle sound" aria-pressed="true">🔊</button><button id="fullscreen" type="button" aria-label="Toggle fullscreen">⛶</button><button id="leave">Leave</button></header>
 <p id="screenNote" class="hide">Auto landscape is unavailable on this browser. Turn your phone sideways for the wide table.</p><div class="table-stage"><div id="seatTable" class="seat-table" aria-label="Five-seat Rummy table"></div><div class="piles"><button class="pile" id="drawPile" aria-label="Draw from closed deck"></button><button class="pile" id="drawDiscard" aria-label="Draw from open deck"></button></div></div>
 <div class="flash" id="flash" aria-live="polite"></div><p id="opponentCards" class="muted"></p>
 <div class="hand-area"><div class="hand-caption"><strong>YOUR HAND · <span id="cardCount"></span></strong><span id="moveHint" aria-live="polite">FREE PLAY · NO STAKE</span></div><div class="cards" id="hand" aria-label="Your cards; drag to rearrange"></div><div id="meldInfo" aria-live="polite"></div><div class="game-actions"><button id="sort">Sort</button><button id="group">Group ±</button><button id="discardDrop">Discard</button><button id="declare" class="primary">DECLARE</button></div><p class="game-hint">Drag to arrange · Select a card + Group to separate a sequence/set · Select final discard to Declare</p></div></section>
@@ -235,6 +239,47 @@ function renderPiles(){
   b.setAttribute('aria-label',id==='drawPile'?'Draw from closed deck, '+view.pileCount+' remaining':'Draw open card '+(card?face(card):'empty'));
  }
 }
+let voiceLanguage='hi-IN',preferredVoiceLanguage='hi-IN',voiceWarningKey='',voiceReady=false;
+const speech=window.speechSynthesis;
+const phrases={
+ 'hi-IN':{welcome:'टाइम बैंक रम्मी में आपका स्वागत है।',turn:'आपकी बारी। एक पत्ता उठाइए।',discard:'एक पत्ता चुनकर छोड़िए।',five:'पाँच सेकंड बाकी हैं।',won:'बधाई हो! आप जीत गए।',lost:'खेल समाप्त। फिर कोशिश कीजिए।',closed:'मैच समाप्त।',next:'अगले खिलाड़ी की बारी।',bot:'बॉट की बारी।',invalid:'यह चाल मान्य नहीं है।',bonus:'आपको अतिरिक्त समय मिला है।'},
+ 'en-IN':{welcome:'Welcome to Time Bank Rummy.',turn:'Your turn. Draw a card.',discard:'Select a card to discard.',five:'Five seconds remaining.',won:'Congratulations! You won.',lost:'Game over. Try again.',closed:'Match complete.',next:'Next player’s turn.',bot:'Bot turn.',invalid:'That move is not valid.',bonus:'You gained extra time.'}
+};
+function voiceText(key){return phrases[voiceLanguage]?.[key]||''}
+function speakGame(key){
+ if(!speech||typeof SpeechSynthesisUtterance==='undefined'||!voiceReady||voiceLanguage==='off'||document.hidden)return;
+ const text=voiceText(key);if(!text)return;
+ try{const u=new SpeechSynthesisUtterance(text);u.lang=voiceLanguage;u.rate=1;u.pitch=1;u.volume=.9;
+ const voices=speech.getVoices(),lang=voiceLanguage.split('-')[0];const v=voices.find(x=>x.lang===voiceLanguage&&x.localService)||voices.find(x=>x.lang===voiceLanguage)||voices.find(x=>x.lang.toLowerCase().split('-')[0]===lang);
+ if(v)u.voice=v;
+ speech.cancel();speech.speak(u);
+ }catch{}
+}
+function voiceTransition(prev,next,isLeaving){
+ if(!next||isLeaving)return null;
+ if(next.status==='finished'&&prev?.status==='active'&&prev.id===next.id)return next.outcome==='win'?'won':next.outcome==='loss'?'lost':'closed';
+ if(next.status!=='active')return null;
+ const changed=prev?.id!==next.id||prev?.turn!==next.turn||prev?.status!==next.status||prev?.turnEndsAt!==next.turnEndsAt;
+ if(changed&&next.turn===0)return next.phase==='discard'?'discard':'turn';
+ if(next.turn===0&&next.phase==='discard'&&prev?.phase!=='discard')return 'discard';
+ if(changed&&next.turn!==0)return next.mode==='bot'?'bot':'next';
+ return null;
+}
+function updateVoiceUI(){
+ $('voiceLanguage').value=voiceLanguage;$('voiceToggle').textContent=voiceLanguage==='off'?'🔇':'🎙';$('voiceToggle').setAttribute('aria-pressed',String(voiceLanguage!=='off'));$('voicePreview').disabled=voiceLanguage==='off'||!speech;
+}
+function setVoiceLanguage(lang){
+ if(!['hi-IN','en-IN','off'].includes(lang))return;
+ voiceLanguage=lang;if(lang!=='off')preferredVoiceLanguage=lang;else speech?.cancel();
+ try{localStorage.setItem('samrat-rummy-voice',lang);localStorage.setItem('samrat-rummy-voice-preferred',preferredVoiceLanguage)}catch{}updateVoiceUI();
+}
+try{const v=localStorage.getItem('samrat-rummy-voice'),p=localStorage.getItem('samrat-rummy-voice-preferred');if(['hi-IN','en-IN','off'].includes(v))voiceLanguage=v;if(['hi-IN','en-IN'].includes(p))preferredVoiceLanguage=p;else if(voiceLanguage!=='off')preferredVoiceLanguage=voiceLanguage;}catch{}
+document.addEventListener('pointerdown',()=>{voiceReady=true;},{passive:true});
+$('voiceLanguage').onchange=()=>{voiceReady=true;setVoiceLanguage($('voiceLanguage').value);if(voiceLanguage!=='off')speakGame('welcome')};
+$('voicePreview').onclick=()=>{voiceReady=true;speakGame('welcome')};
+$('voiceToggle').onclick=()=>{voiceReady=true;setVoiceLanguage(voiceLanguage==='off'?preferredVoiceLanguage:'off');if(voiceLanguage!=='off')speakGame('welcome')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)speech?.cancel()});
+updateVoiceUI();
 function audioReady(){
  if(!soundOn)return;
  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioCtx ||= new C();if(audioCtx.state==='suspended')void audioCtx.resume().catch(()=>{});}catch{}
@@ -428,7 +473,7 @@ function clock(){
  for(let i=0;i<banks.length;i++){const node=$('bank'+i),bar=$('bar'+i);if(node&&bar){node.textContent=Math.ceil(banks[i]/1000)+'s';bar.style.width=Math.min(100,banks[i]/1200)+'%';node.closest('.bank').classList.toggle('active',view.status==='active'&&view.turn===i);}}
  $('turnLabel').textContent=view.status==='active'?(view.turn===0?'आपकी बारी':mode==='bot'?'Bot '+view.turn+' turn':'Player '+(view.seats?.[view.turn]?.number||view.turn+1)):'Match complete';
  $('turnSeconds').textContent=view.status==='active'?(remaining===null?'--':remaining+'s'):'--';$('turnSeconds').classList.toggle('urgent',view.status==='active'&&remaining!==null&&remaining<=5);
- if(view.status==='active'&&view.turn===0&&remaining>0&&remaining<=5){if(lastSoundSecond!==remaining)sound('tick');lastSoundSecond=remaining;}else lastSoundSecond=null;
+ if(view.status==='active'&&view.turn===0&&remaining>0&&remaining<=5){if(lastSoundSecond!==remaining)sound('tick');lastSoundSecond=remaining;const key=view.id+':'+view.turnEndsAt;if(voiceWarningKey!==key){voiceWarningKey=key;if(remaining>=4)speakGame('five');}}else lastSoundSecond=null;
  controls();
  if(view.status==='active'&&remaining===0&&Date.now()-deadlineRequest>3000&&!document.hidden){deadlineRequest=Date.now();void refresh();}
 }
@@ -484,6 +529,7 @@ function apply(d){
  if(view?.status==='active'){seenActiveMatch=view.id;reviewedResult=false;}else if(view?.status==='finished'&&view.id!==seenActiveMatch){reviewedResult=true;}
  if(view&&Number.isFinite(Number(view.serverTime))&&Number(view.serverTime)>0){const server=Number(view.serverTime),prior=clockAnchor?serverNow():server;delta=server-Date.now();clockAnchor={server:Math.max(server,prior),local:performance.now()};}else clockAnchor=null;
  status(d.moveError||d.message||'');offlineRetry=0;toggle('reconnect',false);render();
+ const announcement=voiceTransition(oldView,view,leaving);if(announcement)speakGame(announcement);else if(d.moveError&&view?.turn===0)speakGame('invalid');
  if(oldView?.id===view?.id){if(view?.hand?.length>oldView?.hand?.length)sound('draw');else if(view?.hand?.length<oldView?.hand?.length){sound('discard');$('drawDiscard').classList.remove('discard-animation');void $('drawDiscard').offsetWidth;$('drawDiscard').classList.add('discard-animation');}if(oldView?.status==='active'&&view?.status==='finished'&&view.outcome==='win')sound('win');}
 }
 async function act(action,extra={}){
@@ -522,7 +568,7 @@ async function leaveGameScreen(){
 }
 async function startInGameScreen(action,extra={}){
  if(busy||!logged)return;
- screenPending=true;
+ screenPending=true;voiceReady=true;if(action==='start'||action==='mp_start')speakGame('welcome');
  const screenTask=enterGameScreen(); // fullscreen requested directly from the user's click, before any API await
  try{await act(action,extra)}finally{
   screenPending=false;
@@ -543,7 +589,7 @@ $('discardDrop').ondrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('
 async function leave(){
  if(leaving||!logged)return;
  if(mode==='mp'&&!confirm('Leave this table? An active match closes without virtual rewards for all players.'))return;
- leaving=true;controls();status('Closing your match…');
+ leaving=true;speech?.cancel();controls();status('Closing your match…');
  const target=mode==='mp'?room?.matchId:view?.id;
  const isOpen=()=>mode==='mp'?(room?.status==='active'||room?.status==='waiting'):view?.status==='active';
  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
