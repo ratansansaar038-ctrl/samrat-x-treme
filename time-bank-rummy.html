@@ -1,8 +1,102 @@
 <!doctype html>
-<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a2a25"><title>Time-Bank Rummy | Samrat X-Treme</title><meta name="description" content="Free 13-card skill card game. Play against a bot or join a five-seat multiplayer room. No entry fee, no cash prizes."><script src="https://cdn.jsdelivr.net/npm/appwrite@21.4.0"></script>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a2a25"><title>Time-Bank Rummy | Samrat X-Treme</title><meta name="description" content="Free 13-card skill card game. Play against a bot or join a five-seat multiplayer room. No entry fee, no cash prizes."><script src="https://cdn.jsdelivr.net/npm/appwrite@21.4.0"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#071b18;color:#effaf5;font:15px system-ui,sans-serif}main{max-width:700px;margin:auto;padding:16px 12px 48px}a{color:#eddb9a}h1{font-size:27px;margin:12px 0 4px}h2{font-size:18px;margin:0 0 10px}p{line-height:1.55;margin:8px 0}.muted{font-size:13px;color:#a7c6b8}.panel{border:1px solid #31584b;border-radius:16px;background:#102f28;padding:14px;margin:12px 0}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{min-width:0}.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn,button,input,select{font:inherit;border-radius:10px;min-height:44px}button,.btn{border:1px solid #548877;padding:10px 14px;background:#204e40;color:#fff;font-weight:700;cursor:pointer;text-decoration:none;text-align:center}button.primary{background:#cdeaa0;color:#183b28;border-color:#cdeaa0}button:disabled{opacity:.4;cursor:not-allowed}.full{width:100%}.grow{flex:1}input,select{width:100%;padding:10px;background:#071f1a;border:1px solid #548877;color:#fff}.hide{display:none!important}.bank{padding:10px;background:#09241d;border-radius:10px}.bank b{font-size:23px;font-variant-numeric:tabular-nums}.bar{height:8px;border-radius:9px;overflow:hidden;background:#31564b;margin-top:8px}.bar i{display:block;height:100%;background:#a3da94;transition:width .15s}.turn{color:#f2dd92;font-weight:800;text-align:center;font-size:18px;padding:12px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:7px;align-items:stretch}.card{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:72px;min-width:0;padding:6px 2px;background:#fffdf6;border:2px solid #d7d5c9;color:#152b23;font-weight:900;font-size:18px;touch-action:manipulation}.card.red{color:#bc2d36}.card.selected{border-color:#e4ba4b;background:#fff0bb;transform:translateY(-3px)}.card small{font-size:10px}.piles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pile{min-height:72px}.status{min-height:36px;line-height:1.5;color:#e9d88e;font-size:13px}.flash{min-height:20px;color:#d7f3a5;font-weight:800}.flash.pop{animation:pop .45s ease}@keyframes pop{0%{transform:scale(.9)}50%{transform:scale(1.09)}100%{transform:scale(1)}}.roomlist{display:flex;flex-wrap:wrap;gap:6px}.result{border-color:#d9c57a;background:#183d2f}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:7px;border-bottom:1px solid #31584b}summary{cursor:pointer;font-weight:700}#discardDrop{border:1px dashed #8bae9b}#discardDrop:focus{outline:2px solid #e4ba4b}@media(min-width:480px){.cards{grid-template-columns:repeat(7,minmax(48px,1fr))}.card{min-height:91px}}
 .seat-table{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto minmax(62px,auto) auto;gap:8px;border:4px solid #957546;border-radius:42%;background:radial-gradient(ellipse at center,#23714b,#0b3829);padding:14px 8px;margin:12px 0}.seat-table .bank{min-width:0;padding:7px 4px;text-align:center;border:1px solid #548877;font-size:11px;overflow:hidden}.seat-table .bank b{font-size:17px}.seat-table .bank.active{border:2px solid #eed17b;box-shadow:0 0 0 2px #eed17b55}.seat-table .bank.empty{opacity:.5;border-style:dashed}.seat-table .bank[data-position="0"]{grid-column:2;grid-row:3}.seat-table .bank[data-position="1"]{grid-column:1;grid-row:2}.seat-table .bank[data-position="2"]{grid-column:1;grid-row:1}.seat-table .bank[data-position="3"]{grid-column:3;grid-row:1}.seat-table .bank[data-position="4"]{grid-column:3;grid-row:2}.table-center{grid-column:2;grid-row:1 / span 2;align-self:center;text-align:center;font-size:12px;font-weight:800;color:#e8d597;line-height:1.4}.waiting-seats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0}.waiting-seats div{border:1px solid #548877;border-radius:10px;text-align:center;padding:9px 2px;font-size:11px}.waiting-seats .filled{background:#285d48}.waiting-seats .empty{opacity:.55;border-style:dashed}
+
+/* Rummy-only premium game stage; the lobby and shared site remain unchanged. */
+body.rummy-playing{overflow:hidden;background:#060d12}
+body.rummy-playing main{max-width:none;padding:0;margin:0}
+body.rummy-playing main> :not(#board):not(#status):not(#reconnect){display:none!important}
+body.rummy-playing #status{position:fixed;left:12px;right:12px;bottom:calc(4px + env(safe-area-inset-bottom));z-index:20;min-height:0;text-align:center;pointer-events:none;background:#152820e8;border-radius:8px;font-size:12px}
+body.rummy-playing #status:empty{display:none}
+body.rummy-playing #reconnect{position:fixed;right:12px;top:calc(54px + env(safe-area-inset-top));z-index:21}
+#board{--gold:#e6c485;--felt:#124b37;position:relative;margin:0;border:0;border-radius:0;padding:calc(7px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) calc(25px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));height:100vh;height:100dvh;display:flex;flex-direction:column;gap:5px;overflow:auto;background:radial-gradient(ellipse at 50% 43%,#214a39,#091a20 68%,#050d12)}
+.game-header{display:flex;align-items:center;gap:8px;min-height:40px;flex-shrink:0}
+.game-brand{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800}
+.game-title{font-size:15px;color:#fff;font-weight:850}
+#board .game-header button{font-size:11px;padding:5px 10px;min-height:36px;background:#152a2b;border-color:#526456}
+#board .turn{font-size:13px;line-height:1.2;padding:3px 6px;color:#ffdc91;background:#102c26;border:1px solid #41614e;border-radius:12px;white-space:nowrap}
+.table-stage{position:relative;flex:1;min-height:176px;max-height:540px;width:min(100%,940px);margin:0 auto;isolation:isolate}
+#board .seat-table{position:absolute;inset:16% 11% 13%;display:block;margin:0;padding:0;border:7px solid #754b2c;outline:2px solid #e5ba78;border-radius:50%;background:radial-gradient(ellipse at 50% 45%,#2a8056,#10432f 75%);box-shadow:inset 0 0 0 4px #102b23,inset 0 0 0 6px #a99a555e,inset 0 0 45px #06271d,0 9px 22px #000a}
+#board .seat-table:after{content:"";position:absolute;inset:12%;border:1px solid #c6d9a128;border-radius:50%;pointer-events:none}
+#board .table-center{position:absolute;inset:12% 15% auto;text-align:center;font-size:clamp(8px,1.7vw,12px);letter-spacing:1.7px;opacity:.55;pointer-events:none}
+#board .seat-table .bank{position:absolute;z-index:3;width:clamp(66px,16vw,115px);padding:4px 4px 5px;border-radius:12px;border:1px solid #9d9160;background:linear-gradient(145deg,#233c37,#0b1c20);box-shadow:0 4px 9px #0008;overflow:visible;line-height:1.15;font-size:10px;color:#e8eee6;transform:translate(-50%,-50%)}
+#board .seat-table .bank[data-position="0"]{left:50%;top:100%}
+#board .seat-table .bank[data-position="1"]{left:0%;top:62%}
+#board .seat-table .bank[data-position="2"]{left:23%;top:0%}
+#board .seat-table .bank[data-position="3"]{left:77%;top:0%}
+#board .seat-table .bank[data-position="4"]{left:100%;top:62%}
+#board .seat-table .bank.active{border:2px solid #f8d180;box-shadow:0 0 0 3px #f8d18030,0 0 18px #e8b95e60}
+#board .seat-table .bank.empty{opacity:.66;border-style:dashed}
+.seat-avatar{width:27px;height:27px;display:grid;place-items:center;margin:-14px auto 3px;border-radius:50%;border:2px solid #e6c485;background:linear-gradient(135deg,#375d5b,#172930);font-size:12px;font-weight:900;color:#fff;box-shadow:0 2px 4px #0008}
+.bank.empty .seat-avatar{border-color:#708278;color:#adbeb2}
+.seat-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+.seat-meta{display:flex;justify-content:center;align-items:center;gap:4px;color:#c0d3c8;font-size:9px}
+#board .seat-table .bank b{font-size:12px;color:#ffdc8e}
+#board .seat-table .bar{height:3px;margin-top:3px}
+#board .piles{position:absolute;z-index:4;left:50%;top:49%;transform:translate(-50%,-50%);display:flex;gap:clamp(12px,4vw,34px);align-items:center}
+#board .pile{min-width:0;min-height:0;width:clamp(52px,12vw,84px);padding:0;border:0;background:transparent;color:#f2e4b8;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;line-height:1.1;white-space:nowrap}
+#board .pile:disabled{opacity:1;cursor:default}
+.pile .playing-face{width:100%;height:clamp(60px,14vw,96px)}
+.pile .card-back{box-shadow:3px 3px 0 #d6c29d,6px 6px 0 #8e795a,0 5px 12px #0008}
+.playing-face{position:relative;display:block;border:1px solid #c9bba2;border-radius:7px;background:linear-gradient(145deg,#fffefa,#f2eee5);color:#192331;box-shadow:0 3px 7px #0006;overflow:hidden;font-family:Georgia,serif;user-select:none}
+.playing-face.red{color:#b82232}
+.playing-face .corner{position:absolute;left:5%;top:4%;font-size:clamp(11px,2.4vw,19px);font-weight:900;line-height:.91;display:flex;flex-direction:column;align-items:center}
+.playing-face .corner.bottom{left:auto;top:auto;right:5%;bottom:4%;transform:rotate(180deg)}
+.playing-face .pip{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(22px,5vw,39px);font-weight:900}
+.playing-face .court{position:absolute;inset:20% 24%;display:grid;place-items:center;border:1px solid currentColor;border-radius:3px;background:repeating-linear-gradient(135deg,#e5bb7533 0 5px,#fff0 5px 10px);font-size:clamp(16px,4vw,32px);font-weight:900}
+.playing-face .court span{font-size:.7em;position:absolute;bottom:2%;right:5%}
+.playing-face.card-back{background:repeating-linear-gradient(45deg,#253d75 0 3px,#b4c1d1 3px 4px,#233568 4px 7px);border:4px solid #f2eee0}
+.card-back:after{content:"♠";position:absolute;inset:10%;display:grid;place-items:center;color:#e8d5a0;border:1px solid #e8d5a0;background:#24366d;border-radius:4px;font-size:23px}
+.playing-face.empty-face{background:#092d2355;border:1px dashed #b4c9a1;box-shadow:none}
+#board .hand-area{flex-shrink:0;width:min(100%,980px);margin:auto auto 0;padding:4px 5px 0;border-radius:14px;background:#071817d9;border:1px solid #49614c}
+.hand-caption{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#b7c9bd;padding:2px 4px;gap:5px}
+#board .cards{display:flex;align-items:flex-end;justify-content:center;gap:0;min-height:88px;padding:11px 4px 5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;touch-action:pan-x;isolation:isolate}
+#board .card{display:block;position:relative;flex:0 0 var(--card-w,clamp(38px,7.7vw,75px));width:var(--card-w,clamp(38px,7.7vw,75px));height:calc(var(--card-w,clamp(38px,7.7vw,75px))*1.42);min-height:0;padding:0;border:0;border-radius:7px;background:none;margin-left:var(--overlap,-8px);touch-action:none;transform:none;transition:transform .12s;outline-offset:2px}
+#board .card:first-child{margin-left:0}
+#board .card.group-start:not(:first-child){margin-left:10px}
+#board .card .playing-face{height:100%;width:100%;pointer-events:none}
+#board .card.selected{transform:translateY(-7px);z-index:2;outline:2px solid #ffd77d;background:none}
+#board .card.dragging{opacity:.4}
+#board .card.drop-target{outline:2px solid #a9f4b0;transform:translateY(-6px)}
+#board .card .keep-tag{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:8px;line-height:1.2;background:#174b39;color:#fff;border-radius:3px;pointer-events:none}
+.rummy-ghost{position:fixed;z-index:100;pointer-events:none;width:55px;height:79px;opacity:.93;transform:translate(-50%,-50%);filter:drop-shadow(0 5px 8px #0008)}
+.rummy-ghost .playing-face{width:100%;height:100%}
+.game-actions{display:flex;gap:5px;margin-top:3px}
+#board .game-actions button{flex:1;min-width:0;min-height:39px;padding:5px 2px;font-size:11px;white-space:nowrap;border-radius:9px;background:#244238;border:1px solid #6b8061}
+#board .game-actions #declare{background:linear-gradient(#f3d38c,#c79a48);color:#211a0d;border-color:#f3d38c}
+#board .game-actions #discardDrop{background:#713f32;border-color:#bd8c69}
+#board .game-actions #discardDrop.drop-target{outline:2px solid #ffcf7b}
+#board .flash{min-height:13px;font-size:11px;text-align:center;line-height:1.2}
+#board #opponentCards{margin:0;text-align:center;font-size:10px}
+#board .game-hint{font-size:10px;text-align:center;color:#9fb7a5;margin:3px 0;line-height:1.2}
+@media(max-width:520px) and (orientation:portrait){
+ #board{gap:8px;padding-top:calc(10px + env(safe-area-inset-top))}
+ #board .table-stage{min-height:235px;max-height:430px}
+ #board .seat-table{inset:17% 12% 14%;border-width:5px}
+ #board .cards{justify-content:safe center;--card-w:clamp(44px,12vw,57px);--overlap:-15px;min-height:91px}
+ #board .card.group-start:not(:first-child){margin-left:3px}
+ #board .pile{width:54px}
+ #board .pile .playing-face{height:77px}
+ #board .game-actions button{min-height:44px;font-size:11px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #board{gap:2px;padding-top:calc(2px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+ #board .game-header{min-height:33px}
+ #board .table-stage{min-height:125px}
+ #board .seat-table{inset:14% 19% 11%;border-width:5px}
+ #board .seat-table .bank{padding:2px 3px;font-size:9px;width:76px}
+ #board .seat-avatar{width:21px;height:21px;margin:-10px auto 1px;font-size:10px}
+ #board .seat-meta{font-size:8px}
+ #board .seat-table .bar{margin-top:1px}
+ #board .pile{width:43px;font-size:9px}
+ #board .pile .playing-face{height:59px}
+ #board .cards{--card-w:clamp(38px,6.4vw,55px);--overlap:-5px;min-height:63px;padding-top:8px;padding-bottom:3px}
+ #board .game-actions button{min-height:32px;font-size:10px}
+ #board .game-hint{display:none}
+ #board .flash{min-height:11px;font-size:10px}
+}
 </style></head><body><main>
 <a href="index.html">← Samrat X-Treme Home</a><h1>Time-Bank Rummy</h1><p class="muted">Skill Card Game • Free to play • 18+ • No stake, no entry fee, no cash value</p>
 <details class="panel" open><summary>3-step tutorial / कैसे खेलें</summary><p>1. एक ही suit में लगातार cards की sequence बनाएं।</p><p>2. पहली बार बना valid meld आपके Time Bank में +5 सेकंड जोड़ सकता है।</p><p>3. 13 cards को कम से कम 2 sequences (1 pure) और बाकी valid groups में लगाकर एक card discard करते हुए Declare करें। Printed joker pure sequence में नहीं चलता।</p><p class="muted">60s starting bank · 30s max turn · 15s floor · 120s max · timeout: auto-discard और -5s (floor तक)।</p></details>
@@ -11,10 +105,10 @@
 <div id="botLobby" class="hide"><p>Bot level</p><div class="row"><button id="easy" class="grow">Easy</button><button id="medium" class="grow">Medium</button></div></div>
 <div id="multiLobby"><p>Tables 1–1,000 · 2–5 players per table</p><button id="quick" class="primary full">QUICK JOIN / खिलाड़ी ढूंढें</button><p class="muted">या अपने दोस्त के साथ Table चुनें</p><label for="slot">Table number</label><input id="slot" type="number" min="1" max="1000" value="1"><label for="code">Private code (अगर जरूरत हो)</label><input id="code" type="text" maxlength="8" autocomplete="off" placeholder="Invite code"><div class="row"><button id="join" class="grow">JOIN / OPEN</button><button id="private" class="grow">CREATE PRIVATE</button></div><p class="muted">Available public rooms</p><div id="rooms" class="roomlist"></div><button id="refreshRooms">Refresh rooms</button></div></section>
 <section id="waiting" class="panel hide"><h2>Table <span id="waitingNo"></span> · Waiting</h2><p id="waitingCount"></p><div id="waitingSeats" class="waiting-seats"></div><p class="muted">Host can start with 2–5 players. पाँच सीटें भरते ही गेम शुरू होगा।</p><button id="startMatch" class="primary full hide">START MATCH / खेल शुरू करें</button><p id="invite"></p><button id="shareRoom">Share table</button> <button id="leaveWaiting">Leave</button><p class="muted">Waiting room expires after 5 minutes.</p></section>
-<section id="board" class="panel hide"><div class="row"><strong class="grow" id="matchTitle">Rummy</strong><button id="leave">Leave game</button></div><div id="seatTable" class="seat-table" aria-label="Rummy seats"></div>
-<div class="turn" id="turn">Your turn</div><div class="flash" id="flash" aria-live="polite"></div>
-<p class="muted" id="opponentCards"></p><div class="piles"><button class="pile" id="drawPile">DRAW PILE</button><button class="pile" id="drawDiscard">DISCARD PILE</button></div>
-<p>आपके Cards <span id="cardCount"></span></p><div class="cards" id="hand"></div><div class="row" style="margin-top:12px"><button id="sort" class="grow">Sort cards</button><button id="discardDrop" class="grow">Discard selected</button><button id="declare" class="primary grow">DECLARE</button></div><p class="muted">Card पर tap करें या drag करके Discard में छोड़ें। Declare के लिए 14 cards में से अंतिम discard चुनें।</p></section>
+<section id="board" class="panel hide"><header class="game-header"><div class="grow"><div class="game-brand">SAMRAT · TIME BANK</div><div class="game-title" id="matchTitle">Rummy</div></div><div class="turn" id="turn">Your turn</div><button id="fullscreen" type="button" aria-label="Toggle fullscreen">⛶</button><button id="leave">Leave</button></header>
+<div class="table-stage"><div id="seatTable" class="seat-table" aria-label="Five-seat Rummy table"></div><div class="piles"><button class="pile" id="drawPile" aria-label="Draw from closed deck"></button><button class="pile" id="drawDiscard" aria-label="Draw from open deck"></button></div></div>
+<div class="flash" id="flash" aria-live="polite"></div><p id="opponentCards" class="muted"></p>
+<div class="hand-area"><div class="hand-caption"><strong>YOUR HAND · <span id="cardCount"></span></strong><span>FREE PLAY · NO STAKE</span></div><div class="cards" id="hand" aria-label="Your cards; drag to rearrange"></div><div class="game-actions"><button id="sort">Sort</button><button id="group">Group ±</button><button id="discardDrop">Discard</button><button id="declare" class="primary">DECLARE</button></div><p class="game-hint">Drag to arrange · Select a card + Group to separate a sequence/set · Select final discard to Declare</p></div></section>
 <section class="panel result hide" id="result"><h2 id="resultTitle">Result</h2><p id="resultInfo"></p><p id="badge"></p><div class="row"><button id="shareScore" class="grow">Share my score</button><button id="again" class="primary grow">Back to lobby</button></div></section>
 <div class="status" id="status" role="status" aria-live="polite"></div><button id="reconnect" class="hide">Reconnect / Sync</button>
 <section class="panel"><h2>Weekly verified leaderboard</h2><p class="muted">Rank by wins, then best remaining Time Bank. Not VC wallet balance.</p><button id="leader">Refresh ranking</button><div id="ranks" class="muted"></div></section>
@@ -25,6 +119,7 @@ const $=id=>document.getElementById(id),toggle=(id,show)=>$(id).classList.toggle
 const client=new Appwrite.Client().setEndpoint('https://sgp.cloud.appwrite.io/v1').setProject('6a7f2add0011a7bfc21a');
 const account=new Appwrite.Account(client),functions=new Appwrite.Functions(client);
 const DB='6a7f2d1d0035d9815939',FUNCTION='6adf3c3a003718eab6c2';
+let handOrder=[],groupStarts=new Set(),ownName='You',drag=null,suppressClick=0,handKey='';
 let mode='mp',view=null,room=null,version=0,selected=null,sorted=false,busy=false,logged=false,delta=0,lastEvent=0,lastMatch='',unsubscribe=null,subscribedId='',lastPoll=0,deadlineRequest=0,reviewedResult=false,epoch=0;
 const status=t=>$('status').textContent=t||'';
 const suits={S:'♠',H:'♥',D:'♦',C:'♣'};
@@ -49,36 +144,98 @@ function syncSignal(){
  }catch{}
 }
 function canMove(){return !!view&&view.status==='active'&&view.turn===0&&!busy&&Date.now()+delta<view.turnEndsAt;}
-function renderHand(){
- const hand=$('hand');hand.replaceChildren();
- const cards=[...(view?.hand||[])];
- if(sorted)cards.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
- if(!cards.includes(selected))selected=null;
- for(const id of cards){
-  const c=document.createElement('button');c.type='button';c.className='card'+(/^[HD]/.test(id)?' red':'')+(id===selected?' selected':'');c.draggable=true;c.setAttribute('aria-pressed',id===selected?'true':'false');
-  const n=document.createElement('span');n.textContent=face(id);const small=document.createElement('small');small.textContent=id===view?.forbidden?'KEEP':cardFace(id)==='JOKER'?'WILD':'CARD';c.append(n,small);
-  c.onclick=()=>{selected=id;renderHand();controls()};
-  c.ondragstart=e=>{selected=id;e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move'};
+function playingFace(id,back=false){
+ const root=document.createElement('span');root.className='playing-face';
+ if(back){root.classList.add('card-back');return root}
+ if(!id){root.classList.add('empty-face');return root}
+ const f=cardFace(id),wild=f==='JOKER',rank=wild?'★':({1:'A',11:'J',12:'Q',13:'K'}[Number(f.slice(1))]||f.slice(1)),symbol=wild?'✦':suits[f[0]]||'';
+ if(/^[HD]/.test(f))root.classList.add('red');
+ for(const bottom of [false,true]){const corner=document.createElement('span');corner.className='corner'+(bottom?' bottom':'');const a=document.createElement('span'),b=document.createElement('span');a.textContent=rank;b.textContent=symbol;corner.append(a,b);root.append(corner)}
+ const center=document.createElement('span');center.className=/^[JQK]$/.test(rank)?'court':'pip';center.textContent=wild?'★':/^[JQK]$/.test(rank)?({J:'♞',Q:'♛',K:'♚'}[rank]):symbol;
+ if(center.className==='court'){const mark=document.createElement('span');mark.textContent=symbol;center.append(mark)}
+ root.append(center);return root;
+}
+function renderPiles(){
+ for(const [id,card,back,label] of [['drawPile',null,true,'CLOSED · '+view.pileCount],['drawDiscard',view.top,false,'OPEN']]){
+  const b=$(id),t=document.createElement('span');t.textContent=label;b.replaceChildren(playingFace(card,back),t);
+  b.setAttribute('aria-label',id==='drawPile'?'Draw from closed deck, '+view.pileCount+' remaining':'Draw open card '+(card?face(card):'empty'));
+ }
+}
+function syncHandOrder(){
+ const cards=view?.hand||[],valid=new Set(cards);
+ handOrder=handOrder.filter(id=>valid.has(id));for(const id of cards)if(!handOrder.includes(id))handOrder.push(id);
+ for(const id of groupStarts)if(!valid.has(id))groupStarts.delete(id);
+ if(!valid.has(selected))selected=null;
+}
+function renderHand(force=false){
+ syncHandOrder();
+ if(drag)return;
+ const key=JSON.stringify([handOrder,selected,[...groupStarts],view?.forbidden]);
+ if(!force&&key===handKey)return;handKey=key;
+ const hand=$('hand'),scroll=hand.scrollLeft;hand.replaceChildren();
+ for(const id of handOrder){
+  const c=document.createElement('button');c.type='button';c.dataset.cardId=id;c.className='card'+(id===selected?' selected':'')+(groupStarts.has(id)?' group-start':'');
+  c.setAttribute('aria-pressed',String(id===selected));c.setAttribute('aria-label',face(id)+(id===view?.forbidden?' keep':'')+(groupStarts.has(id)?' group start':''));
+  c.append(playingFace(id));
+  if(id===view?.forbidden){const tag=document.createElement('small');tag.className='keep-tag';tag.textContent='KEEP';c.append(tag)}
+  c.onclick=()=>{if(Date.now()<suppressClick)return;selected=id;renderHand();controls()};
+  c.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const i=handOrder.indexOf(id),j=i+(e.key==='ArrowLeft'?-1:1);if(j<0||j>=handOrder.length)return;[handOrder[i],handOrder[j]]=[handOrder[j],handOrder[i]];selected=id;renderHand();[...hand.children].find(el=>el.dataset.cardId===id)?.focus();controls()};
   hand.append(c);
  }
- $('cardCount').textContent=cards.length+' cards';
+ hand.scrollLeft=scroll;$('cardCount').textContent=handOrder.length+' cards';
 }
+function finishDrag(e,cancel=false){
+ if(!drag||e.pointerId!==drag.pointer)return;
+ const d=drag;drag=null;
+ if(d.moved){
+  suppressClick=Date.now()+400;
+  const target=document.elementFromPoint(e.clientX,e.clientY),card=target?.closest('.card[data-card-id]'),discard=target?.closest('#discardDrop');
+  if(!cancel&&view?.hand.includes(d.id)){
+   selected=d.id;
+   if(discard&&canMove()&&view.phase==='discard'&&d.id!==view.forbidden){move('discard',{card:d.id})}
+   else if(card&&card.dataset.cardId!==d.id){
+    const from=handOrder.indexOf(d.id),to=handOrder.indexOf(card.dataset.cardId);
+    if(from>=0&&to>=0){handOrder.splice(from,1);handOrder.splice(to,0,d.id);sorted=false}
+   }
+  }
+ }
+ d.ghost?.remove();d.node.classList.remove('dragging');document.querySelectorAll('#board .drop-target').forEach(el=>el.classList.remove('drop-target'));
+ if(d.node.hasPointerCapture?.(e.pointerId))d.node.releasePointerCapture(e.pointerId);
+ renderHand(true);controls();
+}
+$('hand').addEventListener('pointerdown',e=>{
+ const node=e.target.closest('.card[data-card-id]');if(!node||!e.isPrimary||e.button!==0||drag)return;
+ drag={id:node.dataset.cardId,node,pointer:e.pointerId,x:e.clientX,y:e.clientY,moved:false,ghost:null};
+ node.setPointerCapture(e.pointerId);
+});
+$('hand').addEventListener('pointermove',e=>{
+ if(!drag||drag.pointer!==e.pointerId)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+ if(!drag.moved){drag.moved=true;drag.node.classList.add('dragging');drag.ghost=document.createElement('div');drag.ghost.className='rummy-ghost';drag.ghost.append(playingFace(drag.id));document.body.append(drag.ghost)}
+ drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
+ document.querySelectorAll('#board .drop-target').forEach(el=>el.classList.remove('drop-target'));
+ const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.card[data-card-id],#discardDrop');if(el&&el!==drag.node)el.classList.add('drop-target');
+ const hand=$('hand'),r=hand.getBoundingClientRect();if(e.clientY>=r.top&&e.clientY<=r.bottom){if(e.clientX<r.left+24)hand.scrollLeft-=12;else if(e.clientX>r.right-24)hand.scrollLeft+=12;}
+});
+$('hand').addEventListener('pointerup',e=>finishDrag(e));
+$('hand').addEventListener('pointercancel',e=>finishDrag(e,true));
 function controls(){
  const active=canMove(),draw=active&&view.phase==='draw',discard=active&&view.phase==='discard'&&selected&&view.hand.includes(selected)&&selected!==view.forbidden;
  $('drawPile').disabled=!draw;
  $('drawDiscard').disabled=!draw||!view?.top;
- $('discardDrop').disabled=!discard;$('declare').disabled=!discard;
+ $('discardDrop').disabled=!discard;$('declare').disabled=!discard;$('group').disabled=!selected||!view?.hand.includes(selected);
  for(const id of ['easy','medium','quick','join','private','refreshRooms','leave','leaveWaiting','botMode','multiMode','again','startMatch'])$(id).disabled=busy;
 }
 function renderSeats(){
  const root=$('seatTable');root.replaceChildren();const n=view.banks.length;
  const center=document.createElement('div');center.className='table-center';center.textContent=mode==='mp'?'TIME BANK RUMMY':'BOT PRACTICE';root.append(center);
  const positions=n===2?[0,2]:n===3?[0,2,3]:n===4?[0,1,2,3]:[0,1,2,3,4];
- for(let i=0;i<(mode==='mp'?5:n);i++){
+ for(let i=0;i<5;i++){
   const occupied=i<n;const pos=occupied?positions[i]:[0,1,2,3,4].filter(p=>!positions.includes(p))[i-n];
   const seat=document.createElement('div');seat.className='bank'+(occupied?'':' empty');seat.dataset.position=String(pos);
-  const label=document.createElement('div');label.textContent=occupied?(i===0?'You / आप':mode==='bot'?'Bot':'Player '+(view.seats?.[i]?.number||i+1)):'Empty';seat.append(label);
-  if(occupied){const bank=document.createElement('b');bank.id='bank'+i;const count=document.createElement('div');count.textContent=(view.seats?.[i]?.count??(i===0?view.hand.length:view.botCount))+' cards';const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('i');fill.id='bar'+i;bar.append(fill);seat.append(bank,count,bar);}
+  const label=document.createElement('div');label.className='seat-label';label.textContent=occupied?(i===0?ownName:mode==='bot'?'Bot':String(view.seats?.[i]?.displayName||view.seats?.[i]?.name||'Player '+(view.seats?.[i]?.number||i+1)).slice(0,24)):'Open seat';
+  const avatar=document.createElement('div');avatar.className='seat-avatar';avatar.textContent=occupied?(i===0?ownName.slice(0,1).toUpperCase():mode==='bot'?'B':label.textContent.slice(0,1).toUpperCase()+(view.seats?.[i]?.number||i+1)):'+';seat.append(avatar,label);
+  if(occupied){const bank=document.createElement('b');bank.id='bank'+i;const count=document.createElement('span');count.textContent=(view.seats?.[i]?.count??(i===0?view.hand.length:view.botCount))+' cards';const meta=document.createElement('div');meta.className='seat-meta';meta.append(count,bank);const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('i');fill.id='bar'+i;bar.append(fill);seat.append(meta,bar);}
   root.append(seat);
  }
 }
@@ -96,20 +253,20 @@ function clock(){
   banks[view.turn]=Math.max(15000,banks[view.turn]-elapsed);
   remaining=Math.max(0,Math.ceil((view.turnEndsAt-Date.now()-delta)/1000));
  }
- for(let i=0;i<banks.length;i++){const node=$('bank'+i),bar=$('bar'+i);if(node&&bar){node.textContent=Math.ceil(banks[i]/1000)+'s';bar.style.width=Math.min(100,banks[i]/1200)+'%';node.parentElement.classList.toggle('active',view.status==='active'&&view.turn===i);}}
+ for(let i=0;i<banks.length;i++){const node=$('bank'+i),bar=$('bar'+i);if(node&&bar){node.textContent=Math.ceil(banks[i]/1000)+'s';bar.style.width=Math.min(100,banks[i]/1200)+'%';node.closest('.bank').classList.toggle('active',view.status==='active'&&view.turn===i);}}
  $('turn').textContent=view.status==='active'?(view.turn===0?'आपकी बारी':mode==='bot'?'Bot turn':'Player '+(view.seats?.[view.turn]?.number||view.turn+1)+' की बारी')+' • '+remaining+'s':'Match complete';
  controls();
  if(view.status==='active'&&remaining===0&&Date.now()-deadlineRequest>3000&&!document.hidden){deadlineRequest=Date.now();void refresh();}
 }
 function render(){
  const active=!!view&&view.status==='active',waiting=mode==='mp'&&room?.status==='waiting',finished=!!view&&view.status==='finished'&&!reviewedResult;
- toggle('lobby',logged&&!active&&!waiting&&!finished);toggle('board',active);toggle('waiting',waiting);toggle('result',finished);
+ document.body.classList.toggle('rummy-playing',active);toggle('lobby',logged&&!active&&!waiting&&!finished);toggle('board',active);toggle('waiting',waiting);toggle('result',finished);
  toggle('botLobby',mode==='bot');toggle('multiLobby',mode==='mp');
  if(waiting){renderWaitingSeats();$('waitingNo').textContent=room.number;$('invite').textContent=room.private?'Private invite code: '+room.code:'Share table number '+room.number;}
  if(view){
   $('matchTitle').textContent=mode==='mp'?'Table '+room.number:'Bot '+view.level;
   renderSeats();$('opponentCards').textContent=mode==='mp'?(view.banks.length+' players • Your seat '+(view.seat||1)):'Bot holds '+view.botCount+' cards';
-  $('drawPile').textContent='DRAW • '+view.pileCount+' left';$('drawDiscard').textContent='DISCARD • '+(view.top?face(view.top):'Empty');
+  renderPiles();
   renderHand();clock();
   const e=view.events?.filter(e=>e.id>lastEvent).at(-1);
   if(e){lastEvent=e.id;$('flash').textContent=(e.player===0?'You: ':mode==='bot'?'Bot: ':'Player '+(view.seats?.[e.player]?.number||e.player+1)+': ')+(e.delta>0?'+':'')+(e.delta/1000)+'s '+(e.reason==='meld'?'Meld':'Timeout');$('flash').classList.remove('pop');void $('flash').offsetWidth;$('flash').classList.add('pop');}
@@ -125,7 +282,7 @@ function apply(d){
  const oldId=view?.id||room?.matchId;
  view=d.game||null;room=mode==='mp'?d.room||null:null;version=d.version||0;
  const newId=view?.id||room?.matchId;
- if(newId!==oldId){selected=null;lastEvent=0;reviewedResult=false;lastMatch=newId||'';$('flash').textContent='';}
+ if(newId!==oldId){selected=null;handOrder=[];groupStarts.clear();handKey='';sorted=false;lastEvent=0;reviewedResult=false;lastMatch=newId||'';$('flash').textContent='';}
  if(view&&Number.isFinite(view.serverTime))delta=view.serverTime-Date.now();
  status(d.moveError||d.message||'');toggle('reconnect',false);render();
 }
@@ -153,7 +310,9 @@ $('easy').onclick=()=>act('start',{level:'easy'});$('medium').onclick=()=>act('s
 $('quick').onclick=()=>act('mp_quick');$('join').onclick=()=>act('mp_join',{slot:Number($('slot').value),code:$('code').value.trim()});$('private').onclick=()=>act('mp_join',{slot:Number($('slot').value),private:true});
 $('refreshRooms').onclick=listRooms;$('startMatch').onclick=()=>act('mp_start');
 $('drawPile').onclick=()=>move('draw',{source:'pile'});$('drawDiscard').onclick=()=>move('draw',{source:'discard'});
-$('sort').onclick=()=>{sorted=!sorted;renderHand()};
+$('sort').onclick=()=>{syncHandOrder();sorted=!sorted;const rank=id=>Number(cardFace(id).slice(1))||99;const suit=id=>({S:0,H:1,D:2,C:3}[cardFace(id)[0]]??4);handOrder.sort((a,b)=>sorted?suit(a)-suit(b)||rank(a)-rank(b):rank(a)-rank(b)||suit(a)-suit(b));groupStarts.clear();renderHand();controls()};
+$('group').onclick=()=>{if(!selected||!handOrder.includes(selected))return;if(groupStarts.has(selected))groupStarts.delete(selected);else groupStarts.add(selected);renderHand();controls()};
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();return}if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen()}else{status('Screen already uses the full game viewport. Browser fullscreen is unavailable.')}}catch{status('Browser fullscreen is unavailable; the game still fills the viewport.')}};
 $('discardDrop').onclick=()=>move('discard',{card:selected});$('declare').onclick=()=>move('declare',{card:selected});
 $('discardDrop').ondragover=e=>{if(canMove()&&view.phase==='discard')e.preventDefault()};
 $('discardDrop').ondrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(view?.hand.includes(id)&&id!==view.forbidden){selected=id;move('discard',{card:id})}};
@@ -166,5 +325,5 @@ $('leader').onclick=async()=>{if(!logged)return;try{const d=await api('leaderboa
 setInterval(clock,250);
 setInterval(()=>{if(!logged||busy||document.hidden)return;const live=view?.status==='active'||room?.status==='waiting';if(!live)return;const wait=mode==='mp'?(unsubscribe?15000:5000):5000;if(view?.botAt&&view.turn===1&&Date.now()+delta>=view.botAt&&Date.now()-lastPoll>=3000){void refresh();return}if(Date.now()-lastPoll>=wait)void refresh()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&logged)void refresh()});window.addEventListener('online',()=>{if(logged)void refresh()});
-(async()=>{try{const user=await account.get();if(!user.email)throw Error();logged=true;toggle('auth',false);render();await refresh();if(!room||room.status==='finished'){if(!busy)void listRooms()}}catch{$('authText').textContent='Sign in with your existing Samrat account to play.'}})();
+(async()=>{try{const user=await account.get();if(!user.email)throw Error();ownName=String(user.name||'You').trim().slice(0,24)||'You';logged=true;toggle('auth',false);render();await refresh();if(!room||room.status==='finished'){if(!busy)void listRooms()}}catch{$('authText').textContent='Sign in with your existing Samrat account to play.'}})();
 </script></body></html>
