@@ -2789,6 +2789,22 @@ async function getRecentActivity(key) {
 }
 
 export default async ({ req, res, error }) => {
+  // Route only explicitly tagged Rummy requests; preserve all existing VC actions.
+  if (req.method === "POST" && req.headers["x-appwrite-trigger"] !== "schedule") {
+    let routeBody;
+    try { routeBody = typeof req.body === "string" ? JSON.parse(req.body) : req.body; } catch {}
+    if (routeBody && routeBody.service === "time-bank-rummy") {
+      if (!req.headers["x-appwrite-user-id"]) return send(res, 401, {ok:false,error:"Sign in with your Samrat account."});
+      try {
+        const { default: handleRummy } = await import("./rummy-handler.js");
+        return await handleRummy({req,res,error});
+      } catch (e) {
+        error("Rummy routing: " + e.message);
+        return send(res,503,{ok:false,error:"Rummy server temporarily unavailable."});
+      }
+    }
+  }
+
   if (req.method !== "POST")
     return send(res, 405, {
       ok: false,
