@@ -85,7 +85,7 @@ async function leaderboard(user,key,now){
   return {ok:true,week,entries};
 }
 
-const ROOM_COUNT=1000,WAIT_LIMIT=300000,SIGNAL_TABLE="rummy_signals";
+const ROOM_COUNT=1000,MAX_SEATS=5,WAIT_LIMIT=300000,SIGNAL_TABLE="rummy_signals";
 const slotId=n=>"rt_"+String(n).padStart(4,"0");
 const memberId=user=>"rp_"+hash(user);
 const matchData=(kind,user,state,rankScore=0)=>({kind,userId:user,state:JSON.stringify(state),version:1,weekKey:"none",rankScore});
@@ -98,6 +98,7 @@ async function getMembership(user,key){
   if(!member)return {member:null,match:null,state:null};
   if(member.kind!=="mp_member"||member.userId!==user)throw Error("Membership invalid");
   const pointer=JSON.parse(member.state);
+  if(!pointer.matchId)return {member,match:null,state:null};
   const match=await row(TABLE,pointer.matchId,key);
   if(!match||match.kind!=="mp_match")return {member,match:null,state:null};
   const state=JSON.parse(match.state);
@@ -107,7 +108,7 @@ async function getMembership(user,key){
 function mpView(user,match,state,now,message=""){
   if(!state)return {ok:true,room:null,game:null,version:0,message};
   const p=state.players.indexOf(user);if(p<0)throw Error("Not a room participant");
-  return {ok:true,room:{number:state.slot,status:state.status,players:state.players.length,private:state.private===true,code:state.private?state.code:null,expiresAt:state.status==="waiting"?state.createdAt+WAIT_LIMIT:null,matchId:match.$id},game:state.game?publicView(state.game,now,p):null,version:match.version,message};
+  return {ok:true,room:{number:state.slot,status:state.status,players:state.players.length,maxPlayers:MAX_SEATS,seat:p+1,canStart:state.status==="waiting"&&p===0&&state.players.length>=2,private:state.private===true,code:state.private?state.code:null,expiresAt:state.status==="waiting"?state.createdAt+WAIT_LIMIT:null,matchId:match.$id},game:state.game?publicView(state.game,now,p):null,version:match.version,message};
 }
 async function saveRoom(match,state,previous,key){
   const operations=[...casUpdate(match,{state:JSON.stringify(state)}),op("update",SIGNAL_TABLE,match.$id,{revision:match.version+1})];
@@ -159,14 +160,18 @@ async function roomJoin(user,b,key,now,membership){
     let {match,state}=await syncRoom(existing,JSON.parse(existing.state),key,now);
     if(state.status!=="finished"){
       if(state.players.includes(user))return mpView(user,match,state,now);
-      if(state.status!=="waiting"||state.players.length!==1)return {ok:false,error:"Table is full. Choose another."};
+      if(state.status!=="waiting"||state.players.length>=MAX_SEATS)return {ok:false,error:"Table is full. Choose another."};
       if(state.private&&(typeof b.code!=="string"||b.code.trim().toUpperCase()!==state.code))return {ok:false,error:"Enter the private table code."};
       if(b.private===true)return {ok:false,error:"Table already occupied."};
       // Existing slot + match + user membership are joined atomically.
       await profile(user,key);
-      state.players.push(user);state.status="active";
-      state.game=newGame(match.$id,"easy",now,randomInt,"human");
-      await transact(key,[...casUpdate(match,{state:JSON.stringify(state)}),...casUpdate(slot,{kind:"slot_active"}),...memberOps(user,membership.member,match.$id),op("update",SIGNAL_TABLE,match.$id,{revision:match.version+1})]);
+      state.players.push(user);
+      const ops=[...memberOps(user,membership.member,match.$id)];
+      if(state.players.length===MAX_SEATS){
+        state.status="active";state.game=newGame(match.$id,"easy",now,randomInt,"human",state.players.length);
+        ops.push(...casUpdate(slot,{kind:"slot_active"}));
+      }
+      await transact(key,[...casUpdate(match,{state:JSON.stringify(state)}),...ops,op("update",SIGNAL_TABLE,match.$id,{revision:match.version+1})]);
       return mpView(user,{...match,version:match.version+1},state,Date.now());
     }
     slot=await row(TABLE,slotId(n),key);
@@ -204,11 +209,24 @@ async function mpAction(user,b,key,now){
   if(!state||state.status==="finished")return mpView(user,match,state,now,"No active room.");
   if(b.version!==match.version||b.matchId!==match.$id)return mpView(user,match,state,now,"Room updated. Please try again.");
   const previous=state.status;
+  if(b.action==="mp_start"){
+    if(state.status!=="waiting"||state.players[0]!==user||state.players.length<2)return mpView(user,match,state,now,"Host can start with 2–5 players.");
+    const slot=await row(TABLE,slotId(state.slot),key);
+    if(!slot||JSON.parse(slot.state).matchId!==match.$id)throw Error("Room expired");
+    state.status="active";state.game=newGame(match.$id,"easy",now,randomInt,"human",state.players.length);
+    await transact(key,[...casUpdate(match,{state:JSON.stringify(state)}),...casUpdate(slot,{kind:"slot_active"}),op("update",SIGNAL_TABLE,match.$id,{revision:match.version+1})]);
+    return mpView(user,{...match,version:match.version+1},state,Date.now());
+  }
   if(b.action==="mp_leave"){
+    if(state.status==="waiting"&&state.players.length>1){
+      state.players=state.players.filter(id=>id!==user);
+      await transact(key,[...casUpdate(match,{state:JSON.stringify(state)}),...memberOps(user,current.member,null),op("update",SIGNAL_TABLE,match.$id,{revision:match.version+1})]);
+      return mpView(user,null,null,Date.now(),"Left the table.");
+    }
     if(state.game)abandon(state.game,now);
     state.status="finished";
   }else{
-    if(state.status!=="active")return mpView(user,match,state,now,"Waiting for the second player.");
+    if(state.status!=="active")return mpView(user,match,state,now,"Waiting for host or all five players.");
     try{humanMove(state.game,b.action.slice(3),b,now,randomInt,state.players.indexOf(user));}
     catch(e){return {...mpView(user,match,JSON.parse(match.state),now),moveError:e.message};}
     if(state.game.status==="finished")state.status="finished";
@@ -217,7 +235,7 @@ async function mpAction(user,b,key,now){
   return mpView(user,next,state,Date.now());
 }
 
-const validActions=new Set(["state","start","draw","discard","declare","abandon","leaderboard","mp_lobby","mp_state","mp_join","mp_quick","mp_draw","mp_discard","mp_declare","mp_leave"]);
+const validActions=new Set(["state","start","draw","discard","declare","abandon","leaderboard","mp_lobby","mp_state","mp_start","mp_join","mp_quick","mp_draw","mp_discard","mp_declare","mp_leave"]);
 export default async ({req,res,error})=>{
   const send=(status,data)=>res.json(data,status);
   if(req.method!=="POST")return send(405,{ok:false,error:"POST only"});
