@@ -85,7 +85,7 @@ async function leaderboard(user,key,now){
   return {ok:true,week,entries};
 }
 
-const ROOM_COUNT=1000,WAIT_LIMIT=300000;
+const ROOM_COUNT=1000,WAIT_LIMIT=300000,SIGNAL_TABLE="rummy_signals";
 const slotId=n=>"rt_"+String(n).padStart(4,"0");
 const memberId=user=>"rp_"+hash(user);
 const matchData=(kind,user,state,rankScore=0)=>({kind,userId:user,state:JSON.stringify(state),version:1,weekKey:"",rankScore});
@@ -110,7 +110,7 @@ function mpView(user,match,state,now,message=""){
   return {ok:true,room:{number:state.slot,status:state.status,players:state.players.length,private:state.private===true,code:state.private?state.code:null,expiresAt:state.status==="waiting"?state.createdAt+WAIT_LIMIT:null,matchId:match.$id},game:state.game?publicView(state.game,now,p):null,version:match.version,message};
 }
 async function saveRoom(match,state,previous,key){
-  const operations=casUpdate(match,{state:JSON.stringify(state)});
+  const operations=[...casUpdate(match,{state:JSON.stringify(state)}),op("update",SIGNAL_TABLE,match.$id,{revision:match.version+1})];
   if(state.status==="finished"&&previous!=="finished"){
     const slot=await row(TABLE,slotId(state.slot),key);
     if(slot&&JSON.parse(slot.state).matchId===match.$id)operations.push(...casUpdate(slot,{kind:"slot_free",state:JSON.stringify({matchId:null})}));
@@ -166,7 +166,7 @@ async function roomJoin(user,b,key,now,membership){
       await profile(user,key);
       state.players.push(user);state.status="active";
       state.game=newGame(match.$id,"easy",now,randomInt,"human");
-      await transact(key,[...casUpdate(match,{state:JSON.stringify(state)}),...casUpdate(slot,{kind:"slot_active"}),...memberOps(user,membership.member,match.$id)]);
+      await transact(key,[...casUpdate(match,{state:JSON.stringify(state)}),...casUpdate(slot,{kind:"slot_active"}),...memberOps(user,membership.member,match.$id),op("update",SIGNAL_TABLE,match.$id,{revision:match.version+1})]);
       return mpView(user,{...match,version:match.version+1},state,Date.now());
     }
     slot=await row(TABLE,slotId(n),key);
@@ -176,7 +176,7 @@ async function roomJoin(user,b,key,now,membership){
   await profile(user,key);
   const id="rm_"+randomBytes(15).toString("hex"),state={slot:n,status:"waiting",players:[user],createdAt:now,private:b.private===true,code:b.private===true?randomBytes(4).toString("hex").toUpperCase():null,game:null};
   const pointer={matchId:id},slotData={kind:state.private?"slot_private":"slot_waiting",state:JSON.stringify(pointer)};
-  const ops=[op("create",TABLE,id,matchData("mp_match",user,state)),...(slot?casUpdate(slot,slotData):[op("create",TABLE,slotId(n),matchData(slotData.kind,user,pointer,n))]),...memberOps(user,membership.member,id)];
+  const ops=[op("create",TABLE,id,matchData("mp_match",user,state)),op("create",SIGNAL_TABLE,id,{revision:1}),...(slot?casUpdate(slot,slotData):[op("create",TABLE,slotId(n),matchData(slotData.kind,user,pointer,n))]),...memberOps(user,membership.member,id)];
   await transact(key,ops);
   return mpView(user,{$id:id,version:1},state,now);
 }
