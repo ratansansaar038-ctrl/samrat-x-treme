@@ -1,5 +1,5 @@
-import {createHash,randomBytes} from "node:crypto";
-import {newGame,advance,humanMove,abandon,publicView,rewardFor} from "./engine.js";
+import {createHash,randomBytes,randomInt} from "node:crypto";
+import {newGame,advance,humanMove,abandon,publicView,rewardFor,outcomeFor} from "./engine.js";
 
 const DB="6a7f2d1d0035d9815939",TABLE="rummy_games",PROFILE="user_profiles";
 const ENDPOINT="https://sgp.cloud.appwrite.io/v1",PROJECT="6a7f2add0011a7bfc21a";
@@ -47,12 +47,12 @@ function parseGame(r,user){
   return JSON.parse(r.state);
 }
 function response(s,r,now,message=""){return {ok:true,game:publicView(s,now),version:r?.version||0,message};}
-async function weeklyOps(user,s,key){
-  if(s.outcome!=="win")return [];
+async function weeklyOps(user,s,key,p=0){
+  if(outcomeFor(s,p)!=="win")return [];
   const week=weekKey(s.finishedAt),id=weekRowId(user,week),old=await row(TABLE,id,key);
   const current=old?JSON.parse(old.state):{wins:0,bestBank:0,badge:false};
   if(old&&(old.userId!==user||old.kind!=="weekly"||old.weekKey!==week))throw Error("Invalid weekly record");
-  const next={wins:current.wins+1,bestBank:Math.max(current.bestBank,s.banks[0]),badge:current.badge||s.banks[0]>=30000};
+  const next={wins:current.wins+1,bestBank:Math.max(current.bestBank,s.banks[p]),badge:current.badge||s.banks[p]>=30000};
   const rankScore=next.wins*120001+next.bestBank;
   if(!Number.isSafeInteger(rankScore))throw Error("Weekly score limit");
   const data={state:JSON.stringify(next),rankScore};
@@ -84,7 +84,140 @@ async function leaderboard(user,key,now){
   }
   return {ok:true,week,entries};
 }
-const validActions=new Set(["state","start","draw","discard","declare","abandon","leaderboard"]);
+
+const ROOM_COUNT=1000,WAIT_LIMIT=300000;
+const slotId=n=>"rt_"+String(n).padStart(4,"0");
+const memberId=user=>"rp_"+hash(user);
+const matchData=(kind,user,state,rankScore=0)=>({kind,userId:user,state:JSON.stringify(state),version:1,weekKey:"",rankScore});
+function casUpdate(r,data){
+  return [op("increment",TABLE,r.$id,{column:"version",value:1,max:r.version+1}),op("update",TABLE,r.$id,data)];
+}
+function slotNumber(v){return Number.isSafeInteger(v)&&v>=1&&v<=ROOM_COUNT?v:null;}
+async function getMembership(user,key){
+  const member=await row(TABLE,memberId(user),key);
+  if(!member)return {member:null,match:null,state:null};
+  if(member.kind!=="mp_member"||member.userId!==user)throw Error("Membership invalid");
+  const pointer=JSON.parse(member.state);
+  const match=await row(TABLE,pointer.matchId,key);
+  if(!match||match.kind!=="mp_match")return {member,match:null,state:null};
+  const state=JSON.parse(match.state);
+  if(!state.players.includes(user))throw Error("Membership invalid");
+  return {member,match,state};
+}
+function mpView(user,match,state,now,message=""){
+  if(!state)return {ok:true,room:null,game:null,version:0,message};
+  const p=state.players.indexOf(user);if(p<0)throw Error("Not a room participant");
+  return {ok:true,room:{number:state.slot,status:state.status,players:state.players.length,private:state.private===true,code:state.private?state.code:null,expiresAt:state.status==="waiting"?state.createdAt+WAIT_LIMIT:null,matchId:match.$id},game:state.game?publicView(state.game,now,p):null,version:match.version,message};
+}
+async function saveRoom(match,state,previous,key){
+  const operations=casUpdate(match,{state:JSON.stringify(state)});
+  if(state.status==="finished"&&previous!=="finished"){
+    const slot=await row(TABLE,slotId(state.slot),key);
+    if(slot&&JSON.parse(slot.state).matchId===match.$id)operations.push(...casUpdate(slot,{kind:"slot_free",state:JSON.stringify({matchId:null})}));
+    if(state.game?.status==="finished"){
+      for(let p=0;p<state.players.length;p++){
+        const vc=rewardFor(state.game,p);
+        if(vc){const profileRow=await profile(state.players[p],key);operations.push(op("increment",PROFILE,profileRow.$id,{column:"wallet",value:vc,max:900000000}));}
+        operations.push(...await weeklyOps(state.players[p],state.game,key,p));
+      }
+    }
+  }
+  await transact(key,operations);
+  return {...match,version:match.version+1,state:JSON.stringify(state)};
+}
+async function syncRoom(match,state,key,now){
+  if(!state||state.status==="finished")return {match,state};
+  const previous=state.status;
+  let changed=false;
+  if(state.status==="waiting"&&now>=state.createdAt+WAIT_LIMIT){state.status="finished";changed=true;}
+  if(state.status==="active"&&advance(state.game,now)){
+    if(state.game.status==="finished")state.status="finished";
+    changed=true;
+  }
+  if(changed)match=await saveRoom(match,state,previous,key);
+  return {match,state};
+}
+async function currentRoom(user,key,now){
+  const data=await getMembership(user,key);
+  if(!data.match)return data;
+  const fresh=await syncRoom(data.match,data.state,key,now);
+  return {...data,...fresh};
+}
+function memberOps(user,member,matchId){
+  const data={state:JSON.stringify({matchId})};
+  return member?casUpdate(member,data):[op("create",TABLE,memberId(user),matchData("mp_member",user,{matchId}))];
+}
+async function roomJoin(user,b,key,now,membership){
+  const n=slotNumber(b.slot);
+  if(!n)return {ok:false,error:"Table number must be 1–1000."};
+  let slot=await row(TABLE,slotId(n),key);
+  if(slot&&slot.kind!=="slot_free"){
+    const pointer=JSON.parse(slot.state);
+    if(!pointer.matchId)throw Error("Slot pointer invalid");
+    const existing=await row(TABLE,pointer.matchId,key);
+    if(!existing||existing.kind!=="mp_match")throw Error("Room record missing");
+    let {match,state}=await syncRoom(existing,JSON.parse(existing.state),key,now);
+    if(state.status!=="finished"){
+      if(state.players.includes(user))return mpView(user,match,state,now);
+      if(state.status!=="waiting"||state.players.length!==1)return {ok:false,error:"Table is full. Choose another."};
+      if(state.private&&(typeof b.code!=="string"||b.code.trim().toUpperCase()!==state.code))return {ok:false,error:"Enter the private table code."};
+      if(b.private===true)return {ok:false,error:"Table already occupied."};
+      // Existing slot + match + user membership are joined atomically.
+      await profile(user,key);
+      state.players.push(user);state.status="active";
+      state.game=newGame(match.$id,"easy",now,randomInt,"human");
+      await transact(key,[...casUpdate(match,{state:JSON.stringify(state)}),...casUpdate(slot,{kind:"slot_active"}),...memberOps(user,membership.member,match.$id)]);
+      return mpView(user,{...match,version:match.version+1},state,Date.now());
+    }
+    slot=await row(TABLE,slotId(n),key);
+  }
+  if(b.joinOnly)return {ok:false,error:"Waiting room is no longer available."};
+  if(slot&&slot.kind!=="slot_free")return {ok:false,error:"Choose another table."};
+  await profile(user,key);
+  const id="rm_"+randomBytes(15).toString("hex"),state={slot:n,status:"waiting",players:[user],createdAt:now,private:b.private===true,code:b.private===true?randomBytes(4).toString("hex").toUpperCase():null,game:null};
+  const pointer={matchId:id},slotData={kind:state.private?"slot_private":"slot_waiting",state:JSON.stringify(pointer)};
+  const ops=[op("create",TABLE,id,matchData("mp_match",user,state)),...(slot?casUpdate(slot,slotData):[op("create",TABLE,slotId(n),matchData(slotData.kind,user,pointer,n))]),...memberOps(user,membership.member,id)];
+  await transact(key,ops);
+  return mpView(user,{$id:id,version:1},state,now);
+}
+async function mpAction(user,b,key,now){
+  if(b.action==="mp_lobby"){
+    const data=await request("GET",path(TABLE,null,[eq("kind","slot_waiting"),lim(20)]),key);
+    return {ok:true,capacity:ROOM_COUNT,waiting:(data.rows||[]).filter(r=>r.kind==="slot_waiting"&&slotNumber(r.rankScore)&&Date.parse(r.$updatedAt)+WAIT_LIMIT>now).map(r=>r.rankScore)};
+  }
+  const current=await currentRoom(user,key,now);
+  if(b.action==="mp_state")return mpView(user,current.match,current.state,now);
+  if(b.action==="mp_join"||b.action==="mp_quick"){
+    if(current.state&&current.state.status!=="finished")return mpView(user,current.match,current.state,now,"Resume your current room.");
+    if(b.action==="mp_join")return roomJoin(user,b,key,now,current);
+    const waiting=await request("GET",path(TABLE,null,[eq("kind","slot_waiting"),lim(20)]),key);
+    for(const candidate of waiting.rows||[]){
+      if(candidate.kind!=="slot_waiting"||!slotNumber(candidate.rankScore)||Date.parse(candidate.$updatedAt)+WAIT_LIMIT<=now)continue;
+      try{const r=await roomJoin(user,{slot:candidate.rankScore,joinOnly:true},key,now,current);if(r.ok)return r;}catch(e){if(e.status!==409)throw e;const latest=await currentRoom(user,key,now);if(latest.state&&latest.state.status!=="finished")return mpView(user,latest.match,latest.state,now);}
+    }
+    for(let i=0;i<8;i++){
+      try{const r=await roomJoin(user,{slot:randomInt(1,ROOM_COUNT+1)},key,now,current);if(r.ok)return r;}catch(e){if(e.status!==409)throw e;const latest=await currentRoom(user,key,now);if(latest.state&&latest.state.status!=="finished")return mpView(user,latest.match,latest.state,now);}
+    }
+    return {ok:false,error:"No room found immediately. Pick a numbered table or try again."};
+  }
+  const {match,state}=current;
+  if(!state||state.status==="finished")return mpView(user,match,state,now,"No active room.");
+  if(b.version!==match.version||b.matchId!==match.$id)return mpView(user,match,state,now,"Room updated. Please try again.");
+  const previous=state.status;
+  if(b.action==="mp_leave"){
+    if(state.game)abandon(state.game,now);
+    state.status="finished";
+  }else{
+    if(state.status!=="active")return mpView(user,match,state,now,"Waiting for the second player.");
+    try{humanMove(state.game,b.action.slice(3),b,now,randomInt,state.players.indexOf(user));}
+    catch(e){return {...mpView(user,match,JSON.parse(match.state),now),moveError:e.message};}
+    if(state.game.status==="finished")state.status="finished";
+  }
+  const next=await saveRoom(match,state,previous,key);
+  return mpView(user,next,state,Date.now());
+}
+
+const validActions=new Set(["state","start","draw","discard","declare","abandon","leaderboard","mp_lobby","mp_state","mp_join","mp_quick","mp_draw","mp_discard","mp_declare","mp_leave"]);
 export default async ({req,res,error})=>{
   const send=(status,data)=>res.json(data,status);
   if(req.method!=="POST")return send(405,{ok:false,error:"POST only"});
@@ -97,6 +230,7 @@ export default async ({req,res,error})=>{
   try{
     const now=Date.now();
     if(b.action==="leaderboard")return send(200,await leaderboard(user,key,now));
+    if(b.action.startsWith("mp_")){const result=await mpAction(user,b,key,now);return send(result.ok?200:409,result);}
     let r=await row(TABLE,gameRowId(user),key),s=parseGame(r,user);
     if(s&&s.status==="active"){
       const previous=s.status;
@@ -127,7 +261,7 @@ export default async ({req,res,error})=>{
   }catch(e){
     error("Rummy: "+e.message);
     if(e.status===409){
-      try{const r=await row(TABLE,gameRowId(user),key);return send(200,response(parseGame(r,user),r,Date.now(),"Game synced. Try your next move."));}catch{}
+      try{if(b.action.startsWith("mp_")){const v=await getMembership(user,key);return send(200,mpView(user,v.match,v.state,Date.now(),"Room synced. Try again."));}const r=await row(TABLE,gameRowId(user),key);return send(200,response(parseGame(r,user),r,Date.now(),"Game synced. Try your next move."));}catch{}
     }
     return send(e.status===403?403:503,{ok:false,error:e.status===403?"Your Samrat player profile is required.":"Rummy server temporarily unavailable. Reconnect to resume; do not create another account."});
   }
