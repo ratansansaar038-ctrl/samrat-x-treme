@@ -116,7 +116,7 @@ async function act(action,extra={}){
   const d=await api(action,{...extra,matchId:mode==='mp'?room?.matchId:view?.id,version});
   if(generation===epoch)apply(d);
  }catch(e){status(e.message);toggle('reconnect',true);}
- finally{busy=false;controls();if(mode==='mp'&&room?.status==='waiting')lastPoll=0;}
+ finally{busy=false;controls();lastPoll=Date.now();}
 }
 async function refresh(){if(busy||!logged)return;lastPoll=Date.now();await act(mode==='mp'?'mp_state':'state');}
 async function switchMode(next){
