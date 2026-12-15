@@ -697,7 +697,7 @@ startDrawTimer();void syncHomeClock();
 let homeResultSlot=null,homeResultsBusy=false,homeResultLoaded=false;
 async function loadHomeResults(){
   if(homeResultsBusy||document.visibilityState==='hidden')return;
-  const slot=Math.floor((Date.now()+homeServerDelta)/1200000);
+  const slot=Math.floor((Date.now()+homeServerDelta+19800000)/1200000);
   if(homeResultSlot===slot&&homeResultLoaded)return;
   homeResultsBusy=true;
   try{
@@ -709,7 +709,7 @@ async function loadHomeResults(){
     const hour=new Date(Date.now()+homeServerDelta+19800000).getUTCHours(),min=new Date(Date.now()+homeServerDelta+19800000).getUTCMinutes();
     const closed=hour>=1&&hour<10;
     const firstOpen=hour===10&&min<20;
-    homeResultLoaded=closed||firstOpen||!!(results[0]&&Date.parse(results[0].endsAt)>=slot*1200000);
+    homeResultLoaded=closed||firstOpen||!!(results[0]&&Date.parse(results[0].endsAt)>=slot*1200000-19800000);
     homeResultSlot=slot;
     msg('homeResultsStatus',results.length?'Confirmed results • IST • newest first':'Results will appear after a completed draw.');
   }catch{if(!$('homeRecentNumbers').querySelector('.result-chip'))msg('homeRecentNumbers','Results temporarily unavailable.');msg('homeResultsStatus','Unable to refresh confirmed results.');}
