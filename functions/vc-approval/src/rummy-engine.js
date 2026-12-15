@@ -4,9 +4,11 @@ export const MIN_BANK=15000, MAX_BANK=120000, START_BANK=60000;
 export const TURN_MAX=30000, BONUS=5000, PENALTY=5000;
 const SUITS=["S","H","D","C"];
 const bits=n=>{let count=0;while(n){n&=n-1;count++;}return count;};
-const card=id=>id==="JOKER"?{joker:true}: {suit:id[0],rank:Number(id.slice(1))};
+const face=id=>id.split("@")[0];
+const card=id=>face(id)==="JOKER"?{joker:true}: {suit:id[0],rank:Number(face(id).slice(1))};
 export const deckIds=()=>[...SUITS.flatMap(s=>Array.from({length:13},(_,i)=>s+(i+1))),"JOKER"];
-const VALID=new Set(deckIds());
+export const multiDeckIds=()=>[1,2].flatMap(n=>[...deckIds(), "JOKER"].map((id,i)=>id+"@"+n+"-"+i));
+const VALID=new Set([...deckIds(),...multiDeckIds()]);
 export function shuffle(a,rng=randomInt){a=[...a];for(let i=a.length-1;i>0;i--){const j=rng(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 // Ace may be low (A-2-3) or high (Q-K-A); no wraparound.
@@ -32,8 +34,8 @@ function melds(hand){
   // A meld must be all one suit or all one rank, apart from the printed joker.
   // Enumerate subsets of small groups rather than every subset of the hand.
   const groups=[];
-  for(const suit of SUITS)groups.push(hand.map((id,i)=>({id,i})).filter(x=>x.id==="JOKER"||x.id[0]===suit));
-  for(let r=1;r<=13;r++)groups.push(hand.map((id,i)=>({id,i})).filter(x=>x.id==="JOKER"||Number(x.id.slice(1))===r));
+  for(const suit of SUITS)groups.push(hand.map((id,i)=>({id,i})).filter(x=>card(x.id).joker||card(x.id).suit===suit));
+  for(let r=1;r<=13;r++)groups.push(hand.map((id,i)=>({id,i})).filter(x=>card(x.id).joker||card(x.id).rank===r));
   const seen=new Set();
   for(const group of groups){
     if(group.length<3)continue;
@@ -99,10 +101,12 @@ function beginTurn(s,p,at,rng){
   s.deadline=at+Math.min(TURN_MAX,s.banks[p]);
   s.botAt=p===1&&s.mode!=="human"?Math.min(s.deadline,at+(s.level==="medium"?rng(8,13):rng(2,5))*1000):null;
 }
-export function newGame(id,level,now,rng=randomInt,mode="bot"){
+export function newGame(id,level,now,rng=randomInt,mode="bot",playerCount=2){
   if(!["bot","human"].includes(mode)||!["easy","medium"].includes(level))throw Error("Choose a valid game mode.");
-  const deck=shuffle(deckIds(),rng);
-  const s={id,level,mode,status:"active",hands:[deck.splice(0,13),deck.splice(0,13)],pile:deck,discard:[deck.pop()],banks:[START_BANK,START_BANK],seen:[[],[]],turns:0,events:[],eventId:0,createdAt:now,lastHumanAt:now,outcome:null,reason:null};
+  if(!Number.isInteger(playerCount)||playerCount<2||playerCount>5||mode==="bot"&&playerCount!==2)throw Error("Invalid seat count.");
+  const deck=shuffle(mode==="human"?multiDeckIds():deckIds(),rng);
+  const hands=Array.from({length:playerCount},()=>deck.splice(0,13));
+  const s={id,level,mode,status:"active",hands,pile:deck,discard:[deck.pop()],banks:Array(playerCount).fill(START_BANK),seen:[],turns:0,events:[],eventId:0,createdAt:now,lastHumanAt:now,outcome:null,winner:null,reason:null};
   // Cards already dealt together are not newly formed melds.
   s.seen=s.hands.map(h=>melds(h).arr.map(signature));
   beginTurn(s,0,now,rng);return s;
@@ -134,9 +138,9 @@ function endTurn(s,id,at,rng,{timeout=false,declare=false}={}){
   charge(s,p,at);removeCard(s,id);creditMelds(s,p);
   if(timeout){const prev=s.banks[p];s.banks[p]=deductBank(prev,PENALTY);note(s,p,s.banks[p]-prev,"timeout");}
   s.turns++;
-  if(declare){finish(s,p===0?"win":"loss","declare",at);return;}
-  if(s.turns>=80){finish(s,"draw","turn_limit",at);return;}
-  beginTurn(s,1-p,at,rng);
+  if(declare){s.winner=p;finish(s,p===0?"win":"loss","declare",at);return;}
+  if(s.turns>=Math.max(80,s.hands.length*40)){finish(s,"draw","turn_limit",at);return;}
+  beginTurn(s,(p+1)%s.hands.length,at,rng);
 }
 function botUtility(hand){
   const best=bestMelds(hand);let nearby=0;
@@ -184,18 +188,19 @@ export function advance(s,now,rng=randomInt){
   return changed;
 }
 export function humanMove(s,action,input,now,rng=randomInt,p=0){
-  if(![0,1].includes(p)||p===1&&s.mode!=="human"||s.status!=="active"||s.turn!==p||now>=s.deadline)throw Error("Wait for your active turn.");
+  if(!Number.isInteger(p)||p<0||p>=s.hands.length||p!==0&&s.mode!=="human"||s.status!=="active"||s.turn!==p||now>=s.deadline)throw Error("Wait for your active turn.");
   if(action==="draw")takeCard(s,input.source,rng);
   else if(action==="discard"||action==="declare")endTurn(s,input.card,now,rng,{declare:action==="declare"});
   else throw Error("Invalid move.");
   s.lastHumanAt=now;
 }
 export function abandon(s,now){if(s.status==="active")finish(s,"abandoned","player_exit",now);}
-export function outcomeFor(s,p=0){return p===1?(s.outcome==="win"?"loss":s.outcome==="loss"?"win":s.outcome):s.outcome;}
+export function outcomeFor(s,p=0){if(s.outcome==="win"||s.outcome==="loss"){const winner=Number.isInteger(s.winner)?s.winner:(s.outcome==="win"?0:1);return p===winner?"win":"loss";}return s.outcome;}
 export function rewardFor(s,p=0){const o=outcomeFor(s,p);return o==="win"?50:o==="loss"?10:0;}
 export function publicView(s,now,p=0){
   if(!s)return null;
   const active=s.status==="active",bank=s.banks.slice();
   if(active)bank[s.turn]=deductBank(bank[s.turn],Math.min(now-s.startedAt,TURN_MAX,bank[s.turn]));
-  return {id:s.id,mode:s.mode||"bot",level:s.level,status:s.status,hand:[...s.hands[p]],botCount:s.hands[1-p].length,pileCount:s.pile.length,top:s.discard.at(-1)||null,banks:[bank[p],bank[1-p]],turn:s.turn===p?0:1,phase:s.turn===p?s.phase:"wait",forbidden:s.turn===p?s.forbidden:null,serverTime:now,turnEndsAt:s.deadline,botAt:s.botAt,events:s.events.map(e=>({...e,player:e.player===p?0:1})),outcome:outcomeFor(s,p),reason:s.reason,reward:s.status==="finished"?rewardFor(s,p):0,badge:outcomeFor(s,p)==="win"&&s.banks[p]>=30000,finishedAt:s.finishedAt||null,turns:s.turns};
+  const count=s.hands.length,relative=i=>(i-p+count)%count,order=Array.from({length:count},(_,i)=>(p+i)%count);
+  return {id:s.id,mode:s.mode||"bot",level:s.level,status:s.status,hand:[...s.hands[p]],botCount:s.hands[order[1]].length,seat:p+1,seats:order.map(i=>({number:i+1,count:s.hands[i].length})),pileCount:s.pile.length,top:s.discard.at(-1)||null,banks:order.map(i=>bank[i]),turn:relative(s.turn),phase:s.turn===p?s.phase:"wait",forbidden:s.turn===p?s.forbidden:null,serverTime:now,turnEndsAt:s.deadline,botAt:s.botAt,events:s.events.map(e=>({...e,player:relative(e.player)})),outcome:outcomeFor(s,p),reason:s.reason,reward:s.status==="finished"?rewardFor(s,p):0,badge:outcomeFor(s,p)==="win"&&s.banks[p]>=30000,finishedAt:s.finishedAt||null,turns:s.turns};
 }
