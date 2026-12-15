@@ -99,12 +99,12 @@ export function creditMelds(s,p){
 function beginTurn(s,p,at,rng){
   s.turn=p;s.phase="draw";s.forbidden=null;s.startedAt=at;
   s.deadline=at+Math.min(TURN_MAX,s.banks[p]);
-  s.botAt=p===1&&s.mode!=="human"?Math.min(s.deadline,at+(s.level==="medium"?rng(8,13):rng(2,5))*1000):null;
+  s.botAt=p>0&&s.mode!=="human"?Math.min(s.deadline,at+(s.level==="medium"?rng(8,13):rng(2,5))*1000):null;
 }
 export function newGame(id,level,now,rng=randomInt,mode="bot",playerCount=2){
   if(!["bot","human"].includes(mode)||!["easy","medium"].includes(level))throw Error("Choose a valid game mode.");
-  if(!Number.isInteger(playerCount)||playerCount<2||playerCount>5||mode==="bot"&&playerCount!==2)throw Error("Invalid seat count.");
-  const deck=shuffle(mode==="human"?multiDeckIds():deckIds(),rng);
+  if(!Number.isInteger(playerCount)||playerCount<2||playerCount>5)throw Error("Invalid seat count.");
+  const deck=shuffle(mode==="human"||playerCount>2?multiDeckIds():deckIds(),rng);
   const hands=Array.from({length:playerCount},()=>deck.splice(0,13));
   const s={id,level,mode,status:"active",hands,pile:deck,discard:[deck.pop()],banks:Array(playerCount).fill(START_BANK),seen:[],turns:0,events:[],eventId:0,createdAt:now,lastHumanAt:now,outcome:null,winner:null,reason:null};
   // Cards already dealt together are not newly formed melds.
@@ -160,13 +160,13 @@ function botChoice(s,hand,rng){
   return {id:pick,declare:false};
 }
 function botMove(s,at,rng){
-  const hand=s.hands[1],top=s.discard.at(-1);
+  const hand=s.hands[s.turn],top=s.discard.at(-1);
   let source="pile";
   if(top){
     if(s.level==="easy"){if(rng(4)===0)source="discard";}
     else{const baseline=botUtility(hand);if(hand.some(id=>botUtility([...hand.filter(x=>x!==id),top])>baseline))source="discard";}
   }
-  takeCard(s,source,rng);const move=botChoice(s,s.hands[1],rng);endTurn(s,move.id,at,rng,{declare:move.declare});
+  takeCard(s,source,rng);const move=botChoice(s,s.hands[s.turn],rng);endTurn(s,move.id,at,rng,{declare:move.declare});
 }
 function timeoutMove(s,at,rng){
   let id;
@@ -181,7 +181,7 @@ export function advance(s,now,rng=randomInt){
   if(now-s.lastHumanAt>=300000){finish(s,"abandoned","inactive",now);return true;}
   let changed=false;
   for(let i=0;i<40&&s.status==="active";i++){
-    if(s.mode!=="human"&&s.turn===1&&now>=s.botAt){botMove(s,s.botAt,rng);changed=true;}
+    if(s.mode!=="human"&&s.turn>0&&now>=s.botAt){botMove(s,s.botAt,rng);changed=true;}
     else if((s.turn===0||s.mode==="human")&&now>=s.deadline){timeoutMove(s,s.deadline,rng);changed=true;}
     else break;
   }
@@ -202,5 +202,5 @@ export function publicView(s,now,p=0){
   const active=s.status==="active",bank=s.banks.slice();
   if(active)bank[s.turn]=deductBank(bank[s.turn],Math.min(now-s.startedAt,TURN_MAX,bank[s.turn]));
   const count=s.hands.length,relative=i=>(i-p+count)%count,order=Array.from({length:count},(_,i)=>(p+i)%count);
-  return {id:s.id,mode:s.mode||"bot",level:s.level,status:s.status,hand:[...s.hands[p]],botCount:s.hands[order[1]].length,seat:p+1,seats:order.map(i=>({number:i+1,count:s.hands[i].length})),pileCount:s.pile.length,top:s.discard.at(-1)||null,banks:order.map(i=>bank[i]),turn:relative(s.turn),phase:s.turn===p?s.phase:"wait",forbidden:s.turn===p?s.forbidden:null,serverTime:now,turnEndsAt:s.deadline,botAt:s.botAt,events:s.events.map(e=>({...e,player:relative(e.player)})),outcome:outcomeFor(s,p),reason:s.reason,reward:s.status==="finished"?rewardFor(s,p):0,badge:outcomeFor(s,p)==="win"&&s.banks[p]>=30000,finishedAt:s.finishedAt||null,turns:s.turns};
+  return {id:s.id,mode:s.mode||"bot",level:s.level,status:s.status,hand:[...s.hands[p]],botCount:s.hands[order[1]].length,seat:p+1,seats:order.map(i=>({number:i+1,count:s.hands[i].length,...(s.status==="finished"&&["win","loss"].includes(s.outcome)?{revealedHand:[...s.hands[i]]}:{})})),winnerSeat:s.status==="finished"&&Number.isInteger(s.winner)?s.winner+1:null,pileCount:s.pile.length,top:s.discard.at(-1)||null,banks:order.map(i=>bank[i]),turn:relative(s.turn),phase:s.turn===p?s.phase:"wait",forbidden:s.turn===p?s.forbidden:null,serverTime:now,turnEndsAt:s.deadline,botAt:s.botAt,events:s.events.map(e=>({...e,player:relative(e.player)})),outcome:outcomeFor(s,p),reason:s.reason,reward:s.status==="finished"?rewardFor(s,p):0,badge:outcomeFor(s,p)==="win"&&s.banks[p]>=30000,finishedAt:s.finishedAt||null,turns:s.turns};
 }
