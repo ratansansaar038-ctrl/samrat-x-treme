@@ -170,18 +170,31 @@ body.rummy-playing #board .seat-table .bank[data-position="2"],body.rummy-playin
 .voice-settings{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 15px;padding:9px;background:#0d302c;border-radius:10px}
 .voice-settings label{font-size:13px;font-weight:750}.voice-settings select{flex:1;min-width:90px;width:auto}.voice-settings button{font-size:12px}
 #board #voiceToggle{min-width:32px;padding:5px}
+
+#board .game-actions #autoGroup{background:#285d55;border-color:#9ac5a8;color:#e5f7d9}
+#board .card .corner{font-size:clamp(12px,2.2vw,18px);font-weight:900}
+#board .card .playing-face{background:#faf7ef}
+#board .piles{top:43%;gap:clamp(20px,5vw,48px)}
+#board .table-center{top:9%}
+#board .cards{justify-content:safe center}
+#board #drawDiscard.drop-target{outline:2px solid #ffe2a4;border-radius:6px}
+.waiting-seats .portrait-avatar{width:42px;height:42px;margin:0 auto 4px;overflow:hidden;display:block}.waiting-seats .portrait-avatar svg{width:100%;height:100%;display:block}
+.waiting-seats span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.result-cards{display:flex;flex-wrap:wrap;gap:3px;margin:5px 0 9px}.result-cards .playing-face{width:32px;height:46px}.result-cards .corner{font-size:10px}.result-cards .pip{font-size:17px}.result-cards .court{font-size:14px}
+@media(max-height:490px) and (orientation:landscape){#board .piles{top:39%}#board .game-actions button{font-size:10px}}
+@media(orientation:portrait){body.rummy-playing #board .piles{top:39%}}
 </style></head><body><main>
-<a href="index.html">← Samrat X-Treme Home</a><h1>Time-Bank Rummy <small style="font-size:11px;color:#b7c9bd">R13</small></h1><p class="muted">Skill Card Game • Free to play • 18+ • No stake, no entry fee, no cash value</p>
+<a href="index.html">← Samrat X-Treme Home</a><h1>Time-Bank Rummy <small style="font-size:11px;color:#b7c9bd">R14</small></h1><p class="muted">Skill Card Game • Free to play • 18+ • No stake, no entry fee, no cash value</p>
 <details class="panel" open><summary>3-step tutorial / कैसे खेलें</summary><p>1. एक ही suit में लगातार cards की sequence बनाएं।</p><p>2. पहली बार बना valid meld आपके Time Bank में +5 सेकंड जोड़ सकता है।</p><p>3. 13 cards को कम से कम 2 sequences (1 pure) और बाकी valid groups में लगाकर एक card discard करते हुए Declare करें। Printed joker pure sequence में नहीं चलता।</p><p class="muted">60s starting bank · 30s max turn · 15s floor · 120s max · timeout: auto-discard और -5s (floor तक)।</p></details>
 <div class="panel" id="auth"><p id="authText">Checking Samrat account…</p><a class="btn" href="login.html?next=time-bank-rummy.html">LOGIN</a> <a class="btn" href="signup.html">CREATE FREE ACCOUNT</a></div>
 <section class="panel hide" id="lobby"><div class="avatar-settings"><div id="avatarPreview"></div><div class="grow"><strong>My Rummy Avatar</strong><div class="muted">अपनी पसंद का Avatar चुनें</div></div><button id="chooseAvatar" type="button">Change</button></div><div id="avatarPicker" class="hide" role="group" aria-label="Choose your Rummy avatar"></div><div class="voice-settings"><label for="voiceLanguage">Game voice / आवाज</label><select id="voiceLanguage"><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option><option value="off">Off / बंद</option></select></div><h2>Choose mode / गेम चुनें</h2><div class="split"><button id="botMode">🤖 Play vs Bot</button><button id="multiMode" class="primary">👥 Multiplayer</button></div>
 <div id="botLobby" class="hide"><p>Bot level</p><label for="botSeats">Practice table</label><select id="botSeats"><option value="2">You + 1 Bot</option><option value="5" disabled>You + 4 Bots (server update pending)</option></select><div class="row"><button id="easy" class="grow">Easy</button><button id="medium" class="grow">Medium</button></div></div>
 <div id="multiLobby"><p>Tables 1–1,000 · 2–5 players per table</p><button id="quick" class="primary full">QUICK JOIN / खिलाड़ी ढूंढें</button><p class="muted">या अपने दोस्त के साथ Table चुनें</p><label for="slot">Table number</label><input id="slot" type="number" min="1" max="1000" value="1"><label for="code">Private code (अगर जरूरत हो)</label><input id="code" type="text" maxlength="8" autocomplete="off" placeholder="Invite code"><div class="row"><button id="join" class="grow">JOIN / OPEN</button><button id="private" class="grow">CREATE PRIVATE</button></div><p class="muted">Available public rooms</p><div id="rooms" class="roomlist"></div><button id="refreshRooms">Refresh rooms</button></div></section>
 <section id="waiting" class="panel hide"><h2>Table <span id="waitingNo"></span> · Waiting</h2><p id="waitingCount"></p><div id="waitingSeats" class="waiting-seats"></div><p class="muted">Host can start with 2–5 players. पाँच सीटें भरते ही गेम शुरू होगा।</p><button id="startMatch" class="primary full hide">START MATCH / खेल शुरू करें</button><p id="invite"></p><button id="shareRoom">Share table</button> <button id="leaveWaiting">Leave</button><p class="muted">Waiting room expires after 5 minutes.</p></section>
-<section id="board" class="panel hide"><header class="game-header"><div class="grow"><div class="game-brand">SAMRAT · TIME BANK <small style="opacity:.6">R13</small></div><div class="game-title" id="matchTitle">Rummy</div></div><div class="turn" id="turn"><span id="turnLabel">Your turn</span><strong id="turnSeconds" aria-label="Seconds remaining">--</strong></div><button id="voiceToggle" type="button" aria-label="Toggle voice announcements" aria-pressed="true">🎙</button><button id="soundToggle" type="button" aria-label="Toggle sound" aria-pressed="true">🔊</button><button id="fullscreen" type="button" aria-label="Toggle fullscreen">⛶</button><button id="leave">Leave</button></header>
+<section id="board" class="panel hide"><header class="game-header"><div class="grow"><div class="game-brand">SAMRAT · TIME BANK <small style="opacity:.6">R14</small></div><div class="game-title" id="matchTitle">Rummy</div></div><div class="turn" id="turn"><span id="turnLabel">Your turn</span><strong id="turnSeconds" aria-label="Seconds remaining">--</strong></div><button id="voiceToggle" type="button" aria-label="Toggle voice announcements" aria-pressed="true">🎙</button><button id="soundToggle" type="button" aria-label="Toggle sound" aria-pressed="true">🔊</button><button id="fullscreen" type="button" aria-label="Toggle fullscreen">⛶</button><button id="leave">Leave</button></header>
 <p id="screenNote" class="hide">Auto landscape is unavailable on this browser. Turn your phone sideways for the wide table.</p><div class="table-stage"><div id="seatTable" class="seat-table" aria-label="Five-seat Rummy table"></div><div class="piles"><button class="pile" id="drawPile" aria-label="Draw from closed deck"></button><button class="pile" id="drawDiscard" aria-label="Draw from open deck"></button></div></div>
 <div class="flash" id="flash" aria-live="polite"></div><p id="opponentCards" class="muted"></p>
-<div class="hand-area"><div class="hand-caption"><strong>YOUR HAND · <span id="cardCount"></span></strong><span id="moveHint" aria-live="polite">FREE PLAY · NO STAKE</span></div><div class="cards" id="hand" aria-label="Your cards; drag to rearrange"></div><div id="meldInfo" aria-live="polite"></div><div class="game-actions"><button id="sort">Sort</button><button id="group">Group ±</button><button id="discardDrop">Discard</button><button id="declare" class="primary">DECLARE</button></div><p class="game-hint">Drag to arrange · Select a card + Group to separate a sequence/set · Select final discard to Declare</p></div></section>
+<div class="hand-area"><div class="hand-caption"><strong>YOUR HAND · <span id="cardCount"></span></strong><span id="moveHint" aria-live="polite">FREE PLAY · NO STAKE</span></div><div class="cards" id="hand" aria-label="Your cards; drag to rearrange"></div><div id="meldInfo" aria-live="polite"></div><div class="game-actions"><button id="sort">Sort</button><button id="autoGroup">Auto Group</button><button id="group">Group ±</button><button id="discardDrop">Discard</button><button id="declare" class="primary">DECLARE</button></div><p class="game-hint">Drag to arrange · Select a card + Group to separate a sequence/set · Select final discard to Declare</p></div></section>
 <section class="panel result hide" id="result"><h2 id="resultTitle">Result</h2><p id="resultInfo"></p><p id="badge"></p><div id="resultSeats"></div><div class="row"><button id="shareScore" class="grow">Share my score</button><button id="again" class="primary grow">New game / नया गेम</button></div></section>
 <div class="status" id="status" role="status" aria-live="polite"></div><button id="reconnect" class="hide">Reconnect / Sync</button>
 <section class="panel"><h2>Weekly verified leaderboard</h2><p class="muted">Rank by wins, then best remaining Time Bank. Not VC wallet balance.</p><button id="leader">Refresh ranking</button><div id="ranks" class="muted"></div></section>
@@ -307,14 +320,73 @@ function localMeld(ids){
  if(ids.length<=4&&ranks.every(r=>r===ranks[0])&&new Set(suits).size===suits.length)return 'set';
  return null;
 }
+// Same sequence/set rules as the server; assistance only, server still validates every declaration.
+function planGroups(hand,completeOnly=false){
+ const n=hand.length;if(n<3||n>14)return null;
+ const byBit=Array.from({length:n},()=>[]),seen=new Set();
+ const candidates=[];
+ for(const suit of ['S','H','D','C'])candidates.push(hand.map((id,i)=>({id,i})).filter(x=>cardFace(x.id)==='JOKER'||cardFace(x.id)[0]===suit));
+ for(let rank=1;rank<=13;rank++)candidates.push(hand.map((id,i)=>({id,i})).filter(x=>cardFace(x.id)==='JOKER'||Number(cardFace(x.id).slice(1))===rank));
+ for(const group of candidates){
+  if(group.length<3)continue;
+  for(let m=1;m<(1<<group.length);m++){
+   let mask=0,ids=[];for(let i=0;i<group.length;i++)if(m&(1<<i)){ids.push(group[i].id);mask|=1<<group[i].i;}
+   if(ids.length<3||seen.has(mask))continue;seen.add(mask);
+   const type=localMeld(ids);if(!type)continue;
+   const item={mask,ids,type};for(let i=0;i<n;i++)if(mask&(1<<i))byBit[i].push(item);
+  }
+ }
+ const memo=new Map();
+ function solve(mask,seq,pure){
+  if(!mask)return completeOnly&&(seq<2||!pure)?null:{score:0,groups:[],loose:[]};
+  const key=mask+':'+Math.min(seq,2)+':'+Number(pure);if(memo.has(key))return memo.get(key);
+  const bit=mask&-mask,i=31-Math.clz32(bit);
+  let best=null;
+  if(!completeOnly){const rest=solve(mask^bit,seq,pure);if(rest)best={score:rest.score,groups:rest.groups,loose:[hand[i],...rest.loose]}}
+  for(const g of byBit[i]){
+   if((mask&g.mask)!==g.mask)continue;
+   const rest=solve(mask^g.mask,seq+(g.type==='set'?0:1),pure||g.type==='pure');if(!rest)continue;
+   const score=rest.score+100*g.ids.length+(g.type==='pure'?3:g.type==='sequence'?2:1);
+   if(!best||score>best.score)best={score,groups:[g,...rest.groups],loose:rest.loose};
+  }
+  memo.set(key,best);return best;
+ }
+ return solve((1<<n)-1,0,false);
+}
+function orderGroup(g){
+ const ids=[...g.ids];if(g.type==='set')return ids.sort((a,b)=>cardFace(a).localeCompare(cardFace(b)));
+ const rank=id=>cardFace(id)==='JOKER'?99:Number(cardFace(id).slice(1));const ranks=ids.map(rank);
+ const high=ranks.includes(1)&&ranks.includes(13);return ids.sort((a,b)=>(high&&rank(a)===1?14:rank(a))-(high&&rank(b)===1?14:rank(b)));
+}
+function autoGroupHand(){
+ syncHandOrder();if(!handOrder.length)return;
+ // When holding 14 cards, first check whether a legal final discard allows a valid declaration.
+ let plan=null,final=null;
+ if(handOrder.length===14){
+  const candidates=handOrder.filter(id=>id!==view?.forbidden);
+  if(selected&&candidates.includes(selected)){candidates.splice(candidates.indexOf(selected),1);candidates.unshift(selected);}
+  for(const id of candidates){const p=planGroups(handOrder.filter(x=>x!==id),true);if(p){plan=p;final=id;break;}}
+ }
+ if(!plan)plan=planGroups(handOrder,handOrder.length===13)||planGroups(handOrder);
+ if(!plan)return;
+ const groups=plan.groups.sort((a,b)=>({pure:0,sequence:1,set:2}[a.type]-{pure:0,sequence:1,set:2}[b.type])).map(orderGroup);
+ if(plan.loose.length)groups.push(plan.loose);
+ if(final)groups.push([final]);
+ groupStarts.clear();handOrder=[];
+ for(const ids of groups){if(handOrder.length)groupStarts.add(ids[0]);handOrder.push(...ids);}
+ if(final)selected=final;sorted=false;renderHand(true);controls();
+ status(final?'Valid declaration found. Review groups and tap DECLARE.':'Cards grouped. Review your sequences and sets.');
+}
 function showGroups(){
  const root=$('meldInfo');root.replaceChildren();
  const groups=[];for(const id of handOrder){if(!groups.length||groupStarts.has(id))groups.push([]);groups.at(-1).push(id)}
- if(groups.length<2){root.textContent='Group ±: select the first card of each group';return}
+ if(groups.length<2){root.textContent='Auto Group or select the first card of a group';return}
  for(const [i,ids] of groups.entries()){
-  const type=localMeld(ids),tag=document.createElement('span');tag.className=type?'valid-group':'pending-group';tag.textContent=(i+1)+' · '+({pure:'Pure sequence',sequence:'Impure sequence',set:'Set'}[type]||'Incomplete')+' ('+ids.length+')';root.append(tag);
+  const type=localMeld(ids),tag=document.createElement('span');tag.className=type?'valid-group':'pending-group';tag.textContent=(i+1)+' · '+(ids.length===1&&ids[0]===selected&&handOrder.length===14?'Final discard':({pure:'Pure sequence',sequence:'Impure sequence',set:'Set'}[type]||'Incomplete'))+' ('+ids.length+')';root.append(tag);
  }
 }
+function saveHandLayout(){if(view?.status!=='active'||!view.id)return;try{localStorage.setItem(avatarKey+':hand',JSON.stringify({match:view.id,order:handOrder,groups:[...groupStarts]}))}catch{}}
+function restoreHandLayout(){if(!view?.id)return;try{const saved=JSON.parse(localStorage.getItem(avatarKey+':hand')||'null');if(saved?.match===view.id&&Array.isArray(saved.order)&&Array.isArray(saved.groups)){handOrder=[...new Set(saved.order.filter(id=>view.hand.includes(id)))];groupStarts=new Set(saved.groups.filter(id=>view.hand.includes(id)));}}catch{}}
 function syncHandOrder(){
  const cards=view?.hand||[],valid=new Set(cards);
  handOrder=handOrder.filter(id=>valid.has(id));for(const id of cards)if(!handOrder.includes(id))handOrder.push(id);
@@ -336,7 +408,7 @@ function renderHand(force=false){
   c.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const i=handOrder.indexOf(id),j=i+(e.key==='ArrowLeft'?-1:1);if(j<0||j>=handOrder.length)return;[handOrder[i],handOrder[j]]=[handOrder[j],handOrder[i]];selected=id;renderHand();[...hand.children].find(el=>el.dataset.cardId===id)?.focus();controls()};
   hand.append(c);
  }
- hand.scrollLeft=scroll;$('cardCount').textContent=handOrder.length+' cards';showGroups();
+ hand.scrollLeft=scroll;$('cardCount').textContent=handOrder.length+' cards';showGroups();saveHandLayout();
 }
 function selectHandCard(id){
  if(!view?.hand.includes(id))return;
@@ -350,7 +422,7 @@ function finishDrag(e,cancel=false){
  if(!d.moved&&!cancel&&view?.hand.includes(d.id)){selectHandCard(d.id);suppressClick=Date.now()+400;}
  if(d.moved){
   suppressClick=Date.now()+400;
-  const target=document.elementFromPoint(e.clientX,e.clientY),card=target?.closest('.card[data-card-id]'),discard=target?.closest('#discardDrop');
+  const target=document.elementFromPoint(e.clientX,e.clientY),card=target?.closest('.card[data-card-id]'),discard=target?.closest('#discardDrop,#drawDiscard');
   if(!cancel&&view?.hand.includes(d.id)){
    selected=d.id;
    if(discard&&canMove()&&view.phase==='discard'&&d.id!==view.forbidden){move('discard',{card:d.id})}
@@ -376,7 +448,7 @@ $('hand').addEventListener('pointermove',e=>{
  if(!drag.moved){drag.moved=true;drag.node.classList.add('dragging');drag.ghost=document.createElement('div');drag.ghost.className='rummy-ghost';drag.ghost.append(playingFace(drag.id));document.body.append(drag.ghost)}
  drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
  document.querySelectorAll('#board .drop-target').forEach(el=>el.classList.remove('drop-target'));
- const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.card[data-card-id],#discardDrop');if(el&&el!==drag.node)el.classList.add('drop-target');
+ const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.card[data-card-id],#discardDrop,#drawDiscard');if(el&&el!==drag.node)el.classList.add('drop-target');
  const hand=$('hand'),r=hand.getBoundingClientRect(),rotated=matchMedia('(orientation:portrait)').matches&&document.body.classList.contains('rummy-playing');if(rotated){if(e.clientX>=r.left&&e.clientX<=r.right){if(e.clientY<r.top+24)hand.scrollLeft-=12;else if(e.clientY>r.bottom-24)hand.scrollLeft+=12;}}else if(e.clientY>=r.top&&e.clientY<=r.bottom){if(e.clientX<r.left+24)hand.scrollLeft-=12;else if(e.clientX>r.right-24)hand.scrollLeft+=12;}
 });
 $('hand').addEventListener('pointerup',e=>finishDrag(e));
@@ -394,7 +466,7 @@ function controls(){
  const state=discardState(view,selected,serverNow(),busy||leaving),draw=state==='draw',discard=state==='ready';
  $('drawPile').disabled=!draw;
  $('drawDiscard').disabled=!draw||!view?.top;
- $('discardDrop').disabled=!discard;$('declare').disabled=!discard;$('group').disabled=!selected||!view?.hand.includes(selected);
+ $('discardDrop').disabled=!discard;$('declare').disabled=!discard;$('group').disabled=!selected||!view?.hand.includes(selected);$('autoGroup').disabled=!view?.hand?.length||leaving;
  $('discardDrop').classList.toggle('discard-ready',discard);
  $('discardDrop').textContent=discard?'Discard '+face(selected):'Discard';
  $('moveHint').textContent=({wait:'Wait for your turn',sync:'Syncing…',draw:'Draw 1 card from either deck',select:'Tap a card to discard',keep:'Choose another card — open deck card must stay',ready:'Selected '+(selected?face(selected):'')+' · tap Discard'})[state];
@@ -458,7 +530,7 @@ function renderSeats(){
 }
 function renderWaitingSeats(){
  const root=$('waitingSeats');root.replaceChildren();
- for(let i=1;i<=5;i++){const el=document.createElement('div');el.className=i<=room.players?'filled':'empty';el.textContent=i===room.seat?'You':i<=room.players?'Player '+i:'Empty';root.append(el);}
+ for(let i=1;i<=5;i++){const el=document.createElement('div'),occupied=i<=room.players,seat=room.seats?.[i-1];el.className=occupied?'filled':'empty';el.append(playerAvatar(i===room.seat?ownAvatar:(Number.isInteger(seat?.avatar)?seat.avatar:i-1),occupied,false));const name=document.createElement('span');name.textContent=i===room.seat?ownName:occupied?(seat?.displayName||'Player '+i):'Open seat';el.append(name);root.append(el);}
  $('waitingCount').textContent=room.players+' / 5 players • '+(room.players<2?'दूसरे खिलाड़ी का इंतजार':'Host के शुरू करने का इंतजार');
  toggle('startMatch',!!room.canStart);
 }
@@ -482,9 +554,9 @@ function renderResultSeats(){
  for(let i=0;i<view.banks.length;i++){
   const line=document.createElement('div');line.className='result-seat';
   const seat=view.seats?.[i],name=i===0?ownName:mode==='bot'?'Bot '+i:seat?.displayName||seat?.name||'Player '+(seat?.number||i+1);
-  const label=document.createElement('strong');label.textContent=name+(view.winnerSeat===seat?.number?' · Winner':'');
+  const label=document.createElement('strong');label.textContent=name+(view.winnerSeat!=null&&view.winnerSeat===seat?.number?' · Winner':'');
   const bank=document.createElement('span');bank.textContent=Math.ceil(view.banks[i]/1000)+'s';line.append(label,bank);root.append(line);
-  if(Array.isArray(seat?.revealedHand)){const cards=document.createElement('div');cards.className='result-cards';cards.textContent=seat.revealedHand.map(face).join('  ');root.append(cards);}
+  if(Array.isArray(seat?.revealedHand)){const cards=document.createElement('div');cards.className='result-cards';for(const id of seat.revealedHand)cards.append(playingFace(id));root.append(cards);}
  }
 }
 function updateGameOrientation(){
@@ -525,7 +597,7 @@ function apply(d){
  const oldView=view,oldId=view?.id||room?.matchId;
  view=d.game||null;room=mode==='mp'?d.room||null:null;version=d.version||0;
  const newId=view?.id||room?.matchId;
- if(newId!==oldId){selected=null;handOrder=[];groupStarts.clear();handKey='';sorted=false;lastEvent=0;reviewedResult=false;lastMatch=newId||'';$('flash').textContent='';}
+ if(newId!==oldId){selected=null;handOrder=[];groupStarts.clear();handKey='';sorted=false;lastEvent=0;reviewedResult=false;lastMatch=newId||'';$('flash').textContent='';restoreHandLayout();}
  if(view?.status==='active'){seenActiveMatch=view.id;reviewedResult=false;}else if(view?.status==='finished'&&view.id!==seenActiveMatch){reviewedResult=true;}
  if(view&&Number.isFinite(Number(view.serverTime))&&Number(view.serverTime)>0){const server=Number(view.serverTime),prior=clockAnchor?serverNow():server;delta=server-Date.now();clockAnchor={server:Math.max(server,prior),local:performance.now()};}else clockAnchor=null;
  status(d.moveError||d.message||'');offlineRetry=0;toggle('reconnect',false);render();
@@ -581,9 +653,10 @@ $('refreshRooms').onclick=listRooms;$('startMatch').onclick=()=>startInGameScree
 matchMedia('(orientation:portrait)').addEventListener?.('change',updateGameOrientation);
 $('drawPile').onclick=()=>move('draw',{source:'pile'});$('drawDiscard').onclick=()=>move('draw',{source:'discard'});
 $('sort').onclick=()=>{syncHandOrder();sorted=!sorted;const rank=id=>Number(cardFace(id).slice(1))||99;const suit=id=>({S:0,H:1,D:2,C:3}[cardFace(id)[0]]??4);handOrder.sort((a,b)=>sorted?suit(a)-suit(b)||rank(a)-rank(b):rank(a)-rank(b)||suit(a)-suit(b));groupStarts.clear();renderHand();controls()};
+$('autoGroup').onclick=autoGroupHand;
 $('group').onclick=()=>{if(!selected||!handOrder.includes(selected))return;if(groupStarts.has(selected))groupStarts.delete(selected);else groupStarts.add(selected);renderHand();controls()};
 $('fullscreen').onclick=()=>{if(document.fullscreenElement)void leaveGameScreen();else void enterGameScreen()};
-$('discardDrop').onclick=()=>move('discard',{card:selected});$('declare').onclick=()=>move('declare',{card:selected});
+$('discardDrop').onclick=()=>move('discard',{card:selected});$('declare').onclick=()=>{if(discardState(view,selected,serverNow(),busy||leaving)!=='ready')return;const cards=view.hand.filter(id=>id!==selected);if(cards.length!==13||!planGroups(cards,true)){status('Invalid declaration: arrange two sequences, including one pure sequence, and valid sets/groups.');speakGame('invalid');return;}move('declare',{card:selected});};
 $('discardDrop').ondragover=e=>{if(canMove()&&view.phase==='discard')e.preventDefault()};
 $('discardDrop').ondrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(view?.hand.includes(id)&&id!==view.forbidden){selected=id;move('discard',{card:id})}};
 async function leave(){
