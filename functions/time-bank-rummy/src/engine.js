@@ -97,12 +97,12 @@ export function creditMelds(s,p){
 function beginTurn(s,p,at,rng){
   s.turn=p;s.phase="draw";s.forbidden=null;s.startedAt=at;
   s.deadline=at+Math.min(TURN_MAX,s.banks[p]);
-  s.botAt=p===1?Math.min(s.deadline,at+(s.level==="medium"?rng(8,13):rng(2,5))*1000):null;
+  s.botAt=p===1&&s.mode!=="human"?Math.min(s.deadline,at+(s.level==="medium"?rng(8,13):rng(2,5))*1000):null;
 }
-export function newGame(id,level,now,rng=randomInt){
-  if(!["easy","medium"].includes(level))throw Error("Choose Easy or Medium.");
+export function newGame(id,level,now,rng=randomInt,mode="bot"){
+  if(!["bot","human"].includes(mode)||!["easy","medium"].includes(level))throw Error("Choose a valid game mode.");
   const deck=shuffle(deckIds(),rng);
-  const s={id,level,status:"active",hands:[deck.splice(0,13),deck.splice(0,13)],pile:deck,discard:[deck.pop()],banks:[START_BANK,START_BANK],seen:[[],[]],turns:0,events:[],eventId:0,createdAt:now,lastHumanAt:now,outcome:null,reason:null};
+  const s={id,level,mode,status:"active",hands:[deck.splice(0,13),deck.splice(0,13)],pile:deck,discard:[deck.pop()],banks:[START_BANK,START_BANK],seen:[[],[]],turns:0,events:[],eventId:0,createdAt:now,lastHumanAt:now,outcome:null,reason:null};
   // Cards already dealt together are not newly formed melds.
   s.seen=s.hands.map(h=>melds(h).arr.map(signature));
   beginTurn(s,0,now,rng);return s;
@@ -177,24 +177,25 @@ export function advance(s,now,rng=randomInt){
   if(now-s.lastHumanAt>=300000){finish(s,"abandoned","inactive",now);return true;}
   let changed=false;
   for(let i=0;i<40&&s.status==="active";i++){
-    if(s.turn===1&&now>=s.botAt){botMove(s,s.botAt,rng);changed=true;}
-    else if(s.turn===0&&now>=s.deadline){timeoutMove(s,s.deadline,rng);changed=true;}
+    if(s.mode!=="human"&&s.turn===1&&now>=s.botAt){botMove(s,s.botAt,rng);changed=true;}
+    else if((s.turn===0||s.mode==="human")&&now>=s.deadline){timeoutMove(s,s.deadline,rng);changed=true;}
     else break;
   }
   return changed;
 }
-export function humanMove(s,action,input,now,rng=randomInt){
-  if(s.status!=="active"||s.turn!==0||now>=s.deadline)throw Error("Wait for your active turn.");
+export function humanMove(s,action,input,now,rng=randomInt,p=0){
+  if(![0,1].includes(p)||p===1&&s.mode!=="human"||s.status!=="active"||s.turn!==p||now>=s.deadline)throw Error("Wait for your active turn.");
   if(action==="draw")takeCard(s,input.source,rng);
   else if(action==="discard"||action==="declare")endTurn(s,input.card,now,rng,{declare:action==="declare"});
   else throw Error("Invalid move.");
   s.lastHumanAt=now;
 }
 export function abandon(s,now){if(s.status==="active")finish(s,"abandoned","player_exit",now);}
-export function rewardFor(s){return s.outcome==="win"?50:s.outcome==="loss"?10:0;}
-export function publicView(s,now){
+export function outcomeFor(s,p=0){return p===1?(s.outcome==="win"?"loss":s.outcome==="loss"?"win":s.outcome):s.outcome;}
+export function rewardFor(s,p=0){const o=outcomeFor(s,p);return o==="win"?50:o==="loss"?10:0;}
+export function publicView(s,now,p=0){
   if(!s)return null;
   const active=s.status==="active",bank=s.banks.slice();
   if(active)bank[s.turn]=deductBank(bank[s.turn],Math.min(now-s.startedAt,TURN_MAX,bank[s.turn]));
-  return {id:s.id,level:s.level,status:s.status,hand:[...s.hands[0]],botCount:s.hands[1].length,pileCount:s.pile.length,top:s.discard.at(-1)||null,banks:bank,turn:s.turn,phase:s.phase,forbidden:s.turn===0?s.forbidden:null,serverTime:now,turnEndsAt:s.deadline,botAt:s.botAt,events:s.events.map(e=>({...e})),outcome:s.outcome,reason:s.reason,reward:s.status==="finished"?rewardFor(s):0,badge:s.outcome==="win"&&s.banks[0]>=30000,finishedAt:s.finishedAt||null,turns:s.turns};
+  return {id:s.id,mode:s.mode||"bot",level:s.level,status:s.status,hand:[...s.hands[p]],botCount:s.hands[1-p].length,pileCount:s.pile.length,top:s.discard.at(-1)||null,banks:[bank[p],bank[1-p]],turn:s.turn===p?0:1,phase:s.turn===p?s.phase:"wait",forbidden:s.turn===p?s.forbidden:null,serverTime:now,turnEndsAt:s.deadline,botAt:s.botAt,events:s.events.map(e=>({...e,player:e.player===p?0:1})),outcome:outcomeFor(s,p),reason:s.reason,reward:s.status==="finished"?rewardFor(s,p):0,badge:outcomeFor(s,p)==="win"&&s.banks[p]>=30000,finishedAt:s.finishedAt||null,turns:s.turns};
 }
