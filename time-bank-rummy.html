@@ -104,25 +104,24 @@ body.rummy-playing #reconnect{position:fixed;right:12px;top:calc(54px + env(safe
 #board #turnLabel{font-size:11px}
 #board #screenNote{margin:0;text-align:center;font-size:10px;color:#ffe0a1;line-height:1.2}
 
-/* A game-local landscape fallback when Android browser orientation lock is denied. */
-@media(orientation:portrait){
- body.rummy-playing #board{position:fixed;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;max-width:none;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;gap:2px;padding:4px 10px 12px;overflow:auto}
- body.rummy-playing #board .game-header{min-height:33px}
- body.rummy-playing #board .table-stage{min-height:125px;max-height:none}
- body.rummy-playing #board .seat-table{inset:14% 19% 11%;border-width:5px}
- body.rummy-playing #board .seat-table .bank{width:76px;padding:2px 3px;font-size:9px}
- body.rummy-playing #board .seat-avatar{width:21px;height:21px;margin:-10px auto 1px;font-size:10px}
- body.rummy-playing #board .seat-meta{font-size:8px}
- body.rummy-playing #board .seat-table .bar{margin-top:1px}
- body.rummy-playing #board .pile{width:43px;font-size:9px}
- body.rummy-playing #board .pile .playing-face{height:59px}
- body.rummy-playing #board .cards{--card-w:clamp(36px,6.4vh,53px);--overlap:-5px;min-height:60px;padding-top:8px;padding-bottom:3px}
- body.rummy-playing #board .game-actions button{min-height:32px;font-size:10px}
- body.rummy-playing #board .game-hint,body.rummy-playing #board #screenNote{display:none!important}
- body.rummy-playing #board .flash{min-height:11px;font-size:10px}
- body.rummy-playing #status{position:fixed;left:50%;top:50%;bottom:auto;right:auto;width:65vh;max-width:80vh;transform:translate(-50%,-50%) rotate(90deg) translateY(42vw)}
- body.rummy-playing .rummy-ghost{transform:translate(-50%,-50%) rotate(90deg)}
-}
+/* Rummy game rotation is driven by actual viewport dimensions, independently of fullscreen permissions. */
+
+ body.rummy-playing.rummy-sideways #board{position:fixed;left:50%;top:50%;width:var(--rummy-long,100dvh);height:var(--rummy-short,100vw);max-width:none;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;gap:2px;padding:4px 10px 12px;overflow:auto}
+ body.rummy-playing.rummy-sideways #board .game-header{min-height:33px}
+ body.rummy-playing.rummy-sideways #board .table-stage{min-height:125px;max-height:none}
+ body.rummy-playing.rummy-sideways #board .seat-table{inset:14% 19% 11%;border-width:5px}
+ body.rummy-playing.rummy-sideways #board .seat-table .bank{width:76px;padding:2px 3px;font-size:9px}
+ body.rummy-playing.rummy-sideways #board .seat-avatar{width:21px;height:21px;margin:-10px auto 1px;font-size:10px}
+ body.rummy-playing.rummy-sideways #board .seat-meta{font-size:8px}
+ body.rummy-playing.rummy-sideways #board .seat-table .bar{margin-top:1px}
+ body.rummy-playing.rummy-sideways #board .pile{width:43px;font-size:9px}
+ body.rummy-playing.rummy-sideways #board .pile .playing-face{height:59px}
+ body.rummy-playing.rummy-sideways #board .cards{--card-w:clamp(36px,6.4vh,53px);--overlap:-5px;min-height:60px;padding-top:8px;padding-bottom:3px}
+ body.rummy-playing.rummy-sideways #board .game-actions button{min-height:32px;font-size:10px}
+ body.rummy-playing.rummy-sideways #board .game-hint,body.rummy-playing.rummy-sideways #board #screenNote{display:none!important}
+ body.rummy-playing.rummy-sideways #board .flash{min-height:11px;font-size:10px}
+ body.rummy-playing.rummy-sideways #status{position:fixed;left:50%;top:50%;bottom:auto;right:auto;width:65vh;max-width:80vh;transform:translate(-50%,-50%) rotate(90deg) translateY(42vw)}
+ body.rummy-playing.rummy-sideways .rummy-ghost{transform:translate(-50%,-50%) rotate(90deg)}
 
 /* Five clearly visible illustrated player portraits. */
 #board .seat-table .bank{padding-top:5px;overflow:visible}
@@ -142,7 +141,7 @@ body.rummy-playing #reconnect{position:fixed;right:12px;top:calc(54px + env(safe
 <div id="botLobby" class="hide"><p>Bot level</p><div class="row"><button id="easy" class="grow">Easy</button><button id="medium" class="grow">Medium</button></div></div>
 <div id="multiLobby"><p>Tables 1–1,000 · 2–5 players per table</p><button id="quick" class="primary full">QUICK JOIN / खिलाड़ी ढूंढें</button><p class="muted">या अपने दोस्त के साथ Table चुनें</p><label for="slot">Table number</label><input id="slot" type="number" min="1" max="1000" value="1"><label for="code">Private code (अगर जरूरत हो)</label><input id="code" type="text" maxlength="8" autocomplete="off" placeholder="Invite code"><div class="row"><button id="join" class="grow">JOIN / OPEN</button><button id="private" class="grow">CREATE PRIVATE</button></div><p class="muted">Available public rooms</p><div id="rooms" class="roomlist"></div><button id="refreshRooms">Refresh rooms</button></div></section>
 <section id="waiting" class="panel hide"><h2>Table <span id="waitingNo"></span> · Waiting</h2><p id="waitingCount"></p><div id="waitingSeats" class="waiting-seats"></div><p class="muted">Host can start with 2–5 players. पाँच सीटें भरते ही गेम शुरू होगा।</p><button id="startMatch" class="primary full hide">START MATCH / खेल शुरू करें</button><p id="invite"></p><button id="shareRoom">Share table</button> <button id="leaveWaiting">Leave</button><p class="muted">Waiting room expires after 5 minutes.</p></section>
-<section id="board" class="panel hide"><header class="game-header"><div class="grow"><div class="game-brand">SAMRAT · TIME BANK <small style="opacity:.6">R5</small></div><div class="game-title" id="matchTitle">Rummy</div></div><div class="turn" id="turn"><span id="turnLabel">Your turn</span><strong id="turnSeconds" aria-label="Seconds remaining">--</strong></div><button id="fullscreen" type="button" aria-label="Toggle fullscreen">⛶</button><button id="leave">Leave</button></header>
+<section id="board" class="panel hide"><header class="game-header"><div class="grow"><div class="game-brand">SAMRAT · TIME BANK <small style="opacity:.6">R6</small></div><div class="game-title" id="matchTitle">Rummy</div></div><div class="turn" id="turn"><span id="turnLabel">Your turn</span><strong id="turnSeconds" aria-label="Seconds remaining">--</strong></div><button id="fullscreen" type="button" aria-label="Toggle fullscreen">⛶</button><button id="leave">Leave</button></header>
 <p id="screenNote" class="hide">Auto landscape is unavailable on this browser. Turn your phone sideways for the wide table.</p><div class="table-stage"><div id="seatTable" class="seat-table" aria-label="Five-seat Rummy table"></div><div class="piles"><button class="pile" id="drawPile" aria-label="Draw from closed deck"></button><button class="pile" id="drawDiscard" aria-label="Draw from open deck"></button></div></div>
 <div class="flash" id="flash" aria-live="polite"></div><p id="opponentCards" class="muted"></p>
 <div class="hand-area"><div class="hand-caption"><strong>YOUR HAND · <span id="cardCount"></span></strong><span>FREE PLAY · NO STAKE</span></div><div class="cards" id="hand" aria-label="Your cards; drag to rearrange"></div><div class="game-actions"><button id="sort">Sort</button><button id="group">Group ±</button><button id="discardDrop">Discard</button><button id="declare" class="primary">DECLARE</button></div><p class="game-hint">Drag to arrange · Select a card + Group to separate a sequence/set · Select final discard to Declare</p></div></section>
@@ -255,7 +254,7 @@ $('hand').addEventListener('pointermove',e=>{
  drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
  document.querySelectorAll('#board .drop-target').forEach(el=>el.classList.remove('drop-target'));
  const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.card[data-card-id],#discardDrop');if(el&&el!==drag.node)el.classList.add('drop-target');
- const hand=$('hand'),r=hand.getBoundingClientRect(),rotated=matchMedia('(orientation:portrait)').matches&&document.body.classList.contains('rummy-playing');if(rotated){if(e.clientX>=r.left&&e.clientX<=r.right){if(e.clientY<r.top+24)hand.scrollLeft-=12;else if(e.clientY>r.bottom-24)hand.scrollLeft+=12;}}else if(e.clientY>=r.top&&e.clientY<=r.bottom){if(e.clientX<r.left+24)hand.scrollLeft-=12;else if(e.clientX>r.right-24)hand.scrollLeft+=12;}
+ const hand=$('hand'),r=hand.getBoundingClientRect(),rotated=document.body.classList.contains('rummy-sideways');if(rotated){if(e.clientX>=r.left&&e.clientX<=r.right){if(e.clientY<r.top+24)hand.scrollLeft-=12;else if(e.clientY>r.bottom-24)hand.scrollLeft+=12;}}else if(e.clientY>=r.top&&e.clientY<=r.bottom){if(e.clientX<r.left+24)hand.scrollLeft-=12;else if(e.clientX>r.right-24)hand.scrollLeft+=12;}
 });
 $('hand').addEventListener('pointerup',e=>finishDrag(e));
 $('hand').addEventListener('pointercancel',e=>finishDrag(e,true));
@@ -327,9 +326,22 @@ function clock(){
  controls();
  if(view.status==='active'&&remaining===0&&Date.now()-deadlineRequest>3000&&!document.hidden){deadlineRequest=Date.now();void refresh();}
 }
+function updateGameOrientation(){
+ const active=view?.status==='active';
+ const w=window.innerWidth,h=window.innerHeight;
+ const rotated=active&&h>w;
+ document.body.classList.toggle('rummy-sideways',rotated);
+ const root=document.documentElement;
+ root.style.setProperty('--rummy-long',Math.max(w,h)+'px');
+ root.style.setProperty('--rummy-short',Math.min(w,h)+'px');
+}
+window.addEventListener('resize',updateGameOrientation);
+window.addEventListener('orientationchange',updateGameOrientation);
+window.visualViewport?.addEventListener('resize',updateGameOrientation);
+document.addEventListener('fullscreenchange',updateGameOrientation);
 function render(){
  const active=!!view&&view.status==='active',waiting=mode==='mp'&&room?.status==='waiting',finished=!!view&&view.status==='finished'&&!reviewedResult;
- document.body.classList.toggle('rummy-playing',active);if(!active&&!waiting&&!screenPending&&gameScreenRequested)void leaveGameScreen();toggle('lobby',logged&&!active&&!waiting&&!finished);toggle('board',active);toggle('waiting',waiting);toggle('result',finished);
+ document.body.classList.toggle('rummy-playing',active);updateGameOrientation();if(!active&&!waiting&&!screenPending&&gameScreenRequested)void leaveGameScreen();toggle('lobby',logged&&!active&&!waiting&&!finished);toggle('board',active);if(active)requestAnimationFrame(updateGameOrientation);toggle('waiting',waiting);toggle('result',finished);
  toggle('botLobby',mode==='bot');toggle('multiLobby',mode==='mp');
  if(waiting){renderWaitingSeats();$('waitingNo').textContent=room.number;$('invite').textContent=room.private?'Private invite code: '+room.code:'Share table number '+room.number;}
  if(view){
@@ -382,8 +394,8 @@ async function enterGameScreen(){
   if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
   if(token!==screenAttempt||!gameScreenRequested)return;
   if(screen.orientation?.lock){await screen.orientation.lock('landscape');}
-  if(token===screenAttempt)toggle('screenNote',matchMedia('(orientation:portrait)').matches);
- }catch{if(token===screenAttempt)toggle('screenNote',matchMedia('(orientation:portrait)').matches);}
+  if(token===screenAttempt)updateGameOrientation();
+ }catch{if(token===screenAttempt)updateGameOrientation();}
 }
 async function leaveGameScreen(){
  ++screenAttempt;gameScreenRequested=false;toggle('screenNote',false);
@@ -402,7 +414,7 @@ async function startInGameScreen(action,extra={}){
 $('easy').onclick=()=>startInGameScreen('start',{level:'easy'});$('medium').onclick=()=>startInGameScreen('start',{level:'medium'});
 $('quick').onclick=()=>startInGameScreen('mp_quick');$('join').onclick=()=>startInGameScreen('mp_join',{slot:Number($('slot').value),code:$('code').value.trim()});$('private').onclick=()=>startInGameScreen('mp_join',{slot:Number($('slot').value),private:true});
 $('refreshRooms').onclick=listRooms;$('startMatch').onclick=()=>startInGameScreen('mp_start');
-matchMedia('(orientation:portrait)').addEventListener?.('change',e=>{if(view?.status==='active')toggle('screenNote',e.matches);});
+matchMedia('(orientation:portrait)').addEventListener?.('change',updateGameOrientation);
 $('drawPile').onclick=()=>move('draw',{source:'pile'});$('drawDiscard').onclick=()=>move('draw',{source:'discard'});
 $('sort').onclick=()=>{syncHandOrder();sorted=!sorted;const rank=id=>Number(cardFace(id).slice(1))||99;const suit=id=>({S:0,H:1,D:2,C:3}[cardFace(id)[0]]??4);handOrder.sort((a,b)=>sorted?suit(a)-suit(b)||rank(a)-rank(b):rank(a)-rank(b)||suit(a)-suit(b));groupStarts.clear();renderHand();controls()};
 $('group').onclick=()=>{if(!selected||!handOrder.includes(selected))return;if(groupStarts.has(selected))groupStarts.delete(selected);else groupStarts.add(selected);renderHand();controls()};
