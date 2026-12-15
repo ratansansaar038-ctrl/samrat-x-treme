@@ -27,7 +27,17 @@
 .picker-row button{flex:0 0 42%;max-width:210px;min-width:0;margin:0;padding:10px 6px;border-radius:13px;background:linear-gradient(105deg,#7546a6,#e55491);border:1px solid #ae79de;color:#fff;font-weight:800;font-size:14px;cursor:pointer}
 .picker-row button:disabled,.picker-row input:disabled{opacity:.5}
 @media(max-width:375px){.picker-row button{font-size:12px}}
-</style><script src="site-visitor.js" defer></script><style>html[data-draw="single"] .exact-only,html[data-draw="exact"] #singleDigitDraw{display:none!important}.draw-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.draw-switch a{padding:12px 6px;border:1px solid #9572bd;border-radius:12px;text-align:center;color:#ffe080;text-decoration:none;font-weight:800}.draw-switch a[aria-current="page"]{background:#ffe080;color:#28153c}.wallet-top{margin:12px 0}#sharedWalletPanel .row{margin-bottom:0!important}</style><script>document.documentElement.dataset.draw=(new URLSearchParams(location.search).get("game")==="single"||location.hash==="#singleDigitDraw")?"single":"exact";</script></head><body><main class="app"><header class="hero"><div class="brand">SAMRAT</div><div class="sub">X-TREME</div><p class="small">VIRTUAL COINS • NO CASH VALUE • NON-WITHDRAWABLE</p></header><nav class="links"><a href="index.html">Home</a><a href="player-profile.html">My Profile</a><a href="referral.html">Referral</a><a href="reward.html">Rewards</a></nav><nav class="draw-switch" aria-label="Choose number game"><a id="exactTab" href="number-draw.html?game=exact&amp;v=92">00–99 DRAW</a><a id="singleTab" href="number-draw.html?game=single&amp;v=92">0–9 DRAW</a></nav><section class="panel hide wallet-top" id="sharedWalletPanel"></section><section class="panel night-banner hide" id="nightBreakBanner" role="status" aria-live="polite"><strong>🌙 Night Break (1:00 AM – 10:00 AM). Next Draw opens at 10:00 AM IST!</strong><div class="small">Reopens in</div><div class="night-clock" id="nightCountdown">--:--:--</div></section><section class="panel"><div class="flex"><div><h1 id="gameHeading" style="font-size:20px;color:#ffe28a;margin:0 0 10px">Lucky Number Draw — Every 20 Minutes</h1><p id="drawOperatingHours" style="font-size:14px;font-weight:800;color:#ffe28a;margin:0 0 8px;line-height:1.5">Daily: 10:00 AM – 1:00 AM IST (next day)</p><div class="small" id="roundLabel">Connecting…</div><p class="small" id="payoutStatus" role="status">Checking server rules…</p></div><span class="pill" id="roundStatus">LOADING</span></div><div class="flex"><div class="small">Time left: <strong id="countdown">--:--</strong></div><div class="small">Entries close 1 minute early</div></div></section><section class="panel" id="singleDigitDraw" aria-labelledby="singleDigitTitle" style="scroll-margin-top:16px;border-color:#aa82d4;background:linear-gradient(135deg,#2a1547,#171332)">
+</style><script src="site-visitor.js" defer></script><style>html[data-draw="single"] .exact-only,html[data-draw="exact"] #singleDigitDraw{display:none!important}.draw-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.draw-switch a{padding:12px 6px;border:1px solid #9572bd;border-radius:12px;text-align:center;color:#ffe080;text-decoration:none;font-weight:800}.draw-switch a[aria-current="page"]{background:#ffe080;color:#28153c}.wallet-top{margin:12px 0}#sharedWalletPanel .row{margin-bottom:0!important}</style><script>document.documentElement.dataset.draw=(new URLSearchParams(location.search).get("game")==="single"||location.hash==="#singleDigitDraw")?"single":"exact";</script></head><body><main class="app"><header class="hero"><div class="brand">SAMRAT</div><div class="sub">X-TREME</div><p class="small">18+ ONLY • FREE VIRTUAL COINS • NO CASH VALUE</p></header><nav class="links"><a href="index.html">Home</a><a href="player-profile.html">My Profile</a><a href="referral.html">Referral</a><a href="reward.html">Rewards</a></nav><nav class="draw-switch" aria-label="Choose number game"><a id="exactTab" href="number-draw.html?game=exact&amp;v=92">00–99 DRAW</a><a id="singleTab" href="number-draw.html?game=single&amp;v=92">0–9 DRAW</a></nav><section class="panel hide wallet-top" id="sharedWalletPanel"></section><section class="panel night-banner hide" id="nightBreakBanner" role="status" aria-live="polite"><strong>🌙 Night Break (1:00 AM – 10:00 AM). Next Draw opens at 10:00 AM IST!</strong><div class="small">Reopens in</div><div class="night-clock" id="nightCountdown">--:--:--</div></section><section class="panel"><div class="flex"><div><h1 id="gameHeading" style="font-size:20px;color:#ffe28a;margin:0 0 10px">Lucky Number Draw — Every 20 Minutes</h1><p id="drawOperatingHours" style="font-size:14px;font-weight:800;color:#ffe28a;margin:0 0 8px;line-height:1.5">Daily: 10:00 AM – 1:00 AM IST (next day)</p><div class="small" id="roundLabel">Connecting…</div><p class="small" id="payoutStatus" role="status">Checking server rules…</p></div><span class="pill" id="roundStatus">LOADING</span></div><div class="flex"><div class="small">Time left: <strong id="countdown">--:--</strong></div><div class="small">Entries close 1 minute early</div></div></section><section class="panel hide" id="guestPanel">
+<div class="exact-only">
+<h3>बिना Signup के एक मुफ्त Draw Preview</h3>
+<p class="small">00–99 में अपना नंबर चुनो। अगला असली Draw Result आने पर अपना अनुमान चेक करो। Guest Preview में कोई VC नहीं कटता या मिलता।</p>
+<div class="picker-row"><input id="guestPick" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="00" aria-label="Guest number 00 to 99"><button id="guestRandom" type="button">Random Pick</button></div>
+<button class="btn" id="guestPlay" disabled>अभी फ्री खेलो</button><div class="status" id="guestMsg" role="status" aria-live="polite">Checking round…</div>
+<div id="guestAfterResult" class="hide"><p class="small">अपना Wallet और आगे के गेम के Coins सेव करने के लिए मुफ्त Account बनाएं।</p><a class="btn" href="signup.html">CREATE FREE ACCOUNT →</a></div>
+<p class="small">पहले से Account है? <a href="login.html?next=number-draw.html" style="color:#ffe16a">Login</a></p>
+</div>
+<div id="guestSingleInfo" class="hide"><p class="small">Single Digit Draw के लिए मुफ्त Account चाहिए। बिना Signup के 00–99 का Preview खेल सकते हैं।</p><a class="btn secondary" href="number-draw.html?game=exact&amp;v=160">00–99 PREVIEW</a><a class="small" href="login.html?next=number-draw.html">Login</a></div>
+</section><section class="panel" id="singleDigitDraw" aria-labelledby="singleDigitTitle" style="scroll-margin-top:16px;border-color:#aa82d4;background:linear-gradient(135deg,#2a1547,#171332)">
 <h2 id="singleDigitTitle" style="font-size:21px;margin:0 0 6px;color:#ffe28a">SINGLE DIGIT DRAW (0–9)</h2>
 <p class="small" id="singleDigitIntro">Free prediction • हर 20 मिनट में एक अंक</p>
 <div class="flex" style="margin:14px 0"><div><div class="small">Last confirmed digit</div><div id="singleDigitResult" style="font-size:36px;font-weight:900;color:#ffe28a">—</div><div id="singleResultStatus" class="small" role="status">Checking result…</div><button type="button" id="singleResultRefresh" class="btn secondary">REFRESH RESULT</button></div><div id="singleDigitRoundStatus" class="small" role="status">Connecting…</div></div>
@@ -55,7 +65,7 @@
 <p class="finale-closed" id="finaleStatus">Finale entry opens at 9:20 PM IST. 3 completed draws required.</p>
 <button class="btn hide" id="freeFinaleButton" type="button" disabled>🎟️ CLAIM FREE FINALE TICKET • 0 VC</button>
 <div class="status" id="finaleMessage" role="status" aria-live="polite"></div>
-</section><section class="panel exact-only"><h3>Last Winning Number</h3><div class="result" id="winningNumber">—</div><div class="small" id="lastRound">Result pending</div></section><section class="panel exact-only" id="drawTrendsPanel"><h3>🔥 Hot &amp; ❄️ Cold Numbers</h3><p class="small" id="drawTrendCount">Loading last 10 settled draws…</p><div class="draw-trend-grid"><div class="draw-trend"><strong>🔥 Hot Numbers</strong><div id="hotNumbers" class="trend-empty">Loading…</div></div><div class="draw-trend"><strong>❄️ Cold Numbers</strong><div id="coldNumbers" class="trend-empty">Loading…</div></div></div><p class="small">Past results do not change the odds of any number in the next draw.</p></section><div id="nearMissNotice" class="near-win hide exact-only" role="status" aria-live="polite">🔥 So Close! Bas 1 number se chook gaye! +10 VC Bonus credited.</div><section class="panel hide" id="guestPanel"><h3>🎯 Join Free to Play Number Draw</h3><p class="small">Want to play with free virtual coins? Create your free player account first. Guest predictions are only a device-side preview and do not enter the live draw.</p><a class="btn" href="index.html#authPanel">CREATE FREE ACCOUNT →</a><p class="small">Already registered? <a href="login.html?next=number-draw.html" style="color:#ffe16a">Log in to play</a></p><details class="exact-only"><summary class="small">Preview a number without registering</summary><div class="picker-row"><input id="guestPick" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="00" aria-label="Guest lucky number from 00 to 99"><button id="guestRandom" type="button">🎲 Random Lucky Pick</button></div><button class="btn" id="guestPlay">PLAY FREE</button><div class="status" id="guestMsg"></div><p class="small">Preview only: no virtual coins, bonuses or draw entries are awarded.</p></details></section><section class="panel hide" id="playerPanel"><div class="status hide" id="signupBonusNotice" role="status" style="padding:12px;border-radius:12px;background:#20442f;color:#aeffc6;font-weight:800">🎁 Sign Up Bonus: +1,000 FREE VC credited to your wallet!</div><div id="sharedWalletContent"><div class="flex"><div><h3>Shared Player Wallet</h3><div class="wallet"><span id="wallet">0</span> VC</div><div class="small" id="walletVerificationStatus"></div><div class="small" id="userName"></div></div><button class="btn secondary" style="width:auto" id="logout">LOG OUT</button></div><div class="row" style="margin:12px 0"><div class="stat"><strong id="wins">0</strong>Wins</div><div class="stat"><strong id="losses">0</strong>Losses</div><div class="stat"><strong id="rounds">0</strong>Rounds</div></div><p class="small">Combined account statistics • same free VC balance in both games.</p></div>
+</section><section class="panel exact-only"><h3>Last Winning Number</h3><div class="result" id="winningNumber">—</div><div class="small" id="lastRound">Result pending</div></section><section class="panel exact-only" id="drawTrendsPanel"><h3>🔥 Hot &amp; ❄️ Cold Numbers</h3><p class="small" id="drawTrendCount">Loading last 10 settled draws…</p><div class="draw-trend-grid"><div class="draw-trend"><strong>🔥 Hot Numbers</strong><div id="hotNumbers" class="trend-empty">Loading…</div></div><div class="draw-trend"><strong>❄️ Cold Numbers</strong><div id="coldNumbers" class="trend-empty">Loading…</div></div></div><p class="small">Past results do not change the odds of any number in the next draw.</p></section><div id="nearMissNotice" class="near-win hide exact-only" role="status" aria-live="polite">🔥 So Close! Bas 1 number se chook gaye! +10 VC Bonus credited.</div><section class="panel hide" id="playerPanel"><div class="status hide" id="signupBonusNotice" role="status" style="padding:12px;border-radius:12px;background:#20442f;color:#aeffc6;font-weight:800">🎁 Sign Up Bonus: +1,000 FREE VC credited to your wallet!</div><div id="sharedWalletContent"><div class="flex"><div><h3>Shared Player Wallet</h3><div class="wallet"><span id="wallet">0</span> VC</div><div class="small" id="walletVerificationStatus"></div><div class="small" id="userName"></div></div><button class="btn secondary" style="width:auto" id="logout">LOG OUT</button></div><div class="row" style="margin:12px 0"><div class="stat"><strong id="wins">0</strong>Wins</div><div class="stat"><strong id="losses">0</strong>Losses</div><div class="stat"><strong id="rounds">0</strong>Rounds</div></div><p class="small">Combined account statistics • same free VC balance in both games.</p></div>
 <section class="panel" id="redeemVoucherPanel"
          style="margin:14px 0;background:linear-gradient(135deg,#111827,#1b2540);border-color:#365e65">
   <h3>🎟️ Redeem In-Game Coins</h3>
@@ -101,6 +111,7 @@
 <p class="small">No. Samrat X-Treme uses free virtual points with no cash value. Points cannot be purchased, withdrawn, exchanged for money or used for real-money betting. See the <a href="terms.html">terms</a> and <a href="fair-play.html">fair play policy</a>.</p>
 </section></main><script>const $=id=>document.getElementById(id);const msg=(id,s)=>$(id).textContent=String(s??'');const {Client,Account,ID,Functions}=Appwrite;const client=new Client().setEndpoint('https://sgp.cloud.appwrite.io/v1').setProject('6a7f2add0011a7bfc21a');const account=new Account(client),functions=new Functions(client);const FUNCTION_ID='6ae1bcc500208a5a7efb';async function api(action,extra={}){const r=await functions.createExecution({functionId:FUNCTION_ID,body:JSON.stringify({action,...extra}),async:false});let d;try{d=JSON.parse(r.responseBody||'{}')}catch{throw Error('Invalid server response')}if(!d.ok)throw Error(d.error||'Server error');return d}let user=null,round=null,serverDelta=0;
 const gameView=document.documentElement.dataset.draw;
+if(gameView==='single')$('guestSingleInfo').classList.remove('hide');
 $("sharedWalletPanel").append($("sharedWalletContent"));
 $(gameView==="single"?"singleTab":"exactTab").setAttribute("aria-current","page");
 $("currentHistoryLink").href="number-history.html?game="+gameView;
@@ -306,12 +317,12 @@ function updateCountdown(){
   const n=currentNightInfo();
   const msUntilEnd=Date.parse(round.endsAt)-n.now;
   if(!n.closed&&msUntilEnd>0)observedLiveRound=round.roundId;
-  if(msUntilEnd<=0&&observedLiveRound===round.roundId&&gameView!=='single')beginSuspense(round.roundId);
+  if(user&&msUntilEnd<=0&&observedLiveRound===round.roundId&&gameView!=='single')beginSuspense(round.roundId);
   $('nightBreakBanner').classList.toggle('hide',!n.closed);
   $('roundStatus').textContent=n.closed?'NIGHT BREAK':round.acceptingEntries?'OPEN':'LOCKED';
   $('submitEntry').disabled=exactBusy||!singleDigitFresh||n.closed||!round.acceptingEntries;
-  $('guestPlay').disabled=n.closed;
-  for(const id of ['playerPick','guestPick','playerRandom','guestRandom'])$(id).disabled=n.closed;
+  for(const id of ['playerPick','playerRandom'])$(id).disabled=n.closed;
+  updateGuestPreview();
   if(n.closed){$('nightCountdown').textContent=clockHHMMSS(n.nextOpen-n.now);$('countdown').textContent='--:--';}
   else {
     const ms=new Date(round.endsAt).getTime()-n.now;
@@ -324,6 +335,47 @@ function updateCountdown(){
   lastNightState=n.closed;
   singleDigitUpdate();
 }
+
+const GUEST_KEY='samrat_guest_prediction';
+let guestLocal=null, guestAccountChecked=false;
+function readGuestPreview(){
+  if(guestLocal)return guestLocal;
+  try{
+    const d=JSON.parse(localStorage.getItem(GUEST_KEY)||'null');
+    if(d&&/^r_\d{17}$/.test(d.roundId)&&Number.isInteger(d.number)&&d.number>=0&&d.number<=99)guestLocal=d;
+  }catch{}
+  return guestLocal;
+}
+function saveGuestPreview(d){guestLocal=d;try{localStorage.setItem(GUEST_KEY,JSON.stringify(d))}catch{}}
+function updateGuestPreview(){
+  const d=readGuestPreview();
+  const ready=guestAccountChecked&&!user&&gameView==='exact'&&singleDigitFresh&&round?.acceptingEntries&&Date.parse(round.entryClosesAt)>Date.now()+serverDelta&&!currentNightInfo().closed;
+  $('guestPick').disabled=!!d||!ready;
+  $('guestRandom').disabled=!!d||!ready;
+  $('guestPlay').disabled=!!d||!ready;
+  $('guestAfterResult').classList.toggle('hide',!d||!Number.isInteger(d.winningNumber));
+  if(d){
+    $('guestPick').value=fmt2(d.number);
+    if(Number.isInteger(d.winningNumber)){
+      msg('guestMsg','आपका नंबर: '+fmt2(d.number)+' • Draw Result: '+fmt2(d.winningNumber)+(d.number===d.winningNumber?' • सही अनुमान!':' • इस बार मैच नहीं हुआ।'));
+      $('guestPlay').textContent='PREVIEW COMPLETE';
+    }else{
+      msg('guestMsg','आपका नंबर '+fmt2(d.number)+' सेव है। इस Draw के असली Result का इंतजार है।');
+      $('guestPlay').textContent='PREVIEW SAVED';
+    }
+  }else{
+    $('guestPlay').textContent='अभी फ्री खेलो';
+    msg('guestMsg',ready?'एक नंबर चुनो।':currentNightInfo().closed?'अगला Draw सुबह 10 बजे खुलेगा।':'Draw खुलने का इंतजार करें।');
+  }
+}
+function resolveGuestPreview(result){
+  const d=readGuestPreview();
+  const n=result?.winningNumber??result?.number;
+  if(!d||Number.isInteger(d.winningNumber)||d.roundId!==result?.roundId||!Number.isInteger(n)||n<0||n>99)return;
+  saveGuestPreview({...d,winningNumber:n});
+  updateGuestPreview();
+}
+
 async function refreshRound(){
   try{
     const previous=round;
@@ -333,7 +385,7 @@ async function refreshRound(){
     singleDigitFresh=true;
     msg('roundLabel',round.roundId);
     msg('roundStatus',round.acceptingEntries?'OPEN':'LOCKED');
-    if(gameView!=='single'&&previous&&previous.roundId!==round.roundId&&observedLiveRound===previous.roundId){
+    if(user&&gameView!=='single'&&previous&&previous.roundId!==round.roundId&&observedLiveRound===previous.roundId){
       beginSuspense(previous.roundId);
     }
     updateCountdown();
@@ -362,6 +414,7 @@ async function refreshDrawTrends(){
     msg('drawTrendCount','Based on '+d.sampleSize+' most recent completed draws');
     renderTrendChips('hotNumbers',d.hot,false);
     renderTrendChips('coldNumbers',d.cold,true);
+    for(const result of (Array.isArray(d.results)?d.results:[]))resolveGuestPreview(result);
   }catch(e){msg('drawTrendCount','Draw trends temporarily unavailable: '+e.message);}
 }
 function beginSuspense(roundId){
@@ -399,6 +452,7 @@ function finishSuspenseIfReady(){
   msg('winningNumber',fmt2(result.winningNumber));
   msg('lastRound',result.roundId+' • Verified result');
   singleDigitReceive(result);
+  resolveGuestPreview(result);
   void refreshDrawTrends();
   if(user){void refreshWallet();void refreshEntry();void drawRefreshLoyalty();void showNearMissForRound(result.roundId,result.winningNumber);}
 }
@@ -424,9 +478,7 @@ async function refreshResult(){
       if(user&&lastBonusCheckedRoundId!==d.roundId){
         lastBonusCheckedRoundId=d.roundId;void showNearMissForRound(d.roundId,d.winningNumber);
       }
-      let saved=null;try{saved=JSON.parse(localStorage.getItem('samrat_guest_prediction')||'null')}catch{}
-      if(saved&&saved.roundId===d.roundId)
-        msg('guestMsg',saved.number===d.winningNumber?'Your guest prediction was correct!':'Guest prediction did not match this round.');
+      resolveGuestPreview(d);
     }else if(!$('winningNumber').textContent||$('winningNumber').textContent==='—'){
       msg('lastRound','No recent daytime draw available.');
     }
@@ -434,7 +486,13 @@ async function refreshResult(){
 }
 async function refreshWallet(){if(!user)return;try{const p=await api('get_wallet');msg('wallet',p.wallet);walletAvailable=Number.isSafeInteger(p.spendableVC)?p.spendableVC:p.wallet;try{if(sessionStorage.getItem('samratSignupBonusVC')==='1000'){$('signupBonusNotice').classList.remove('hide');sessionStorage.removeItem('samratSignupBonusVC')}}catch{}msg('walletVerificationStatus',p.unverifiedVC>0
   ? `${p.unverifiedVC} VC pending Gift Card verification · ${p.spendableVC} VC available for games`
-  : '');msg('wins',p.wins);msg('losses',p.losses);msg('rounds',p.rounds);$('adminPanel').classList.toggle('hide',!p.isAdmin)}catch(e){msg('walletVerificationStatus','Wallet refresh failed: '+e.message)}}async function refreshEntry(){if(!user)return;const rid=round?.roundId;try{const d=await api('my_entries');if(rid&&round?.roundId===rid&&(!d.roundId||d.roundId===rid)){singleDigitEntry=d.entries.find(x=>x.drawMode==='single')||null;singleDigitEntryRound=rid;singleDigitUpdate();}const visible=d.entries.filter(x=>gameView==='single'?x.drawMode==='single':x.drawMode!=='single');msg('myEntry',visible.length?visible.map(x=>`${x.drawMode==='single'?'Single digit '+x.number:'Number '+fmt2(x.number)} • ${x.stakeVC} VC • ${x.status}${x.payoutVC?(x.status==='lost'?' • Near-Miss Bonus +':' • Won ')+x.payoutVC+' VC':''}`).join(' | '):'No entry this round')}catch(e){singleDigitUpdate();msg('myEntry','Entry status unavailable: '+e.message)}}async function loadUser(){try{user=await account.get();if(typeof user.email==='string'&&user.email.trim().toLowerCase()==='gauravguptabjr@gmail.com'){window.location.replace('admin-dashboard.html');return;}$('guestPanel').classList.add('hide');$('playerPanel').classList.remove('hide');$('sharedWalletPanel').classList.remove('hide');singleDigitUpdate();msg('userName',user.name||user.email);await Promise.all([refreshWallet(),refreshEntry(),drawRefreshLoyalty()])}catch{user=null;walletAvailable=null;singleDigitEntry=null;singleDigitEntryRound=null;singleDigitFeedback='';singleDigitUpdate();loyaltyData=null;void drawRefreshLoyalty();$('guestPanel').classList.remove('hide');$('playerPanel').classList.add('hide');$('sharedWalletPanel').classList.add('hide');$('adminPanel').classList.add('hide')}}$('guestPlay').onclick=()=>{const guestNumber=readPick('guestPick');if(currentNightInfo().closed)return msg('guestMsg','Night Break. Guest prediction resumes at 10:00 AM IST.');if(guestNumber===null)return msg('guestMsg','Choose a 00–99 number first.');if(!round)return msg('guestMsg','Wait for round to load.');try{localStorage.setItem('samrat_guest_prediction',JSON.stringify({roundId:round.roundId,number:guestNumber}));msg('guestMsg',`Number ${fmt2(guestNumber)} saved on this device for this round.`)}catch{msg('guestMsg','Unable to save on this device')}};$('logout').onclick=async()=>{try{await account.deleteSession({sessionId:'current'});await loadUser()}catch(e){msg('entryMsg',e.message)}};$('submitEntry').onclick=async()=>{
+  : '');msg('wins',p.wins);msg('losses',p.losses);msg('rounds',p.rounds);$('adminPanel').classList.toggle('hide',!p.isAdmin)}catch(e){msg('walletVerificationStatus','Wallet refresh failed: '+e.message)}}async function refreshEntry(){if(!user)return;const rid=round?.roundId;try{const d=await api('my_entries');if(rid&&round?.roundId===rid&&(!d.roundId||d.roundId===rid)){singleDigitEntry=d.entries.find(x=>x.drawMode==='single')||null;singleDigitEntryRound=rid;singleDigitUpdate();}const visible=d.entries.filter(x=>gameView==='single'?x.drawMode==='single':x.drawMode!=='single');msg('myEntry',visible.length?visible.map(x=>`${x.drawMode==='single'?'Single digit '+x.number:'Number '+fmt2(x.number)} • ${x.stakeVC} VC • ${x.status}${x.payoutVC?(x.status==='lost'?' • Near-Miss Bonus +':' • Won ')+x.payoutVC+' VC':''}`).join(' | '):'No entry this round')}catch(e){singleDigitUpdate();msg('myEntry','Entry status unavailable: '+e.message)}}async function loadUser(){try{user=await account.get();if(!user?.email)throw Error('Guest session');guestAccountChecked=true;if(typeof user.email==='string'&&user.email.trim().toLowerCase()==='gauravguptabjr@gmail.com'){window.location.replace('admin-dashboard.html');return;}$('guestPanel').classList.add('hide');$('playerPanel').classList.remove('hide');$('sharedWalletPanel').classList.remove('hide');singleDigitUpdate();msg('userName',user.name||user.email);await Promise.all([refreshWallet(),refreshEntry(),drawRefreshLoyalty()])}catch{user=null;walletAvailable=null;singleDigitEntry=null;singleDigitEntryRound=null;singleDigitFeedback='';singleDigitUpdate();loyaltyData=null;void drawRefreshLoyalty();guestAccountChecked=true;$('guestPanel').classList.remove('hide');updateGuestPreview();$('playerPanel').classList.add('hide');$('sharedWalletPanel').classList.add('hide');$('adminPanel').classList.add('hide')}}$('guestPlay').onclick=()=>{
+  if(!guestAccountChecked||user||readGuestPreview()||!singleDigitFresh||!round?.acceptingEntries||currentNightInfo().closed||Date.parse(round.entryClosesAt)<=Date.now()+serverDelta)return;
+  const number=readPick('guestPick');
+  if(number===null)return msg('guestMsg','00 से 99 तक नंबर चुनो।');
+  saveGuestPreview({roundId:round.roundId,number});
+  updateGuestPreview();
+};$('logout').onclick=async()=>{try{await account.deleteSession({sessionId:'current'});await loadUser()}catch(e){msg('entryMsg',e.message)}};$('submitEntry').onclick=async()=>{
  if(exactBusy)return;
  const playerNumber=readPick('playerPick');
  if(playerNumber===null)return msg('entryMsg','Choose a number from 00 to 99 first.');
@@ -495,4 +553,4 @@ $('voucherRedeemForm').addEventListener('submit', async event => {
     button.disabled = false;
   }
 });
-$('grant').onclick=async()=>{const btn=$('grant');btn.disabled=true;try{const x=await api('grant_coins',{targetUserId:$('targetUser').value.trim(),amount:Number($('coinAmount').value)});msg('adminMsg',`${x.amount} VC added to ${x.targetUserId}`);await refreshWallet()}catch(e){msg('adminMsg',e.message)}finally{btn.disabled=false}};(async()=>{await Promise.all([refreshRound(),refreshResult(),loadUser(),refreshDrawTrends()]);setInterval(updateCountdown,1000);if(gameView==='single')setInterval(refreshSingleResult,15000);setInterval(async()=>{await refreshRound();await refreshResult();if(user)await Promise.all([refreshWallet(),refreshEntry(),drawRefreshLoyalty()])},30000)})();</script></body></html>
+$('grant').onclick=async()=>{const btn=$('grant');btn.disabled=true;try{const x=await api('grant_coins',{targetUserId:$('targetUser').value.trim(),amount:Number($('coinAmount').value)});msg('adminMsg',`${x.amount} VC added to ${x.targetUserId}`);await refreshWallet()}catch(e){msg('adminMsg',e.message)}finally{btn.disabled=false}};(async()=>{await Promise.all([refreshRound(),refreshResult(),loadUser(),refreshDrawTrends()]);setInterval(updateCountdown,1000);if(gameView==='single')setInterval(refreshSingleResult,15000);setInterval(async()=>{await refreshRound();await refreshResult();if(!user&&readGuestPreview()&&!Number.isInteger(readGuestPreview().winningNumber))void refreshDrawTrends();if(user)await Promise.all([refreshWallet(),refreshEntry(),drawRefreshLoyalty()])},30000)})();</script></body></html>
