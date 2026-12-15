@@ -46,7 +46,7 @@ function parseGame(r,user){
   if(r.kind!=="game"||r.userId!==user||!Number.isSafeInteger(r.version)||r.version<1)throw Error("Private game record invalid");
   return JSON.parse(r.state);
 }
-function response(s,r,now,message=""){return {ok:true,game:publicView(s,now),version:r?.version||0,message};}
+function response(s,r,now,message=""){return {ok:true,capabilities:{fourBots:true,seatProfiles:true},game:publicView(s,now),version:r?.version||0,message};}
 async function weeklyOps(user,s,key,p=0){
   if(outcomeFor(s,p)!=="win")return [];
   const week=weekKey(s.finishedAt),id=weekRowId(user,week),old=await row(TABLE,id,key);
