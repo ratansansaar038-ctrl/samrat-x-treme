@@ -133,15 +133,34 @@ body.rummy-playing #reconnect{position:fixed;right:12px;top:calc(54px + env(safe
 #board .seat-table .bank .seat-label{font-size:11px}
 @media(max-height:490px) and (orientation:landscape){#board .seat-avatar.portrait-avatar{width:40px;height:40px;margin:-22px auto 1px}}
 @media(orientation:portrait){body.rummy-playing #board .seat-avatar.portrait-avatar{width:40px;height:40px;margin:-22px auto 1px}}
+
+.avatar-settings{display:flex;gap:12px;align-items:center;margin-bottom:14px;padding:8px;background:#0b2420;border:1px solid #496a59;border-radius:12px}
+.avatar-settings .portrait-avatar,#avatarPicker .portrait-avatar{display:block;width:56px;height:56px;margin:0;border:2px solid #e6c485;border-radius:50%;overflow:hidden}
+.avatar-settings svg,#avatarPicker svg{display:block;width:100%;height:100%}
+#avatarPicker{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:7px;margin:0 0 16px}
+#avatarPicker .avatar-option{display:grid;place-items:center;padding:5px;min-height:64px;background:#102e28;border:2px solid #496a59}
+#avatarPicker .avatar-option.chosen{border-color:#ffdc91;background:#345243}
+#board .seat-table .bank .portrait-avatar{width:58px;height:58px;margin:-35px auto 2px}
+#board .seat-table .bank.empty .portrait-avatar{width:46px;height:46px;margin:-27px auto 2px}
+#board .seat-table .bank[data-position="2"],#board .seat-table .bank[data-position="3"]{top:7%}
+#board #screenNote{display:none!important}
+@media(max-height:490px) and (orientation:landscape){
+ #board .seat-table .bank .portrait-avatar{width:54px;height:54px;margin:-31px auto 1px}
+ #board .seat-table .bank.empty .portrait-avatar{width:44px;height:44px;margin:-25px auto 1px}
+ #board .seat-table .bank[data-position="2"],#board .seat-table .bank[data-position="3"]{top:12%}
+}
+body.rummy-playing.rummy-sideways #board .seat-table .bank .portrait-avatar{width:54px;height:54px;margin:-31px auto 1px}
+body.rummy-playing.rummy-sideways #board .seat-table .bank.empty .portrait-avatar{width:44px;height:44px;margin:-25px auto 1px}
+body.rummy-playing.rummy-sideways #board .seat-table .bank[data-position="2"],body.rummy-playing.rummy-sideways #board .seat-table .bank[data-position="3"]{top:12%}
 </style></head><body><main>
-<a href="index.html">← Samrat X-Treme Home</a><h1>Time-Bank Rummy</h1><p class="muted">Skill Card Game • Free to play • 18+ • No stake, no entry fee, no cash value</p>
+<a href="index.html">← Samrat X-Treme Home</a><h1>Time-Bank Rummy <small style="font-size:11px;color:#b7c9bd">R7</small></h1><p class="muted">Skill Card Game • Free to play • 18+ • No stake, no entry fee, no cash value</p>
 <details class="panel" open><summary>3-step tutorial / कैसे खेलें</summary><p>1. एक ही suit में लगातार cards की sequence बनाएं।</p><p>2. पहली बार बना valid meld आपके Time Bank में +5 सेकंड जोड़ सकता है।</p><p>3. 13 cards को कम से कम 2 sequences (1 pure) और बाकी valid groups में लगाकर एक card discard करते हुए Declare करें। Printed joker pure sequence में नहीं चलता।</p><p class="muted">60s starting bank · 30s max turn · 15s floor · 120s max · timeout: auto-discard और -5s (floor तक)।</p></details>
 <div class="panel" id="auth"><p id="authText">Checking Samrat account…</p><a class="btn" href="login.html?next=time-bank-rummy.html">LOGIN</a> <a class="btn" href="signup.html">CREATE FREE ACCOUNT</a></div>
-<section class="panel hide" id="lobby"><h2>Choose mode / गेम चुनें</h2><div class="split"><button id="botMode">🤖 Play vs Bot</button><button id="multiMode" class="primary">👥 Multiplayer</button></div>
+<section class="panel hide" id="lobby"><div class="avatar-settings"><div id="avatarPreview"></div><div class="grow"><strong>My Rummy Avatar</strong><div class="muted">अपनी पसंद का Avatar चुनें</div></div><button id="chooseAvatar" type="button">Change</button></div><div id="avatarPicker" class="hide" role="group" aria-label="Choose your Rummy avatar"></div><h2>Choose mode / गेम चुनें</h2><div class="split"><button id="botMode">🤖 Play vs Bot</button><button id="multiMode" class="primary">👥 Multiplayer</button></div>
 <div id="botLobby" class="hide"><p>Bot level</p><div class="row"><button id="easy" class="grow">Easy</button><button id="medium" class="grow">Medium</button></div></div>
 <div id="multiLobby"><p>Tables 1–1,000 · 2–5 players per table</p><button id="quick" class="primary full">QUICK JOIN / खिलाड़ी ढूंढें</button><p class="muted">या अपने दोस्त के साथ Table चुनें</p><label for="slot">Table number</label><input id="slot" type="number" min="1" max="1000" value="1"><label for="code">Private code (अगर जरूरत हो)</label><input id="code" type="text" maxlength="8" autocomplete="off" placeholder="Invite code"><div class="row"><button id="join" class="grow">JOIN / OPEN</button><button id="private" class="grow">CREATE PRIVATE</button></div><p class="muted">Available public rooms</p><div id="rooms" class="roomlist"></div><button id="refreshRooms">Refresh rooms</button></div></section>
 <section id="waiting" class="panel hide"><h2>Table <span id="waitingNo"></span> · Waiting</h2><p id="waitingCount"></p><div id="waitingSeats" class="waiting-seats"></div><p class="muted">Host can start with 2–5 players. पाँच सीटें भरते ही गेम शुरू होगा।</p><button id="startMatch" class="primary full hide">START MATCH / खेल शुरू करें</button><p id="invite"></p><button id="shareRoom">Share table</button> <button id="leaveWaiting">Leave</button><p class="muted">Waiting room expires after 5 minutes.</p></section>
-<section id="board" class="panel hide"><header class="game-header"><div class="grow"><div class="game-brand">SAMRAT · TIME BANK <small style="opacity:.6">R6</small></div><div class="game-title" id="matchTitle">Rummy</div></div><div class="turn" id="turn"><span id="turnLabel">Your turn</span><strong id="turnSeconds" aria-label="Seconds remaining">--</strong></div><button id="fullscreen" type="button" aria-label="Toggle fullscreen">⛶</button><button id="leave">Leave</button></header>
+<section id="board" class="panel hide"><header class="game-header"><div class="grow"><div class="game-brand">SAMRAT · TIME BANK <small style="opacity:.6">R7</small></div><div class="game-title" id="matchTitle">Rummy</div></div><div class="turn" id="turn"><span id="turnLabel">Your turn</span><strong id="turnSeconds" aria-label="Seconds remaining">--</strong></div><button id="fullscreen" type="button" aria-label="Toggle fullscreen">⛶</button><button id="leave">Leave</button></header>
 <p id="screenNote" class="hide">Auto landscape is unavailable on this browser. Turn your phone sideways for the wide table.</p><div class="table-stage"><div id="seatTable" class="seat-table" aria-label="Five-seat Rummy table"></div><div class="piles"><button class="pile" id="drawPile" aria-label="Draw from closed deck"></button><button class="pile" id="drawDiscard" aria-label="Draw from open deck"></button></div></div>
 <div class="flash" id="flash" aria-live="polite"></div><p id="opponentCards" class="muted"></p>
 <div class="hand-area"><div class="hand-caption"><strong>YOUR HAND · <span id="cardCount"></span></strong><span>FREE PLAY · NO STAKE</span></div><div class="cards" id="hand" aria-label="Your cards; drag to rearrange"></div><div class="game-actions"><button id="sort">Sort</button><button id="group">Group ±</button><button id="discardDrop">Discard</button><button id="declare" class="primary">DECLARE</button></div><p class="game-hint">Drag to arrange · Select a card + Group to separate a sequence/set · Select final discard to Declare</p></div></section>
@@ -156,6 +175,7 @@ const client=new Appwrite.Client().setEndpoint('https://sgp.cloud.appwrite.io/v1
 const account=new Appwrite.Account(client),functions=new Appwrite.Functions(client);
 const DB='6a7f2d1d0035d9815939',FUNCTION='6adf3c3a003718eab6c2';
 let handOrder=[],groupStarts=new Set(),ownName='You',drag=null,suppressClick=0,handKey='';
+let ownAvatar=0,avatarKey='samrat-rummy-avatar';const AVATAR_COUNT=12;
 let gameScreenRequested=false,screenPending=false,clockAnchor=null,screenAttempt=0,seenActiveMatch='';
 let mode='mp',view=null,room=null,version=0,selected=null,sorted=false,busy=false,logged=false,delta=0,lastEvent=0,lastMatch='',unsubscribe=null,subscribedId='',lastPoll=0,deadlineRequest=0,reviewedResult=false,epoch=0;
 const status=t=>$('status').textContent=t||'';
@@ -268,8 +288,8 @@ function controls(){
 function playerAvatar(position,occupied,isBot){
  const avatar=document.createElement('div');avatar.className='seat-avatar portrait-avatar';
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('aria-hidden','true');
- const palettes=[['#204a68','#efd0a7','#262b35','#e5ac56'],['#694a45','#c99268','#31272a','#78a99a'],['#365d53','#f1c39c','#30282a','#b3a3d3'],['#645177','#bd8962','#1e252b','#e4b775'],['#3f536c','#dfae85','#282e37','#82b4d2']];
- const [bg,skin,hair,shirt]=palettes[position%5];
+ const palettes=[['#204a68','#efd0a7','#262b35','#e5ac56'],['#694a45','#c99268','#31272a','#78a99a'],['#365d53','#f1c39c','#30282a','#b3a3d3'],['#645177','#bd8962','#1e252b','#e4b775'],['#3f536c','#dfae85','#282e37','#82b4d2'],['#6b394e','#efc4a1','#301d2e','#e8a0b3'],['#3c4a79','#ad7852','#211c1f','#f0b65b'],['#34594f','#f1d0ac','#754e38','#d7b6e8'],['#5c4938','#c78e69','#22262b','#85d7cf'],['#4c3f6b','#d8a47c','#392820','#f4d37d'],['#294f68','#e9b694','#141b25','#b2d4a5'],['#78483b','#f0c9a7','#553529','#e3b3dd']];
+ const [bg,skin,hair,shirt]=palettes[position%palettes.length];
  const add=(tag,attrs)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);svg.append(el);return el};
  add('circle',{cx:32,cy:32,r:32,fill:occupied?bg:'#263c3c'});
  if(!occupied){
@@ -290,9 +310,22 @@ function playerAvatar(position,occupied,isBot){
   add('path',{d:position%2?'M16 31Q11 8 31 7Q53 5 48 33L43 20Q31 23 21 18Z':'M16 28Q11 8 32 7Q52 7 48 28L43 20Q34 14 22 22Z',fill:hair});
   add('path',{d:'M23 27H27M37 27H41',stroke:hair,'stroke-width':2,'stroke-linecap':'round'});
   add('path',{d:'M28 36Q32 39 36 36',stroke:'#935c50','stroke-width':1.5,fill:'none','stroke-linecap':'round'});
+  if([2,5,8,11].includes(position)){for(const x of [19,33])add('rect',{x,y:23,width:12,height:8,rx:3,fill:'none',stroke:'#25313a','stroke-width':1.8});add('path',{d:'M31 26H33',stroke:'#25313a','stroke-width':2});}
+  if([1,6,9].includes(position))add('path',{d:'M19 35Q32 47 45 35L42 42Q32 49 22 42Z',fill:hair});
+  if([3,7,10].includes(position))add('path',{d:'M13 21Q13 5 32 5Q51 5 51 21L45 17H19Z',fill:shirt,stroke:'#e5c485','stroke-width':1});
  }
  avatar.append(svg);return avatar;
 }
+function renderAvatarPicker(){
+ const preview=$('avatarPreview');preview.replaceChildren(playerAvatar(ownAvatar,true,false));
+ const root=$('avatarPicker');root.replaceChildren();
+ for(let i=0;i<AVATAR_COUNT;i++){
+  const b=document.createElement('button');b.type='button';b.className='avatar-option'+(i===ownAvatar?' chosen':'');b.setAttribute('aria-pressed',String(i===ownAvatar));b.setAttribute('aria-label','Avatar '+(i+1));b.append(playerAvatar(i,true,false));
+  b.onclick=()=>{ownAvatar=i;try{localStorage.setItem(avatarKey,String(i))}catch{}renderAvatarPicker();if(view?.status==='active')renderSeats();toggle('avatarPicker',false);};
+  root.append(b);
+ }
+}
+$('chooseAvatar').onclick=()=>{const open=$('avatarPicker').classList.contains('hide');if(open)renderAvatarPicker();toggle('avatarPicker',open);};
 function renderSeats(){
  const root=$('seatTable');root.replaceChildren();const n=view.banks.length;
  const center=document.createElement('div');center.className='table-center';center.textContent=mode==='mp'?'TIME BANK RUMMY':'BOT PRACTICE';root.append(center);
@@ -301,7 +334,7 @@ function renderSeats(){
   const occupied=i<n;const pos=occupied?positions[i]:[0,1,2,3,4].filter(p=>!positions.includes(p))[i-n];
   const seat=document.createElement('div');seat.className='bank'+(occupied?'':' empty');seat.dataset.position=String(pos);
   const label=document.createElement('div');label.className='seat-label';label.textContent=occupied?(i===0?ownName:mode==='bot'?'Bot':String(view.seats?.[i]?.displayName||view.seats?.[i]?.name||'Player '+(view.seats?.[i]?.number||i+1)).slice(0,24)):'Open seat';
-  const avatar=playerAvatar(pos,occupied,mode==='bot'&&i!==0);seat.append(avatar,label);
+  const avatar=playerAvatar(i===0?ownAvatar:pos,occupied,mode==='bot'&&i!==0);seat.append(avatar,label);
   if(occupied){const bank=document.createElement('b');bank.id='bank'+i;const count=document.createElement('span');count.textContent=(view.seats?.[i]?.count??(i===0?view.hand.length:view.botCount))+' cards';const meta=document.createElement('div');meta.className='seat-meta';meta.append(count,bank);const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('i');fill.id='bar'+i;bar.append(fill);seat.append(meta,bar);}
   root.append(seat);
  }
@@ -431,5 +464,5 @@ $('leader').onclick=async()=>{if(!logged)return;try{const d=await api('leaderboa
 setInterval(()=>{try{clock()}catch(e){console.error('Rummy timer:',e);}},200);
 setInterval(()=>{if(!logged||busy||document.hidden)return;const live=view?.status==='active'||room?.status==='waiting';if(!live)return;const wait=mode==='mp'?(unsubscribe?15000:5000):5000;if(view?.botAt&&view.turn===1&&serverNow()>=view.botAt&&Date.now()-lastPoll>=3000){void refresh();return}if(Date.now()-lastPoll>=wait)void refresh()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&logged)void refresh()});window.addEventListener('online',()=>{if(logged)void refresh()});
-(async()=>{try{const user=await account.get();if(!user.email)throw Error();ownName=String(user.name||'You').trim().slice(0,24)||'You';logged=true;toggle('auth',false);render();await refresh();if(!room||room.status==='finished'){if(!busy)void listRooms()}}catch{$('authText').textContent='Sign in with your existing Samrat account to play.'}})();
+(async()=>{try{const user=await account.get();if(!user.email)throw Error();ownName=String(user.name||'You').trim().slice(0,24)||'You';avatarKey='samrat-rummy-avatar:'+user.$id;try{const saved=Number(localStorage.getItem(avatarKey));if(Number.isInteger(saved)&&saved>=0&&saved<AVATAR_COUNT)ownAvatar=saved}catch{}renderAvatarPicker();logged=true;toggle('auth',false);render();await refresh();if(!room||room.status==='finished'){if(!busy)void listRooms()}}catch{$('authText').textContent='Sign in with your existing Samrat account to play.'}})();
 </script></body></html>
