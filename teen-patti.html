@@ -10,15 +10,16 @@
 @media (orientation:landscape) and (max-height:600px){main{padding:5px max(12px,env(safe-area-inset-left));max-width:850px}header{margin-bottom:4px}h1{font-size:20px}header .brand{font-size:9px}.statusline{padding:5px 9px}.stage{height:clamp(154px,43vh,235px);margin:4px 0}.avatar{width:34px;height:34px;font-size:18px}.seat{font-size:10px}.seatname{padding:2px 6px}.felt{border-width:5px}.mini{height:13px}.mini i{height:12px}.hand-area{padding:5px 9px;min-height:0}.handtop{margin-bottom:3px}.card{height:42px;width:33px;font-size:22px}.card i,.card em{font-size:9px;top:3px;left:3px}.card em{top:auto;left:auto;bottom:3px;right:3px}.hand-area{display:grid;grid-template-columns:132px 1fr;align-items:center;gap:4px}.handtop{grid-column:1/-1}.actions{margin-top:0;gap:4px}.actions button{min-height:42px;font-size:12px;padding:4px}.notice{margin:3px 0}.legal{margin:5px 0 3px}.panel{margin-top:5px;padding:8px}}
 @media(max-width:360px){h1{font-size:23px}.seatname{font-size:10px}.avatar{width:37px;height:37px}.stage{height:235px}.actions button{font-size:12px}.seat[data-pos="1"]{left:12%}.seat[data-pos="4"]{left:88%}.tools button,.tools select{padding:5px 6px}}
 </style>
-</head><body><main id="app">
-<header><div><a class="home" href="./index.html">‹ All games</a><div class="brand">SAMRAT X-TREME</div><h1>Teen Patti</h1></div><div class="tools"><select id="voice" aria-label="Voice language"><option value="hi-IN">🔊 Hindi</option><option value="en-IN">🔊 English</option><option value="off">🔇 Off</option></select><button id="full" aria-label="Full screen">⛶ Full screen</button><button id="leave" class="hide">Leave</button></div></header>
+<link rel="stylesheet" href="assets/samrat-card-room-v2.css?v=2">
+</head><body class="samrat-teen"><main id="app">
+<header><div class="brand-title"><a class="home" href="./index.html">‹ All games</a><div class="brand">SAMRAT X-TREME</div><h1>Teen Patti</h1></div><div class="tools"><select id="voice" aria-label="Voice language"><option value="hi-IN">🔊 Hindi</option><option value="en-IN">🔊 English</option><option value="off">🔇 Off</option></select><button id="full" aria-label="Full screen">⛶ Full screen</button><button id="leave" class="hide">Leave</button></div></header>
 <div class="statusline"><strong id="tableLabel">Free practice table</strong><span id="turnLabel" role="status">Choose game mode</span><span id="timer">--</span></div>
 <div class="stage" aria-label="Five-seat Teen Patti game table"><div class="felt"></div><div class="center"><div class="deck" aria-hidden="true"><b>♣</b><b>♠</b><b>♦</b></div><h2>TEEN PATTI</h2><p id="tableNote">3 cards · No stakes</p></div><div id="seats"></div></div>
 <section class="hand-area"><div class="handtop"><strong>YOUR 3 CARDS</strong><span id="handInfo" class="muted">Cards dealt when game begins</span></div><div id="hand" class="hand"></div><div class="actions" aria-label="Game actions"><button id="seen">👁 Seen</button><button id="chaal" class="primary">Chaal</button><button id="pack" class="pack">Pack</button><button id="show">Show</button></div></section>
 <div class="notice" id="notice" role="status" aria-live="polite"></div>
 <section id="setup" class="panel setup">
 <div class="row mode" aria-label="Game mode"><button id="practiceMode" class="active">Practice / Bot</button><button id="multiMode">Multiplayer</button></div>
-<div class="row"><div class="field"><label for="avatar">Your avatar</label><select id="avatar"></select></div><div class="field" id="botField"><label for="bots">Opponents</label><select id="bots"><option value="4">4 Bots</option><option value="1">1 Bot</option></select></div></div>
+<div class="row"><div class="field"><label for="avatar">Your avatar</label><div class="avatar-choice"><span id="avatarCurrent"></span><select id="avatar"></select></div></div><div class="field" id="botField"><label for="bots">Opponents</label><select id="bots"><option value="4">4 Bots</option><option value="1">1 Bot</option></select></div></div>
 <div id="practiceSetup"><div class="row"><button id="practiceStart" class="primary">Start free practice</button></div><p class="muted">No login needed. Practice is local to this screen.</p></div>
 <div id="multiSetup" class="hide"><p class="muted">Use your existing Samrat account · tables 1–1000</p><div class="row"><div class="field"><label for="slot">Table number</label><input id="slot" type="number" min="1" max="1000" inputmode="numeric"></div><div class="field"><label for="code">Private code (optional)</label><input id="code" maxlength="8" autocomplete="off" placeholder="Invite code"></div></div><div class="row"><button class="primary" id="join">Join / Open table</button><button id="private">Create private</button></div><div class="row"><button id="resume">Reconnect / Resume</button><a href="./index.html#authPanel" id="login" class="hide">Sign in on Samrat</a></div></div>
 </section>
@@ -30,19 +31,50 @@
 <script type="module">
 import {createRound,act,advance,view} from './teen-patti-engine.mjs?v=1';
 const $=id=>document.getElementById(id),hide=(id,on)=>$(id).classList.toggle('hide',on);
-const AV=['🧑','👩','🦊','🐯','🦁','🐼','🤖','🦉','🐺','🦅','🐱','🐵'];
+const AV=Array.from({length:12},(_,i)=>'Portrait '+(i+1));
+// Presentation-only: shared original portrait atlas and traditional pip arrangement.
+function premiumPortrait(index,occupied=true,bot=false){
+ const a=document.createElement('div');a.className='premium-avatar'+(occupied?'':' avatar-empty');
+ a.setAttribute('aria-hidden','true');
+ if(occupied){const j=Number.isInteger(index)&&index>=0&&index<12?index:0;a.style.setProperty('--avatar-x',(j%4)*100/3+'%');a.style.setProperty('--avatar-y',Math.floor(j/4)*50+'%');}
+ if(bot)a.dataset.bot='true';return a;
+}
+const pipLayouts={
+ 2:[[50,24],[50,76]],3:[[50,18],[50,50],[50,82]],
+ 4:[[25,18],[75,18],[25,82],[75,82]],
+ 5:[[25,18],[75,18],[50,50],[25,82],[75,82]],
+ 6:[[25,17],[75,17],[25,50],[75,50],[25,83],[75,83]],
+ 7:[[25,17],[75,17],[25,50],[75,50],[25,83],[75,83],[50,33]],
+ 8:[[25,17],[75,17],[25,50],[75,50],[25,83],[75,83],[50,33],[50,67]],
+ 9:[[25,14],[75,14],[25,38],[75,38],[25,62],[75,62],[25,86],[75,86],[50,50]],
+ 10:[[25,14],[75,14],[25,38],[75,38],[25,62],[75,62],[25,86],[75,86],[50,26],[50,74]]
+};
+function premiumPips(rank,symbol){
+ const root=document.createElement('span');root.className='card-pips';root.setAttribute('aria-hidden','true');
+ for(const [x,y] of pipLayouts[Number(rank)]||[]){const p=document.createElement('span');p.style.setProperty('--pip-x',x+'%');p.style.setProperty('--pip-y',y+'%');p.textContent=symbol;root.append(p)}
+ return root;
+}
+
 const suits={S:'♠',H:'♥',D:'♦',C:'♣'},ranks={11:'J',12:'Q',13:'K',14:'A'};
 let mode='practice',avatar=0,ownName='You',local=null,room=null,game=null,version=0,busy=false,session=null,client=null,account=null,functions=null,unsub=null,signal='',nextPoll=0,serverDelta=0,voice='hi-IN',lastVoice='',leavePending=false;
 const sayNotice=x=>$('notice').textContent=x||'';
 function option(label,value){const el=document.createElement('option');el.value=value;el.textContent=label;return el}
-AV.forEach((v,i)=>$('avatar').append(option(v+' Avatar '+(i+1),i)));
+AV.forEach((v,i)=>$('avatar').append(option(v,i)));
 try{avatar=Number(localStorage.getItem('samrat-teen-avatar'))||0;if(avatar<0||avatar>=AV.length)avatar=0;voice=localStorage.getItem('samrat-teen-voice')||'hi-IN'}catch{}
 if(!['hi-IN','en-IN','off'].includes(voice))voice='hi-IN';$('avatar').value=avatar;$('voice').value=voice;
 const q=new URLSearchParams(location.search);$('slot').value=q.get('table')||String(randomInt(1,1001));$('code').value=(q.get('code')||'').slice(0,8);if(q.has('table'))mode='multi';
 function randomInt(min,max){const range=max-min,limit=Math.floor(4294967296/range)*range;let n;do{n=crypto.getRandomValues(new Uint32Array(1))[0]}while(n>=limit);return min+n%range}
-function card(c){const el=document.createElement('div');el.className='card';if(!c){el.classList.add('back');el.textContent='♢';el.setAttribute('aria-label','Hidden card');return el}
- const val=ranks[Number(c.slice(1))]||c.slice(1),s=suits[c[0]];if(c[0]==='H'||c[0]==='D')el.classList.add('red');el.setAttribute('aria-label',val+s);
- const i=document.createElement('i'),em=document.createElement('em');i.textContent=val+s;em.textContent=val+s;el.append(i,document.createTextNode(s),em);return el}
+function card(c){
+ const el=document.createElement('div');el.className='card';
+ if(!c){el.classList.add('back');el.setAttribute('aria-label','Hidden card');return el}
+ const val=ranks[Number(c.slice(1))]||c.slice(1),s=suits[c[0]];
+ if(c[0]==='H'||c[0]==='D')el.classList.add('red');el.setAttribute('aria-label',val+s);
+ for(const tag of ['i','em']){const x=document.createElement(tag),n=document.createElement('span'),p=document.createElement('span');n.textContent=val;p.textContent=s;x.append(n,p);el.append(x)}
+ if(/^[JQK]$/.test(val)){const art=document.createElement('span');art.className='court-art';art.dataset.court=val;art.setAttribute('aria-hidden','true');el.append(art)}
+ else if(pipLayouts[Number(val)])el.append(premiumPips(val,s));
+ else {const pip=document.createElement('span');pip.className='card-pip';pip.textContent=s;el.append(pip)}
+ return el
+}
 function make(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function announcement(){
  if(!game)return;const e=game.event,k=game.id+':'+game.revision+':'+game.turn+':'+(e?.action||'');if(k===lastVoice)return;lastVoice=k;
@@ -55,11 +87,12 @@ function seated(){return !!local||!!room}
 function active(){return game?.status==='active'}
 function position(seat,n){if(seat===0)return 0;return n===2?2:n===3?[0,2,3][seat]:n===4?[0,1,2,4][seat]:seat}
 function draw(){
+ $('avatarCurrent').replaceChildren(premiumPortrait(avatar));
  const info=game?.players||room?.seats||[{name:ownName,avatar}],me=game?.seat??room?.seat??0,n=info.length;const s=$('seats');s.replaceChildren();
  const occupied=new Map();for(let k=0;k<n;k++)occupied.set(position(k,n),(me+k)%n);
  for(let p=0;p<5;p++){const i=occupied.get(p),person=i===undefined?null:info[i],a=make('div','seat');a.dataset.pos=p;
   if(!person)a.classList.add('empty');if(person?.folded)a.classList.add('folded');if(active()&&game.turn===i)a.classList.add('turn');
-  a.append(make('div','avatar',person?AV[person.avatar%AV.length]||AV[0]:'+'),make('div','seatname',person?(i===me?'You':person.name)+(person.bot?' · Bot':''):'Open seat'),make('div','seatstate',person?(person.action||'Ready'):'Available'));
+  const portrait=premiumPortrait(person?.avatar??0,!!person,!!person?.bot);portrait.classList.add('avatar');a.append(portrait,make('div','seatname',person?(i===me?'You':person.name)+(person.bot&&!/^Bot\b/i.test(person.name)?' · Bot':''):'Open seat'),make('div','seatstate',person?(person.action||'Ready'):'Available'));
   if(person&&game&&i!==me){const m=make('div','mini');for(let j=0;j<3;j++){const c=person.hand?.[j];const x=make('i',c?'shown'+(/[HD]/.test(c[0])?' red':''):'',c?(ranks[Number(c.slice(1))]||c.slice(1))+suits[c[0]]:'♢');m.append(x)}a.append(m)}
   s.append(a)
  }

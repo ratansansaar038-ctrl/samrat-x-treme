@@ -1,0 +1,183 @@
+/* Samrat's original card-room visual system. Shared artwork, independent game engines. */
+:root{--sr-gold:#e9c881;--sr-gold-dark:#a98645;--sr-cream:#fff9e8;--sr-ink:#121a24;--sr-muted:#9caebd;--sr-border:#ffffff1a;--sr-navy:#080c15;--sr-panel:#141e2be8}
+body.samrat-rummy,body.samrat-teen{color:#f5f4ef;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 48% 25%,#29474760 0%,#14263150 41%,transparent 68%),radial-gradient(ellipse at 50% 100%,#0e2230,#080c15 74%);min-height:100dvh}
+body.samrat-teen{background:radial-gradient(ellipse at 48% 21%,#5b354c65 0%,#23243970 42%,transparent 72%),radial-gradient(ellipse at 50% 90%,#172433,#090b14 76%);--sr-panel:#191927e8}
+.samrat-rummy a,.samrat-teen a{color:#e9cb91}
+.samrat-rummy .panel,.samrat-teen .panel{background:linear-gradient(155deg,#222d3d,#121a27 76%);border:1px solid #be9b5c40;border-radius:17px;box-shadow:0 10px 26px #03060cb0,inset 0 1px #ffffff0c}
+.samrat-teen .panel{background:linear-gradient(155deg,#27243a,#141823 76%)}
+.samrat-rummy input,.samrat-rummy select,.samrat-teen input,.samrat-teen select{background:#111b29;border:1px solid #798b9c50;color:#f6f5ef;border-radius:10px}
+.samrat-rummy button,.samrat-rummy .btn,.samrat-teen button{background:linear-gradient(180deg,#344354,#202c3a);border:1px solid #9daeb33d;color:#f6f3e9;box-shadow:inset 0 1px #ffffff15,0 2px 5px #0003;border-radius:9px;transition:filter .12s,box-shadow .12s,border-color .12s,transform .12s}
+.samrat-rummy button:not(:disabled):active,.samrat-rummy .btn:active,.samrat-teen button:not(:disabled):active{transform:translateY(1px);filter:brightness(.94)}
+.samrat-rummy button:disabled,.samrat-teen button:disabled{opacity:.42;filter:saturate(.55)}
+.samrat-rummy button.primary,.samrat-teen button.primary,.samrat-rummy #board .game-actions #declare{color:#291b0c;background:linear-gradient(180deg,#ffe7a9 0%,#edc77c 45%,#b98b42 100%);border:1px solid #ffdf9c;box-shadow:inset 0 1px #fff5d6,0 3px 9px #0006;font-weight:850}
+.samrat-rummy .muted,.samrat-teen .muted{color:#a8b7c7}
+.samrat-rummy .rummy-lobby-header{position:relative;margin:6px 0 20px;padding:22px 16px 20px 82px;background:linear-gradient(120deg,#293f4e,#121d2b 65%);border:1px solid #e5c17e50;border-radius:19px;box-shadow:0 12px 34px #0006;overflow:hidden}
+.samrat-rummy .rummy-lobby-header::before{content:"♠";position:absolute;left:19px;top:23px;display:grid;place-items:center;width:48px;height:55px;border:1px solid #e9c881;border-radius:10px;background:linear-gradient(145deg,#223e48,#0e1c2c);box-shadow:0 3px 12px #0006,inset 0 0 0 3px #0004;font-family:Georgia,serif;font-size:31px;color:#f3d092;transform:rotate(-8deg)}
+.samrat-rummy .rummy-lobby-header a{font-size:12px;text-decoration:none}.samrat-rummy .rummy-lobby-header h1{font-size:clamp(23px,5vw,32px);font-weight:820;letter-spacing:-.025em;margin:5px 0}.samrat-rummy .rummy-lobby-header p{margin:3px 0;font-size:12px}
+.samrat-rummy #lobby .avatar-settings,.samrat-rummy #lobby .voice-settings{background:#101b2a;border:1px solid #8191a22b;border-radius:12px}
+.samrat-rummy #lobby .avatar-settings{padding:12px}.samrat-rummy #avatarPicker .avatar-option{background:#0d1825;border:1px solid #8ea2b240;border-radius:11px}
+.samrat-rummy #avatarPicker .avatar-option.chosen{background:#283a46;border:2px solid #e6c17c;box-shadow:0 0 16px #d8b86a36}
+.samrat-rummy #lobby h2{color:#f2d7a7}.samrat-rummy #lobby #quick{margin-top:4px}
+.samrat-rummy body.rummy-playing,.samrat-rummy.rummy-playing{background:#060a13}
+.samrat-rummy #board{--gold:#ebce92;max-width:none;border:none;border-radius:0;background:radial-gradient(ellipse at 50% 32%,#2c505b 0%,#122735 43%,#080d17 76%);box-shadow:none;color:#f5f4ed}
+.samrat-rummy #board .game-header{padding:4px 10px;background:linear-gradient(180deg,#1c2a37eb,#101a28db);border:1px solid #8193a42e;border-radius:12px;box-shadow:0 4px 14px #0005;gap:7px}
+.samrat-rummy #board .game-brand{font-size:9px;letter-spacing:.18em;color:#e7c98d;line-height:1.1}
+.samrat-rummy #board .game-title{font-size:clamp(14px,2.4vw,19px);font-weight:850;line-height:1.15;letter-spacing:-.035em}
+.samrat-rummy #board .game-header button,.samrat-teen .tools button{min-width:37px;background:linear-gradient(180deg,#304252,#1b2b39);color:#eaf0f5;border-color:#8295a13f}
+.samrat-rummy #board #leave,.samrat-teen #leave{background:linear-gradient(180deg,#493242,#302436);border-color:#c184824d;color:#ffdfd4}
+.samrat-rummy #board #turn{background:#0b1624;border:1px solid #e6c17a6b;box-shadow:inset 0 1px #ffffff0a;gap:8px;border-radius:11px;padding:3px 8px}
+.samrat-rummy #board #turnLabel{font-size:11px;font-weight:760;color:#f5ddb0}
+.samrat-rummy #board #turnSeconds{border:0;background:#e8c47c;color:#1c1c26;border-radius:8px;font-size:19px;font-weight:900;min-width:34px;height:30px}
+.samrat-rummy #board #turnSeconds.urgent{background:#c65050;color:white}
+.samrat-rummy #board .table-stage{width:min(100%,1080px);max-height:560px;min-height:177px}
+.samrat-rummy #board .seat-table{inset:13% 10% 12%;border:0;outline:0;background:none;border-radius:0;box-shadow:none}
+.samrat-rummy #board .seat-table::before{content:"";position:absolute;inset:0;background:url('samrat-table.webp') center/100% 100% no-repeat;filter:drop-shadow(0 10px 8px #0008);z-index:0;pointer-events:none}
+.samrat-rummy #board .seat-table::after{display:none}
+.samrat-rummy #board .table-center{inset:15% 16% auto;color:#f1d49c;opacity:.8;font-size:clamp(9px,1.5vw,15px);letter-spacing:.23em;font-weight:850;text-shadow:0 2px 5px #000;z-index:1;white-space:nowrap}
+.samrat-rummy #board .piles{top:48%;gap:clamp(14px,4vw,46px)}
+.samrat-rummy #board .pile{width:clamp(48px,9.4vw,72px);box-shadow:none;background:transparent;filter:none;font-weight:760;color:#f6e2bc;font-size:11px;text-shadow:0 1px 3px #000b;border:0}
+.samrat-rummy #board .pile .playing-face{height:calc(clamp(48px,9.4vw,72px)*1.42)}
+.samrat-rummy #board .pile:disabled{opacity:1;filter:none}
+.samrat-rummy #board .pile:not(:disabled) .playing-face{outline:1px solid #f9daa0;box-shadow:0 0 13px #f8e09855,0 4px 9px #0008}
+.samrat-rummy #board .seat-table .bank{width:clamp(80px,14vw,123px);padding:5px 6px 6px;background:linear-gradient(180deg,#253646,#0e1b28 78%);border:1px solid #be9e65a3;box-shadow:0 4px 10px #000b,inset 0 1px #ffffff12;color:#f3f4f5;border-radius:10px;line-height:1.2}
+.samrat-rummy #board .seat-table .bank[data-position="0"]{top:97%}.samrat-rummy #board .seat-table .bank[data-position="1"]{left:1%;top:60%}.samrat-rummy #board .seat-table .bank[data-position="2"]{top:7%;left:25%}.samrat-rummy #board .seat-table .bank[data-position="3"]{top:7%;left:75%}.samrat-rummy #board .seat-table .bank[data-position="4"]{left:99%;top:60%}
+.samrat-rummy #board .seat-table .bank.active{border:2px solid #f9dfa4;box-shadow:0 0 0 3px #f0c56d36,0 0 25px #f1c66a55,0 5px 12px #0009}
+.samrat-rummy #board .seat-table .bank.empty{background:#14212bd6;border:1px dashed #91a0aa70;opacity:.78;box-shadow:none}
+.samrat-rummy #board .seat-table .bank .seat-label{font-size:11px;font-weight:800;color:#faf5e5;line-height:1.2}
+.samrat-rummy #board .seat-meta{font-size:9px;color:#b4c5cc;gap:5px}.samrat-rummy #board .seat-table .bank b{font-size:12px;color:#f9d99f}
+.samrat-rummy #board .seat-table .bar{height:4px;background:#5d73844d;margin-top:4px}.samrat-rummy #board .seat-table .bar i{background:linear-gradient(90deg,#36b6a2,#c8e2a4)}
+/* Photographic original atlas: all seats and selectors share the same 12 avatars. */
+.premium-avatar{position:relative;display:block;flex:none;border-radius:50%;overflow:visible!important;background-color:#273b49!important;background-image:url('samrat-portraits.webp')!important;background-size:400% 300%!important;background-position:var(--avatar-x,0%) var(--avatar-y,0%)!important;background-repeat:no-repeat!important;box-shadow:0 4px 11px #000a,inset 0 0 0 2px #0003;border:2px solid #d6b875!important}
+.premium-avatar.avatar-empty{background-image:none!important;display:grid!important;place-items:center;background:radial-gradient(circle,#314250,#172533)!important;border:1px dashed #a8b3b98a!important;box-shadow:none;color:#a7b8c4;font:500 24px system-ui}
+.premium-avatar.avatar-empty::before{content:"+"}
+.samrat-rummy #board .seat-table .bank .portrait-avatar{width:clamp(42px,6vw,62px);height:clamp(42px,6vw,62px);margin:-25px auto 4px}
+.samrat-rummy #board .seat-table .bank.empty .portrait-avatar{width:38px;height:38px;margin:-22px auto 4px}
+.samrat-rummy #board .bank.active .portrait-avatar,.samrat-teen .seat.turn .premium-avatar{border-color:#fff0bf!important;box-shadow:0 0 0 3px #eac17b6b,0 0 15px #ebc88680,0 3px 9px #0009}
+.samrat-rummy .avatar-settings .premium-avatar,.samrat-rummy #avatarPicker .premium-avatar{width:56px;height:56px;margin:0}
+.samrat-rummy #board .hand-area{background:linear-gradient(180deg,#172632d9,#0d1725f0);border:1px solid #c5a57449;border-radius:13px;box-shadow:0 6px 18px #0007,inset 0 1px #ffffff0d;padding:5px 7px 4px}
+.samrat-rummy #board .hand-caption{color:#e3d8bf;font-size:11px;font-weight:720}.samrat-rummy #board #moveHint{color:#edcb8b}
+.samrat-rummy #board .cards{min-height:91px;background:transparent;padding-top:10px}
+.samrat-rummy #board .card{box-shadow:none;border:0;padding:0;background:none;transition:transform .15s ease;filter:none}
+.samrat-rummy #board .card:active{transform:translateY(-2px)}
+.samrat-rummy #board .card.selected{transform:translateY(-8px);outline:2px solid #f5cf73;z-index:4;box-shadow:0 0 11px #f6ce7765}
+.samrat-rummy .playing-face,.samrat-rummy #board .card .playing-face,.samrat-teen .card{background:linear-gradient(145deg,#fffefa,#f3ead7);border:1px solid #d6c5a8;border-radius:6px;color:#171e2b;box-shadow:0 3px 7px #05090e99,inset 0 0 0 1px #ffffffac;font-family:Georgia,"Times New Roman",serif}
+.samrat-rummy .playing-face.red,.samrat-teen .card.red{color:#ad1936}
+.samrat-rummy .playing-face .corner{left:6%;top:4%;font-weight:900;line-height:.89;z-index:2;filter:drop-shadow(0 1px #fff8)}
+.samrat-rummy .playing-face .corner.bottom{left:auto;top:auto;bottom:4%;right:6%}
+.samrat-rummy .playing-face .pip,.samrat-teen .card .card-pip{color:inherit;filter:drop-shadow(0 1px #fff6)}
+/* Original illustrated royal cards; the rank and suit remain visible in both corners. */
+.samrat-rummy .playing-face .court,.samrat-teen .card .court-art{position:absolute;inset:17% 23%;display:block;background-image:url('samrat-court.webp');background-size:300% 100%;background-position:var(--court-x,0%) center;background-repeat:no-repeat;border:1px solid #c2a5769e;border-radius:2px;overflow:hidden;color:transparent;font-size:0;box-shadow:0 1px 2px #4b301322}
+.samrat-rummy .playing-face .court span{display:none}
+.samrat-rummy .playing-face .court[data-court="Q"],.samrat-teen .court-art[data-court="Q"]{--court-x:50%}
+.samrat-rummy .playing-face .court[data-court="K"],.samrat-teen .court-art[data-court="K"]{--court-x:100%}
+.samrat-rummy .playing-face .card-pips,.samrat-teen .card .card-pips{position:absolute;inset:16% 25%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--pip-rows,3),1fr);place-items:center;color:inherit;line-height:1;font-size:clamp(9px,1.7vw,16px);font-weight:800}
+.card-pips span{line-height:1;text-align:center}.card-pips .center-pip{grid-column:1/-1}
+.samrat-rummy .playing-face.card-back,.samrat-rummy #board .waiting-card .playing-face.card-back,.samrat-teen .card.back,.samrat-teen .deck b,.samrat-teen .mini i:not(.shown){background-color:#1e294c;background-image:repeating-linear-gradient(45deg,#e8d1a022 0 1px,transparent 1px 6px),repeating-linear-gradient(-45deg,#e8d1a022 0 1px,transparent 1px 6px),radial-gradient(ellipse at 50% 50%,#3a4d71,#14213c 85%);border:2px solid #f3e4c2;border-radius:6px;color:#f7d99e;box-shadow:0 3px 7px #0008,inset 0 0 0 1px #bb95604d}
+.samrat-rummy .playing-face.card-back::after,.samrat-teen .card.back::after{content:"♠";position:absolute;inset:11%;border:1px solid #d7b876;border-radius:4px;display:grid;place-items:center;color:#edce90;background:radial-gradient(ellipse,#34476d,#1c2a46);font:900 clamp(14px,3vw,28px) Georgia,serif;text-shadow:0 1px #0008}
+.samrat-rummy #board .pile .card-back{box-shadow:2px 2px #cfba93,4px 4px #695941,0 4px 10px #0009}
+.samrat-rummy .playing-face.empty-face{background:#1123328c;box-shadow:none;border:1px dashed #d2ba8c8a}
+.samrat-rummy #board .game-actions{gap:6px;margin-top:4px}
+.samrat-rummy #board .game-actions button{min-height:40px;font-size:12px;background:linear-gradient(180deg,#354858,#1c2c3a);border:1px solid #8799a44f;font-weight:800}
+.samrat-rummy #board .game-actions #autoGroup{background:linear-gradient(180deg,#315c60,#1c3c48);border-color:#8bb5b77a;color:#e8fffa}
+.samrat-rummy #board .game-actions #discardDrop,.samrat-teen button.pack{background:linear-gradient(180deg,#6a3b49,#382635);border-color:#c68e8b6c;color:#fff1e4}
+.samrat-rummy #board #discardDrop.discard-ready{background:linear-gradient(180deg,#a44d42,#73342d);border:1px solid #f7bd83;box-shadow:0 0 13px #d98d6470;color:#ffecd3}
+.samrat-rummy #board #meldInfo{color:#9db5c2}.samrat-rummy #board .game-hint{color:#9dadb9}
+.samrat-rummy #board .flash{color:#ffde9e}.samrat-rummy #board #opponentCards{color:#a6b7c3}
+.samrat-rummy #board .table-waiting{background:linear-gradient(120deg,#243d4c,#142233);border:1px solid #c9ac7069;border-radius:12px;box-shadow:0 3px 11px #0005}
+.samrat-rummy #board .waiting-message strong{color:#eed4a1}.samrat-rummy #board .waiting-message small{color:#b8c8d3}
+.samrat-rummy #board .waiting-actions button{font-weight:800}.samrat-rummy #board .waiting-message{font-weight:650}
+.samrat-rummy #board .waiting-card{opacity:.52}.samrat-rummy #board .waiting-card .card-back{background-size:auto}
+.samrat-rummy .result{border:1px solid #c9a661;background:linear-gradient(140deg,#3f382f,#182836)}
+/* Teen Patti – matching original assets with a distinct plum/midnight room. */
+.samrat-teen main{width:min(100%,1140px);padding-top:14px}
+.samrat-teen header{margin:0 0 10px;background:linear-gradient(180deg,#25293d,#191c2c);border:1px solid #c4a26937;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px #0005;gap:8px}
+.samrat-teen header .brand{color:#dcbf89;letter-spacing:.17em;font-size:10px;font-weight:850}.samrat-teen header h1{font-size:clamp(23px,4vw,33px);font-weight:850;letter-spacing:-.035em;margin:3px 0 1px;line-height:1.05}
+.samrat-teen .brand-title{position:relative;padding-left:53px}.samrat-teen .brand-title::before{content:"♠";display:grid;place-items:center;position:absolute;left:0;top:50%;transform:translateY(-50%) rotate(-8deg);width:41px;height:50px;background:linear-gradient(145deg,#4b4260,#222842);border:1px solid #e7c688;border-radius:9px;color:#f5d9a0;font:900 27px Georgia,serif;box-shadow:0 3px 9px #0006,inset 0 0 0 3px #0002}
+.samrat-teen .tools button,.samrat-teen .tools select{min-height:38px}.samrat-teen .home{font-size:11px;color:#fbdeb2}
+.samrat-teen .statusline{background:#101827d9;border:1px solid #cab07843;border-radius:11px;padding:9px 13px;color:#e2e9ee;gap:7px;box-shadow:0 4px 11px #0004}
+.samrat-teen .statusline strong{color:#f1d69e}.samrat-teen #timer{background:#e8c27a;color:#241d24;font-weight:900;padding:3px 8px;border-radius:7px;min-width:40px;text-align:center}
+.samrat-teen .stage{height:clamp(245px,43vh,420px);margin:8px auto 12px;width:min(100%,1100px)}
+.samrat-teen .felt{inset:11% 8% 7%;border:0;border-radius:0;background:url('samrat-table.webp') center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 10px 10px #0009)}
+.samrat-teen .felt::before{display:none}
+.samrat-teen .center{top:48%;width:45%}.samrat-teen .center h2{color:#ebd0a0;text-shadow:0 2px 6px #0007;font-size:clamp(14px,3vw,24px);letter-spacing:.2em;font-family:Georgia,"Times New Roman",serif;font-weight:900}
+.samrat-teen .center p{color:#b1c8c6;font-size:11px;font-weight:650}
+.samrat-teen .deck{transform:rotate(-8deg);margin-bottom:7px}.samrat-teen .deck b{width:32px;height:45px;border:2px solid #e8d3ae;border-radius:4px;margin-left:-17px;font-size:12px}
+.samrat-teen .seat{width:26%;max-width:142px;gap:2px}
+.samrat-teen .seat[data-pos="0"]{top:87%;left:50%}.samrat-teen .seat[data-pos="1"]{left:9%;top:55%}.samrat-teen .seat[data-pos="2"]{left:28%;top:13%}.samrat-teen .seat[data-pos="3"]{left:72%;top:13%}.samrat-teen .seat[data-pos="4"]{left:91%;top:55%}
+.samrat-teen .seat .premium-avatar{width:clamp(44px,7vw,70px);height:clamp(44px,7vw,70px);margin-bottom:2px}
+.samrat-teen .seat.empty .premium-avatar{width:40px;height:40px;opacity:.8}
+.samrat-teen .seatname{min-width:70px;max-width:100%;border:1px solid #d3b57587;background:linear-gradient(180deg,#344353,#192634);padding:4px 9px 3px;border-radius:7px;box-shadow:0 3px 7px #0009;color:#faf4e9;font-size:12px}
+.samrat-teen .seatstate{background:#0f1722e8;color:#d0d9de;padding:2px 7px;font-size:10px;border-radius:0 0 6px 6px;margin-top:-2px}
+.samrat-teen .seat.turn .seatname{color:#ffe9b9;border-color:#f5cf8b;box-shadow:0 0 12px #f4c97755}
+.samrat-teen .seat.folded{opacity:.62}
+.samrat-teen .mini{height:20px;margin-top:1px;gap:1px}.samrat-teen .mini i{width:13px;height:19px;font-size:9px;border-radius:3px}.samrat-teen .mini .shown{color:#1b2230;background:#fff8e7;width:22px;border:1px solid #cfbb96;font-weight:800}.samrat-teen .mini .shown.red{color:#b01e39}
+.samrat-teen .hand-area{background:linear-gradient(180deg,#273245db,#111b2aef);border:1px solid #ceb0784f;border-radius:14px;box-shadow:0 6px 18px #0007,inset 0 1px #ffffff0e;padding:11px 14px}
+.samrat-teen .handtop strong{color:#f3d49a;letter-spacing:.035em}.samrat-teen .handtop{font-weight:650}
+.samrat-teen .hand{gap:10px}.samrat-teen .card{width:clamp(51px,14vw,84px);height:clamp(72px,19.6vw,118px);border-radius:7px;position:relative}
+.samrat-teen .card i,.samrat-teen .card em{z-index:2;top:5%;left:6%;font-size:clamp(13px,3.6vw,19px);font-weight:900;line-height:.88;display:flex;align-items:center;flex-direction:column;text-shadow:0 1px #fff9}
+.samrat-teen .card em{top:auto;left:auto;bottom:5%;right:6%}
+.samrat-teen .card-pip{font-size:clamp(32px,8vw,53px);font-family:Georgia,serif}
+.samrat-teen .card .court-art{inset:17% 22%}
+.samrat-teen .card .card-pips{font-size:clamp(11px,3vw,19px)}
+.samrat-teen .card.back{border:3px solid #f3e4c2;color:transparent;text-shadow:none}
+.samrat-teen .card.back::after{inset:10%;font-size:32px}
+.samrat-teen .actions{gap:8px;margin-top:11px}.samrat-teen .actions button{min-height:44px;font-size:14px;padding:8px 4px}
+.samrat-teen .mode button{min-height:47px;font-size:14px}.samrat-teen .mode button.active{background:linear-gradient(180deg,#665441,#433b40);border-color:#dbb77e;color:#ffe4ad;box-shadow:0 0 12px #d8b57226}
+.samrat-teen .avatar-choice{display:flex;align-items:center;gap:8px}.samrat-teen .avatar-choice .premium-avatar{width:40px;height:40px;flex:none}.samrat-teen .avatar-choice select{flex:1}
+.samrat-teen .result{border:1px solid #d1ae72;background:linear-gradient(130deg,#422d38,#1c283b);border-radius:15px}
+.samrat-teen .resultchip{border-color:#aa876c65;background:#0e172377}.samrat-teen .resultchip.winner{border-color:#e9ca91;color:#ffdf9d}
+.samrat-rummy .rummy-ghost .playing-face{box-shadow:0 6px 14px #000a}
+@media(min-width:720px) and (min-height:650px){.samrat-rummy #board .game-header{padding:8px 12px;min-height:50px}.samrat-rummy #board .game-actions button{font-size:14px;min-height:45px}.samrat-rummy #board .table-stage{min-height:280px}.samrat-rummy #board .seat-table{inset:12% 11% 14%}.samrat-rummy #board .cards{--card-w:clamp(55px,6.9vw,77px);--overlap:-8px;min-height:105px}}
+@media(max-width:580px) and (orientation:portrait){.samrat-teen main{padding:8px 8px 20px}.samrat-teen header{padding:8px;gap:6px}.samrat-teen .brand-title{padding-left:42px}.samrat-teen .brand-title::before{width:33px;height:41px;font-size:23px}.samrat-teen header h1{font-size:23px}.samrat-teen .tools{gap:4px}.samrat-teen .tools button,.samrat-teen .tools select{min-height:35px;font-size:11px;padding:5px 6px}.samrat-teen .stage{height:clamp(230px,36vh,330px);margin:8px auto}.samrat-teen .felt{inset:11% 3% 8%}.samrat-teen .seat[data-pos="1"]{left:12%}.samrat-teen .seat[data-pos="4"]{left:88%}.samrat-teen .seatname{font-size:10px;min-width:55px;padding:3px 6px}.samrat-teen .seatstate{font-size:10px}.samrat-teen .seat .premium-avatar{width:46px;height:46px}.samrat-teen .seat.empty .premium-avatar{width:36px;height:36px}.samrat-teen .hand-area{padding:9px}.samrat-teen .hand{gap:8px}.samrat-teen .card{width:clamp(53px,17vw,70px);height:clamp(74px,23.8vw,98px)}.samrat-teen .actions{gap:5px}.samrat-teen .actions button{font-size:12px;min-height:44px}.samrat-teen .statusline{padding:7px 9px;font-size:12px}.samrat-teen .deck b{width:25px;height:34px;margin-left:-14px}.samrat-teen .center h2{font-size:14px}.samrat-teen .center p{font-size:10px}}
+@media (orientation:landscape) and (max-height:560px){
+ .samrat-rummy #board{gap:3px;padding-top:calc(3px + env(safe-area-inset-top));padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+ .samrat-rummy #board .game-header{padding:3px 7px;min-height:33px;gap:5px}.samrat-rummy #board .game-header button{font-size:10px;min-height:31px;padding:4px 8px}.samrat-rummy #board #turnSeconds{height:24px;min-width:27px;font-size:16px}.samrat-rummy #board #turnLabel{font-size:10px}.samrat-rummy #board .game-title{font-size:15px}
+ .samrat-rummy #board .table-stage{min-height:120px;max-height:none;flex:1}
+ .samrat-rummy #board .seat-table{inset:13% 14% 13%}.samrat-rummy #board .seat-table .bank{width:82px;padding:3px 4px 4px;font-size:9px}.samrat-rummy #board .seat-table .bank .portrait-avatar{width:40px;height:40px;margin:-22px auto 2px}.samrat-rummy #board .seat-table .bank.empty .portrait-avatar{width:30px;height:30px;margin:-17px auto 2px}
+ .samrat-rummy #board .seat-table .bank .seat-label{font-size:10px}.samrat-rummy #board .seat-meta{font-size:8px;gap:3px}.samrat-rummy #board .seat-table .bank b{font-size:11px}.samrat-rummy #board .seat-table .bar{margin-top:2px;height:3px}
+ .samrat-rummy #board .piles{top:42%;gap:22px}.samrat-rummy #board .pile{width:42px;font-size:9px}.samrat-rummy #board .pile .playing-face{height:58px}
+ .samrat-rummy #board .table-center{top:13%;font-size:9px}.samrat-rummy #board .hand-area{padding:3px 5px}
+ .samrat-rummy #board .cards{--card-w:clamp(36px,6.7vw,56px);--overlap:-5px;min-height:60px;padding:8px 3px 1px}.samrat-rummy #board .card .corner{font-size:12px}.samrat-rummy #board .game-actions{margin-top:2px;gap:5px}.samrat-rummy #board .game-actions button{min-height:34px;font-size:10px}
+ .samrat-rummy #board #meldInfo{min-height:10px;font-size:9px}.samrat-rummy #board .hand-caption{font-size:10px;padding:1px 3px}
+ .samrat-rummy #board .flash{min-height:10px;font-size:10px}
+ .samrat-rummy.rummy-waiting #board .cards{min-height:43px;--card-w:32px;padding:3px}.samrat-rummy.rummy-waiting #board .table-stage{min-height:125px}
+ .samrat-teen main{padding:4px 9px 8px;max-width:1000px}.samrat-teen header{padding:4px 9px;margin-bottom:4px;border-radius:9px}.samrat-teen .brand-title{padding-left:38px}.samrat-teen .brand-title::before{width:29px;height:36px;font-size:21px}.samrat-teen header h1{font-size:21px}.samrat-teen .brand{font-size:8px}.samrat-teen .home{font-size:10px}.samrat-teen .tools button,.samrat-teen .tools select{min-height:32px;font-size:11px}.samrat-teen .statusline{padding:4px 9px;font-size:11px}.samrat-teen #timer{padding:2px 6px;min-width:31px}
+ .samrat-teen .stage{height:clamp(150px,43vh,225px);margin:3px auto 4px}.samrat-teen .felt{inset:10% 14% 8%}.samrat-teen .seat[data-pos="1"]{left:15%}.samrat-teen .seat[data-pos="4"]{left:85%}.samrat-teen .seat[data-pos="2"]{top:15%;left:31%}.samrat-teen .seat[data-pos="3"]{top:15%;left:69%}.samrat-teen .seat[data-pos="0"]{top:86%}
+ .samrat-teen .seat .premium-avatar{width:38px;height:38px;margin:0}.samrat-teen .seat.empty .premium-avatar{width:30px;height:30px}.samrat-teen .seatname{font-size:10px;min-width:53px;padding:2px 5px}.samrat-teen .seatstate{font-size:9px;padding:1px 5px}.samrat-teen .mini{height:13px}.samrat-teen .mini i{width:10px;height:13px;font-size:8px;border-width:1px}.samrat-teen .mini .shown{width:15px}
+ .samrat-teen .center h2{font-size:13px;margin:0 0 3px}.samrat-teen .center p{font-size:9px}.samrat-teen .deck{margin:0 0 3px}.samrat-teen .deck b{height:28px;width:20px;margin-left:-11px}.samrat-teen .hand-area{padding:5px 8px;grid-template-columns:143px 1fr;gap:4px}.samrat-teen .handtop{margin:0;font-size:11px}.samrat-teen .hand{gap:5px}.samrat-teen .card{width:38px;height:53px;border-radius:5px}.samrat-teen .card i,.samrat-teen .card em{font-size:10px}.samrat-teen .card-pip{font-size:25px}.samrat-teen .card .card-pips{font-size:9px}.samrat-teen .card.back{border-width:2px}.samrat-teen .card.back::after{font-size:21px}.samrat-teen .actions{gap:5px;margin:0}.samrat-teen .actions button{min-height:40px;font-size:12px}.samrat-teen .notice{margin:2px 0;min-height:14px}.samrat-teen .legal{margin:4px 0;font-size:10px}
+}
+/* Rummy retains its existing automatic landscape rotation in portrait view. */
+@media (orientation:portrait){
+ body.samrat-rummy.rummy-playing #board{gap:3px;padding:4px 9px 8px}
+ body.samrat-rummy.rummy-playing #board .game-header{padding:3px 7px;min-height:33px;gap:5px}
+ body.samrat-rummy.rummy-playing #board .game-header button{min-height:31px;padding:4px 8px;font-size:10px}
+ body.samrat-rummy.rummy-playing #board #turnSeconds{height:24px;min-width:27px;font-size:16px}
+ body.samrat-rummy.rummy-playing #board #turnLabel{font-size:10px}
+ body.samrat-rummy.rummy-playing #board .game-title{font-size:15px}
+ body.samrat-rummy.rummy-playing #board .table-stage{min-height:120px;max-height:none}
+ body.samrat-rummy.rummy-playing #board .seat-table{inset:13% 14% 13%}
+ body.samrat-rummy.rummy-playing #board .seat-table .bank{width:82px;padding:3px 4px 4px}
+ body.samrat-rummy.rummy-playing #board .seat-table .bank .portrait-avatar{width:39px;height:39px;margin:-22px auto 2px}
+ body.samrat-rummy.rummy-playing #board .seat-table .bank.empty .portrait-avatar{width:30px;height:30px;margin:-17px auto 2px}
+ body.samrat-rummy.rummy-playing #board .seat-table .bank .seat-label{font-size:10px}
+ body.samrat-rummy.rummy-playing #board .seat-meta{font-size:8px;gap:3px}
+ body.samrat-rummy.rummy-playing #board .seat-table .bar{height:3px;margin-top:2px}
+ body.samrat-rummy.rummy-playing #board .piles{top:42%;gap:22px}
+ body.samrat-rummy.rummy-playing #board .pile{width:42px;font-size:9px}
+ body.samrat-rummy.rummy-playing #board .pile .playing-face{height:58px}
+ body.samrat-rummy.rummy-playing #board .table-center{top:13%;font-size:9px}
+ body.samrat-rummy.rummy-playing #board .hand-area{padding:3px 5px}
+ body.samrat-rummy.rummy-playing #board .cards{--card-w:clamp(36px,6.7vh,56px);--overlap:-5px;min-height:60px;padding:8px 3px 1px}
+ body.samrat-rummy.rummy-playing #board .card .corner{font-size:12px}
+ body.samrat-rummy.rummy-playing #board .game-actions{margin-top:2px;gap:5px}
+ body.samrat-rummy.rummy-playing #board .game-actions button{min-height:34px;font-size:10px}
+ body.samrat-rummy.rummy-playing #board #meldInfo{min-height:10px;font-size:9px}
+ body.samrat-rummy.rummy-playing #board .hand-caption{font-size:10px;padding:1px 3px}
+ body.samrat-rummy.rummy-playing.rummy-waiting #board .cards{min-height:43px;--card-w:32px;padding:3px}
+ body.samrat-rummy.rummy-playing.rummy-waiting #board .table-stage{min-height:125px}
+}
+@media(prefers-reduced-motion:reduce){.samrat-rummy button,.samrat-teen button{transition:none}.samrat-rummy #board .card{transition:none}}
+.samrat-rummy .playing-face .card-pips,.samrat-teen .card .card-pips{display:block}
+.card-pips span{position:absolute;left:var(--pip-x);top:var(--pip-y);transform:translate(-50%,-50%);line-height:1;font-size:inherit}
+@media(orientation:landscape) and (max-height:560px){.samrat-rummy #board .playing-face .card-pips{font-size:9px}}
+@media(orientation:portrait){body.samrat-rummy.rummy-playing #board .playing-face .card-pips{font-size:9px}}
