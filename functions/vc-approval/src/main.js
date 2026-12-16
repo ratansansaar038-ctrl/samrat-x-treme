@@ -2793,6 +2793,16 @@ export default async ({ req, res, error }) => {
   if (req.method === "POST" && req.headers["x-appwrite-trigger"] !== "schedule") {
     let routeBody;
     try { routeBody = typeof req.body === "string" ? JSON.parse(req.body) : req.body; } catch {}
+    if (routeBody && routeBody.service === "teen-patti") {
+      if (!req.headers["x-appwrite-user-id"]) return send(res, 401, {ok:false,error:"Sign in with your Samrat account."});
+      try {
+        const { default: handleTeenPatti } = await import("./teen-patti-handler.js");
+        return await handleTeenPatti({req,res,error});
+      } catch (e) {
+        error("Teen Patti routing: " + e.message);
+        return send(res,503,{ok:false,error:"Teen Patti multiplayer temporarily unavailable."});
+      }
+    }
     if (routeBody && routeBody.service === "time-bank-rummy") {
       if (!req.headers["x-appwrite-user-id"]) return send(res, 401, {ok:false,error:"Sign in with your Samrat account."});
       try {

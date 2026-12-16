@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101324"><title>Teen Patti | Samrat X-Treme</title>
+<meta name="description" content="Free, no-stake three-card game: practice against bots or play on a table with friends.">
+<script src="https://cdn.jsdelivr.net/npm/appwrite@21.4.0"></script>
+<style>
+:root{color-scheme:dark;--ink:#eef3fc;--muted:#a9b8ca;--accent:#f3ce81;--night:#101524;--line:#35445c}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#263452,#0b1120 70%);color:var(--ink);font:14px system-ui,sans-serif;min-height:100dvh}main{width:min(100%,980px);margin:auto;padding:10px max(10px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-right))}button,input,select{font:inherit;color:inherit;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#1d293e}button{cursor:pointer;padding:8px 12px;font-weight:750;touch-action:manipulation}button:disabled{opacity:.42;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #afd9ff;outline-offset:2px}a{color:var(--accent)}button.primary{background:linear-gradient(135deg,#ffdf92,#dba54d);color:#282011;border-color:#f8d88e}button.pack{background:#432b3a;border-color:#855466}button.active{border-color:#f5cd7b;color:#ffe2a3;background:#3b3540}header{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:0 0 10px;flex-wrap:wrap}.brand{font-size:10px;letter-spacing:.15em;color:#c9ab79;font-weight:800}h1{font-size:27px;line-height:1.05;margin:4px 0;font-weight:850;letter-spacing:-.035em}.tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.tools button,.tools select{min-height:38px;font-size:12px;padding:6px 9px}.home{font-size:12px;text-decoration:none;white-space:nowrap}.statusline{background:#141e2e;border:1px solid var(--line);border-radius:11px;padding:9px 11px;display:flex;justify-content:space-between;gap:8px;align-items:center}.statusline strong{color:#ffe3a4}.statusline span{font-variant-numeric:tabular-nums}.stage{height:clamp(235px,38vh,330px);position:relative;margin:8px 0;isolation:isolate}.felt{position:absolute;inset:13% 8% 4%;border:7px solid #6a482c;border-radius:47%;background:radial-gradient(ellipse at center,#1e6f6b 0%,#16534f 50%,#103b3b 100%);box-shadow:0 0 0 2px #d5ac72,0 9px 18px #080b12b0,inset 0 0 0 4px #355f56,inset 0 0 30px #071a27}.felt::before{content:"";position:absolute;inset:12px;border:1px solid #bba97948;border-radius:50%}.center{position:absolute;top:51%;left:50%;transform:translate(-50%,-50%);text-align:center;width:40%;pointer-events:none}.center h2{letter-spacing:.14em;font-size:clamp(13px,2.6vw,19px);color:#c4e9e0;margin:0 0 5px}.center p{font-size:11px;color:#c9ddd7;margin:4px 0}.deck{display:inline-flex;gap:0;transform:rotate(-9deg);margin-bottom:4px}.deck b{width:25px;height:35px;border:1px solid #f5d596;border-radius:4px;background:repeating-linear-gradient(45deg,#342a49,#342a49 3px,#544165 3px,#544165 6px);box-shadow:1px 1px 0 #0b1320;display:grid;place-items:center;color:#f5d596;margin-left:-13px}.deck b:first-child{margin-left:0}.seat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;width:25%;max-width:140px;transform:translate(-50%,-50%);font-size:11px;text-align:center}.seat[data-pos="0"]{top:87%;left:50%;z-index:3}.seat[data-pos="1"]{top:53%;left:10%}.seat[data-pos="2"]{top:15%;left:29%}.seat[data-pos="3"]{top:15%;left:71%}.seat[data-pos="4"]{top:53%;left:90%}.avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;font-size:23px;border:2px solid #889aad;background:linear-gradient(150deg,#334968,#202a3e);box-shadow:0 3px 8px #081421}.seat.turn .avatar{border-color:#ffe891;box-shadow:0 0 0 4px #ffdf8054}.seat.empty .avatar{border-style:dashed;opacity:.6;font-size:21px}.seat.folded{opacity:.54}.seatname{max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-weight:800;background:#0e1727ed;padding:3px 7px;border-radius:6px;min-width:48px}.seatstate{color:#cfdfeb;background:#0e1727df;padding:1px 4px;border-radius:4px;line-height:1.2}.mini{display:flex;justify-content:center;height:17px;gap:1px}.mini i{display:block;width:11px;height:15px;border:1px solid #d2b276;border-radius:2px;background:#3b3154;font-size:9px;font-style:normal}.mini .shown{color:#17202a;background:#f9f5e9;width:18px}.mini .red{color:#b52338}.hand-area{background:#121d2f;border:1px solid var(--line);padding:10px 12px;border-radius:14px;min-height:100px}.handtop{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;font-size:12px}.handtop strong{color:var(--accent)}.hand{display:flex;justify-content:center;gap:9px}.card{width:clamp(44px,13vw,72px);height:clamp(63px,18vw,96px);border-radius:7px;position:relative;box-shadow:0 4px 9px #05091488;display:grid;place-items:center;border:1px solid #d8cda8;background:#fbf7eb;color:#172236;font-size:clamp(23px,7vw,40px);font-family:Georgia,serif}.card.red{color:#ba2339}.card i,.card em{position:absolute;font-style:normal;font-weight:bold;font-size:12px;line-height:1}.card i{left:5px;top:5px}.card em{right:5px;bottom:5px;transform:rotate(180deg)}.card.back{background:repeating-linear-gradient(45deg,#363053,#363053 4px,#4b416b 4px,#4b416b 8px);color:#ecce86;border:3px double #e8cd90;font-size:24px}.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}.actions button{padding:8px 4px;font-size:13px}.muted{color:var(--muted);font-size:12px}.panel{background:#151f30;border:1px solid var(--line);padding:12px;border-radius:13px;margin-top:10px}.panel h2{font-size:15px;margin:0 0 7px}.panel p{line-height:1.4;margin:6px 0}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:0}.row input{width:100%;padding:8px}.row select{width:100%;padding:8px}.mode button{flex:1}.field{display:flex;flex-direction:column;gap:3px;min-width:112px}.field label{font-size:11px;color:#b9c9de}.hide{display:none!important}.notice{font-size:13px;color:#fbe3a2;min-height:19px;margin:8px 0;overflow-wrap:anywhere}.rules{font-size:12px;color:#b5c5d8;margin-top:12px;line-height:1.6}.rules summary{cursor:pointer;color:#f3d69d;font-weight:750}.result{border-color:#ca9e55;background:linear-gradient(140deg,#342a30,#1b293d)}.result h2{color:#ffdfa0;font-size:19px}.results{display:flex;gap:4px;flex-wrap:wrap}.resultchip{padding:5px 7px;border:1px solid #735f54;border-radius:6px;font-size:12px}.winner{color:#ffdf7d;border-color:#e8c26d}.screenhint{font-size:11px;color:#b4c9d7;margin:4px 0}.setup .row{margin-top:7px}.compact label{min-width:0}.legal{text-align:center;font-size:11px;color:#a9b8ca;margin:12px 0 0}
+@media (orientation:landscape) and (max-height:600px){main{padding:5px max(12px,env(safe-area-inset-left));max-width:850px}header{margin-bottom:4px}h1{font-size:20px}header .brand{font-size:9px}.statusline{padding:5px 9px}.stage{height:clamp(154px,43vh,235px);margin:4px 0}.avatar{width:34px;height:34px;font-size:18px}.seat{font-size:10px}.seatname{padding:2px 6px}.felt{border-width:5px}.mini{height:13px}.mini i{height:12px}.hand-area{padding:5px 9px;min-height:0}.handtop{margin-bottom:3px}.card{height:42px;width:33px;font-size:22px}.card i,.card em{font-size:9px;top:3px;left:3px}.card em{top:auto;left:auto;bottom:3px;right:3px}.hand-area{display:grid;grid-template-columns:132px 1fr;align-items:center;gap:4px}.handtop{grid-column:1/-1}.actions{margin-top:0;gap:4px}.actions button{min-height:42px;font-size:12px;padding:4px}.notice{margin:3px 0}.legal{margin:5px 0 3px}.panel{margin-top:5px;padding:8px}}
+@media(max-width:360px){h1{font-size:23px}.seatname{font-size:10px}.avatar{width:37px;height:37px}.stage{height:235px}.actions button{font-size:12px}.seat[data-pos="1"]{left:12%}.seat[data-pos="4"]{left:88%}.tools button,.tools select{padding:5px 6px}}
+</style>
+</head><body><main id="app">
+<header><div><a class="home" href="./index.html">‹ All games</a><div class="brand">SAMRAT X-TREME</div><h1>Teen Patti</h1></div><div class="tools"><select id="voice" aria-label="Voice language"><option value="hi-IN">🔊 Hindi</option><option value="en-IN">🔊 English</option><option value="off">🔇 Off</option></select><button id="full" aria-label="Full screen">⛶ Full screen</button><button id="leave" class="hide">Leave</button></div></header>
+<div class="statusline"><strong id="tableLabel">Free practice table</strong><span id="turnLabel" role="status">Choose game mode</span><span id="timer">--</span></div>
+<div class="stage" aria-label="Five-seat Teen Patti game table"><div class="felt"></div><div class="center"><div class="deck" aria-hidden="true"><b>♣</b><b>♠</b><b>♦</b></div><h2>TEEN PATTI</h2><p id="tableNote">3 cards · No stakes</p></div><div id="seats"></div></div>
+<section class="hand-area"><div class="handtop"><strong>YOUR 3 CARDS</strong><span id="handInfo" class="muted">Cards dealt when game begins</span></div><div id="hand" class="hand"></div><div class="actions" aria-label="Game actions"><button id="seen">👁 Seen</button><button id="chaal" class="primary">Chaal</button><button id="pack" class="pack">Pack</button><button id="show">Show</button></div></section>
+<div class="notice" id="notice" role="status" aria-live="polite"></div>
+<section id="setup" class="panel setup">
+<div class="row mode" aria-label="Game mode"><button id="practiceMode" class="active">Practice / Bot</button><button id="multiMode">Multiplayer</button></div>
+<div class="row"><div class="field"><label for="avatar">Your avatar</label><select id="avatar"></select></div><div class="field" id="botField"><label for="bots">Opponents</label><select id="bots"><option value="4">4 Bots</option><option value="1">1 Bot</option></select></div></div>
+<div id="practiceSetup"><div class="row"><button id="practiceStart" class="primary">Start free practice</button></div><p class="muted">No login needed. Practice is local to this screen.</p></div>
+<div id="multiSetup" class="hide"><p class="muted">Use your existing Samrat account · tables 1–1000</p><div class="row"><div class="field"><label for="slot">Table number</label><input id="slot" type="number" min="1" max="1000" inputmode="numeric"></div><div class="field"><label for="code">Private code (optional)</label><input id="code" maxlength="8" autocomplete="off" placeholder="Invite code"></div></div><div class="row"><button class="primary" id="join">Join / Open table</button><button id="private">Create private</button></div><div class="row"><button id="resume">Reconnect / Resume</button><a href="./index.html#authPanel" id="login" class="hide">Sign in on Samrat</a></div></div>
+</section>
+<section id="waiting" class="panel hide"><h2 id="waitingTitle">Waiting for players</h2><p id="inviteCode" class="muted"></p><div class="row"><button id="invite">Invite friend</button><button class="primary" id="startMatch">Start round</button></div><p class="muted">The host can start with 2–5 players. Five players start automatically. Waiting room expires after 5 minutes.</p></section>
+<section id="result" class="panel result hide"><h2 id="resultTitle">Round complete</h2><p id="resultNote"></p><div class="results" id="results"></div><div class="row" style="margin-top:8px"><button id="again" class="primary">Play again</button><button id="exitResult">Back to table setup</button></div></section>
+<details class="rules"><summary>How to play / कैसे खेलें</summary><p>Each player gets three cards. Play Blind or tap Seen to view your cards. Chaal passes your turn, Pack folds your hand, and Show compares the final two active players. After a maximum of three table rounds the remaining hands are compared automatically. Each turn is 20 seconds; timeout packs your hand.</p><p>Hand strength: Trail → Pure Sequence → Sequence → Color → Pair → High Card. A-K-Q is the highest sequence, then A-2-3. Exact ties share the round. No betting, no chips, no wallet VC and no prizes.</p></details>
+<p class="legal">100% free entertainment · No deposit, entry fee, cash value or payout.</p>
+</main>
+<script type="module">
+import {createRound,act,advance,view} from './teen-patti-engine.mjs?v=1';
+const $=id=>document.getElementById(id),hide=(id,on)=>$(id).classList.toggle('hide',on);
+const AV=['🧑','👩','🦊','🐯','🦁','🐼','🤖','🦉','🐺','🦅','🐱','🐵'];
+const suits={S:'♠',H:'♥',D:'♦',C:'♣'},ranks={11:'J',12:'Q',13:'K',14:'A'};
+let mode='practice',avatar=0,ownName='You',local=null,room=null,game=null,version=0,busy=false,session=null,client=null,account=null,functions=null,unsub=null,signal='',nextPoll=0,serverDelta=0,voice='hi-IN',lastVoice='',leavePending=false;
+const sayNotice=x=>$('notice').textContent=x||'';
+function option(label,value){const el=document.createElement('option');el.value=value;el.textContent=label;return el}
+AV.forEach((v,i)=>$('avatar').append(option(v+' Avatar '+(i+1),i)));
+try{avatar=Number(localStorage.getItem('samrat-teen-avatar'))||0;if(avatar<0||avatar>=AV.length)avatar=0;voice=localStorage.getItem('samrat-teen-voice')||'hi-IN'}catch{}
+if(!['hi-IN','en-IN','off'].includes(voice))voice='hi-IN';$('avatar').value=avatar;$('voice').value=voice;
+const q=new URLSearchParams(location.search);$('slot').value=q.get('table')||String(randomInt(1,1001));$('code').value=(q.get('code')||'').slice(0,8);if(q.has('table'))mode='multi';
+function randomInt(min,max){const range=max-min,limit=Math.floor(4294967296/range)*range;let n;do{n=crypto.getRandomValues(new Uint32Array(1))[0]}while(n>=limit);return min+n%range}
+function card(c){const el=document.createElement('div');el.className='card';if(!c){el.classList.add('back');el.textContent='♢';el.setAttribute('aria-label','Hidden card');return el}
+ const val=ranks[Number(c.slice(1))]||c.slice(1),s=suits[c[0]];if(c[0]==='H'||c[0]==='D')el.classList.add('red');el.setAttribute('aria-label',val+s);
+ const i=document.createElement('i'),em=document.createElement('em');i.textContent=val+s;em.textContent=val+s;el.append(i,document.createTextNode(s),em);return el}
+function make(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function announcement(){
+ if(!game)return;const e=game.event,k=game.id+':'+game.revision+':'+game.turn+':'+(e?.action||'');if(k===lastVoice)return;lastVoice=k;
+ if(voice==='off'||!('speechSynthesis'in window))return;
+ let t='';if(game.status==='finished')t=game.winners.includes(game.seat)?(voice==='hi-IN'?'आप जीत गए।':'You won.'):voice==='hi-IN'?'राउंड पूरा हुआ।':'Round complete.';
+ else if(game.turn===game.seat)t=voice==='hi-IN'?'आपकी चाल।':'Your turn.';
+ if(t){try{speechSynthesis.cancel();const a=new SpeechSynthesisUtterance(t);a.lang=voice;a.rate=.95;speechSynthesis.speak(a)}catch{}}
+}
+function seated(){return !!local||!!room}
+function active(){return game?.status==='active'}
+function position(seat,n){if(seat===0)return 0;return n===2?2:n===3?[0,2,3][seat]:n===4?[0,1,2,4][seat]:seat}
+function draw(){
+ const info=game?.players||room?.seats||[{name:ownName,avatar}],me=game?.seat??room?.seat??0,n=info.length;const s=$('seats');s.replaceChildren();
+ const occupied=new Map();for(let k=0;k<n;k++)occupied.set(position(k,n),(me+k)%n);
+ for(let p=0;p<5;p++){const i=occupied.get(p),person=i===undefined?null:info[i],a=make('div','seat');a.dataset.pos=p;
+  if(!person)a.classList.add('empty');if(person?.folded)a.classList.add('folded');if(active()&&game.turn===i)a.classList.add('turn');
+  a.append(make('div','avatar',person?AV[person.avatar%AV.length]||AV[0]:'+'),make('div','seatname',person?(i===me?'You':person.name)+(person.bot?' · Bot':''):'Open seat'),make('div','seatstate',person?(person.action||'Ready'):'Available'));
+  if(person&&game&&i!==me){const m=make('div','mini');for(let j=0;j<3;j++){const c=person.hand?.[j];const x=make('i',c?'shown'+(/[HD]/.test(c[0])?' red':''):'',c?(ranks[Number(c.slice(1))]||c.slice(1))+suits[c[0]]:'♢');m.append(x)}a.append(m)}
+  s.append(a)
+ }
+ const h=$('hand');h.replaceChildren();for(let i=0;i<3;i++)h.append(card(game?.players[me]?.hand?.[i]));
+ const pp=game?.players[me];$('handInfo').textContent=pp?.handName||(!game?'Cards dealt when game begins':pp?.folded?'Packed':pp?.seen?'Seen':'Blind · Tap Seen to view');
+ $('tableLabel').textContent=room?'Table '+room.table+' · '+room.seats.length+'/5':mode==='practice'?'Free practice table':'Multiplayer · 5 seats';
+ $('turnLabel').textContent=game?.status==='finished'?'Round complete':active()?game.turn===me?'Your turn':(game.players[game.turn]?.name||'Player')+' turn':room?.status==='waiting'?'Waiting for players':room?.status==='finished'?'Waiting room expired':'Choose game mode';
+ $('tableNote').textContent=active()?'Moves '+game.moves+' / '+game.maxMoves:room?.status==='waiting'?room.seats.length+' of 5 seated':'3 cards · No stakes';
+ const myTurn=active()&&game.turn===me&&!busy&&!pp.folded&&(Date.now()+serverDelta<game.deadline);
+ $('seen').disabled=!myTurn||pp?.seen;$('chaal').disabled=!myTurn;$('pack').disabled=!myTurn;$('show').disabled=!myTurn||game.remaining!==2;
+ hide('setup',seated());hide('leave',!seated());hide('waiting',room?.status!=='waiting');hide('result',!(room?.status==='finished'||game?.status==='finished'));
+ $('leave').disabled=busy;$('practiceMode').classList.toggle('active',mode==='practice');$('multiMode').classList.toggle('active',mode==='multi');hide('practiceSetup',mode!=='practice');hide('botField',mode!=='practice');hide('multiSetup',mode!=='multi');
+ for(const id of ['join','private','resume','practiceStart','practiceMode','multiMode','avatar','bots','again','exitResult'])$(id).disabled=busy;
+ if(room?.status==='waiting'){$('waitingTitle').textContent='Waiting for players · '+room.seats.length+'/5';$('inviteCode').textContent=room.private?'Private code: '+room.code:'Public table '+room.table;$('startMatch').disabled=!room.canStart||busy;$('invite').disabled=busy}
+ if(game?.status==='finished'||room?.status==='finished'){
+  const won=game?.winners.includes(me),tie=game?.winners.length>1;$('resultTitle').textContent=!game?'Table expired':won?(tie?'Shared win':'You won!'):tie?'Round tied':'Round complete';
+  $('resultNote').textContent=game?(game.winners.map(i=>game.players[i].name).join(' & ')+' · '+game.reason):'Start or join another table.';
+  const rr=$('results');rr.replaceChildren();game?.players.forEach((p,i)=>rr.append(make('div','resultchip'+(game.winners.includes(i)?' winner':''),p.name+' · '+(p.handName||p.action))));
+ }
+}
+function unsubscribe(){if(unsub){try{unsub()}catch{}unsub=null}signal=''}
+function subscribe(){const id=room&&room.status!=='finished'?room.signal:'';if(id===signal)return;unsubscribe();if(!id||!client)return;signal=id;try{unsub=client.subscribe('tablesdb.6a7f2d1d0035d9815939.tables.rummy_signals.rows.'+id,e=>{if(Number(e.payload?.revision)>version)nextPoll=0})}catch{}}
+async function login(){
+ if(!window.Appwrite)throw Error('Samrat login service unavailable.');
+ if(!client){client=new Appwrite.Client().setEndpoint('https://sgp.cloud.appwrite.io/v1').setProject('6a7f2add0011a7bfc21a');account=new Appwrite.Account(client);functions=new Appwrite.Functions(client)}
+ if(!session){try{session=await account.get();ownName=String(session.name||'Player').slice(0,24);hide('login',true)}catch{hide('login',false);throw Error('Please sign in on Samrat first; practice is available without login.')}}
+}
+async function request(action,extra={}){
+ await login();const r=await functions.createExecution({functionId:'6adf3c3a003718eab6c2',body:JSON.stringify({service:'teen-patti',action:'tp_'+action,name:ownName,avatar,version,matchId:room?.id,...extra}),async:false});
+ let d;try{d=JSON.parse(r.responseBody||'{}')}catch{throw Error('Multiplayer server deployment pending. Practice is available.')}
+ if(!d.ok||r.responseStatusCode!==200)throw Error(d.error==='Invalid action.'?'Multiplayer deployment pending. Practice is available.':d.error||'Multiplayer unavailable. Reconnect.');
+ return d
+}
+function apply(d){room=d.room||null;game=d.game||null;version=d.version||0;serverDelta=(d.serverTime||Date.now())-Date.now();if(d.message)sayNotice(d.message);subscribe();draw();announcement();try{localStorage.setItem('samrat-teen-resume',room?'yes':'no')}catch{}}
+async function mp(action,extra={},silent=false){
+ if(busy)return false;busy=true;draw();if(!silent)sayNotice('Connecting…');try{const d=await request(action,extra);if(!silent)sayNotice('');apply(d);return true}catch(e){if(!silent||room)sayNotice(e.message);return false}finally{busy=false;nextPoll=Date.now()+7000;draw()}
+}
+function setMode(m){if(seated()||busy)return;mode=m;sayNotice('');draw()}
+function practice(){if(busy||room)return;mode='practice';const people=[{id:'you',name:'You',avatar,bot:false},...Array.from({length:Number($('bots').value)},(_,i)=>({id:'bot-'+i,name:'Bot '+(i+1),avatar:(i+avatar+1)%AV.length,bot:true}))];local=createRound(crypto.randomUUID(),people,Date.now(),randomInt);serverDelta=0;game=view(local,0,Date.now());sayNotice('');draw();announcement()}
+async function move(a){if(busy||!active())return;if(local){try{act(local,0,a,Date.now());game=view(local,0,Date.now());sayNotice('');draw();announcement()}catch(e){sayNotice(e.message)}}else await mp(a)}
+async function back(replay=false){if(busy)return;if(local){local=null;game=null;serverDelta=0;if(replay)practice();else{sayNotice('');draw()}return}if(room){const t=room.table,c=room.code,wasPrivate=room.private;leavePending=true;const ok=await mp('leave');leavePending=false;if(!ok||room)return;if(replay){$('slot').value=t;$('code').value=c||'';await mp('join',{table:t,private:wasPrivate,code:c||''})}}}
+$('practiceMode').onclick=()=>setMode('practice');$('multiMode').onclick=()=>setMode('multi');$('practiceStart').onclick=practice;
+$('avatar').onchange=()=>{avatar=Number($('avatar').value);try{localStorage.setItem('samrat-teen-avatar',avatar)}catch{}draw()};
+$('voice').onchange=()=>{voice=$('voice').value;try{localStorage.setItem('samrat-teen-voice',voice)}catch{}if('speechSynthesis'in window)speechSynthesis.cancel()};
+$('full').onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();return}await document.documentElement.requestFullscreen();try{await screen.orientation?.lock?.('landscape')}catch{}}catch{sayNotice('Turn your phone sideways for a wide table.')}};
+$('join').onclick=()=>mp('join',{table:Number($('slot').value),code:$('code').value,joinOnly:q.has('table')&&q.get('table')===$('slot').value});$('private').onclick=()=>mp('join',{table:Number($('slot').value),private:true,create:true});$('resume').onclick=()=>mp('state');$('startMatch').onclick=()=>mp('start');
+for(const a of ['seen','chaal','pack','show'])$(a).onclick=()=>move(a);
+$('leave').onclick=()=>back();$('exitResult').onclick=()=>back();$('again').onclick=()=>back(true);
+$('invite').onclick=async()=>{if(!room)return;const u=new URL('teen-patti.html',location.href);u.searchParams.set('table',room.table);if(room.private)u.searchParams.set('code',room.code);try{if(navigator.share)await navigator.share({title:'Join my Samrat Teen Patti table',url:u.href});else await navigator.clipboard.writeText(u.href),sayNotice('Invite copied.')}catch(e){if(e.name!=='AbortError')sayNotice('Invite: '+u.href)}};
+setInterval(()=>{
+ if(local&&advance(local,Date.now(),randomInt)){game=view(local,0,Date.now());draw();announcement()}
+ const now=Date.now()+serverDelta,sec=active()?Math.max(0,Math.ceil((game.deadline-now)/1000)):null;
+ $('timer').textContent=sec===null?'--':sec+'s';
+ if(active()&&sec===0){for(const a of ['seen','chaal','pack','show'])$(a).disabled=true}
+ if(mode==='multi'&&room&&room.status!=='finished'&&!busy&&!leavePending&&document.visibilityState!=='hidden'&&(Date.now()>=nextPoll||(active()&&sec===0&&Date.now()>=nextPoll-5000)))void mp('state',{},true)
+},250);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&room&&!busy)void mp('state',{},true)});
+draw();
+try{if(localStorage.getItem('samrat-teen-resume')==='yes'){mode='multi';draw();void mp('state',{},true)}}catch{}
+</script></body></html>
