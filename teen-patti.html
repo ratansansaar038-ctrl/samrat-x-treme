@@ -10,7 +10,7 @@
 @media (orientation:landscape) and (max-height:600px){main{padding:5px max(12px,env(safe-area-inset-left));max-width:850px}header{margin-bottom:4px}h1{font-size:20px}header .brand{font-size:9px}.statusline{padding:5px 9px}.stage{height:clamp(154px,43vh,235px);margin:4px 0}.avatar{width:34px;height:34px;font-size:18px}.seat{font-size:10px}.seatname{padding:2px 6px}.felt{border-width:5px}.mini{height:13px}.mini i{height:12px}.hand-area{padding:5px 9px;min-height:0}.handtop{margin-bottom:3px}.card{height:42px;width:33px;font-size:22px}.card i,.card em{font-size:9px;top:3px;left:3px}.card em{top:auto;left:auto;bottom:3px;right:3px}.hand-area{display:grid;grid-template-columns:132px 1fr;align-items:center;gap:4px}.handtop{grid-column:1/-1}.actions{margin-top:0;gap:4px}.actions button{min-height:42px;font-size:12px;padding:4px}.notice{margin:3px 0}.legal{margin:5px 0 3px}.panel{margin-top:5px;padding:8px}}
 @media(max-width:360px){h1{font-size:23px}.seatname{font-size:10px}.avatar{width:37px;height:37px}.stage{height:235px}.actions button{font-size:12px}.seat[data-pos="1"]{left:12%}.seat[data-pos="4"]{left:88%}.tools button,.tools select{padding:5px 6px}}
 </style>
-<link rel="stylesheet" href="assets/samrat-card-room-v2.css?v=2">
+<link rel="stylesheet" href="assets/samrat-card-room-v2.css?v=3">
 </head><body class="samrat-teen"><main id="app">
 <header><div class="brand-title"><a class="home" href="./index.html">‹ All games</a><div class="brand">SAMRAT X-TREME</div><h1>Teen Patti</h1></div><div class="tools"><select id="voice" aria-label="Voice language"><option value="hi-IN">🔊 Hindi</option><option value="en-IN">🔊 English</option><option value="off">🔇 Off</option></select><button id="full" aria-label="Full screen">⛶ Full screen</button><button id="leave" class="hide">Leave</button></div></header>
 <div class="statusline"><strong id="tableLabel">Free practice table</strong><span id="turnLabel" role="status">Choose game mode</span><span id="timer">--</span></div>
@@ -87,6 +87,7 @@ function seated(){return !!local||!!room}
 function active(){return game?.status==='active'}
 function position(seat,n){if(seat===0)return 0;return n===2?2:n===3?[0,2,3][seat]:n===4?[0,1,2,4][seat]:seat}
 function draw(){
+ document.body.classList.toggle('teen-seated',seated());
  $('avatarCurrent').replaceChildren(premiumPortrait(avatar));
  const info=game?.players||room?.seats||[{name:ownName,avatar}],me=game?.seat??room?.seat??0,n=info.length;const s=$('seats');s.replaceChildren();
  const occupied=new Map();for(let k=0;k<n;k++)occupied.set(position(k,n),(me+k)%n);
