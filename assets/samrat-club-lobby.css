@@ -1,0 +1,166 @@
+/* Original Samrat game lobbies. Independent of the playing board and its engine. */
+:root{--club-gold:#f7d38b;--club-ink:#101828;--club-line:#e7ba674e}
+body.samrat-rummy:not(.rummy-playing),body.samrat-teen:not(.teen-seated){background:#080c1b;color:#f9f7f1}
+body.samrat-rummy:not(.rummy-playing) main{max-width:none;padding:0;margin:0}
+body.samrat-teen:not(.teen-seated) main{width:100%;max-width:none;padding:0;margin:0}
+body.samrat-rummy:not(.rummy-playing) main>.panel:not(#board),body.samrat-rummy:not(.rummy-playing) main>details,body.samrat-rummy:not(.rummy-playing) main>footer{max-width:720px;margin:16px auto;padding:14px}
+body.samrat-rummy:not(.rummy-playing) main>footer{font-size:12px;color:#9eabbc}
+.samrat-club{--club-art:url('samrat-rummy-lounge.webp');position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;isolation:isolate;width:100%;min-height:100vh;min-height:100dvh;padding:68px max(16px,env(safe-area-inset-right)) 42px max(16px,env(safe-area-inset-left));overflow:hidden;background-color:#091327;background-image:var(--club-art);background-size:cover;background-position:center;background-repeat:no-repeat;color:#f8f3e7}
+.samrat-club::before{position:absolute;content:"";inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#04091975 0%,transparent 19%,transparent 66%,#04071ca8 100%),radial-gradient(ellipse at center,#09132a75 0%,#1019272e 34%,transparent 67%)}
+.samrat-teen .samrat-club{--club-art:url('samrat-teen-lounge.webp');background-color:#300c2c}
+.samrat-teen .samrat-club::before{background:linear-gradient(180deg,#10041967 0%,transparent 23%,transparent 60%,#160720d2 100%),radial-gradient(ellipse at center,#24082c85 0%,#330c3138 37%,transparent 68%)}
+.samrat-club .club-nav{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:3}
+.club-back,.samrat-club .club-nav button,.samrat-teen:not(.teen-seated) header .tools button,.samrat-teen:not(.teen-seated) header .tools select{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:7px 13px;border:1px solid #e8ca867b;border-radius:10px;background:linear-gradient(180deg,#24304ee6,#0d1329dc);box-shadow:0 3px 10px #0006;color:#ffe4b0;text-decoration:none;font-size:12px;font-weight:770;white-space:nowrap;backdrop-filter:blur(7px)}
+.club-back:hover,.samrat-club .club-nav button:hover{border-color:#f8dc9d;filter:brightness(1.12)}
+.club-title{width:min(94%,560px);text-align:center;position:relative;z-index:1;margin:0 auto 1px;filter:drop-shadow(0 3px 8px #0009)}
+.club-title .club-brand{color:#fff1c6;font-size:clamp(10px,1.2vw,16px);font-weight:900;letter-spacing:.24em;margin:9px 0 4px;text-shadow:0 2px 4px #000}
+.club-title h1{font:900 clamp(35px,6.5vw,94px)/.90 Georgia,"Times New Roman",serif;letter-spacing:-.035em;text-align:center;text-transform:uppercase;margin:3px 0 7px;color:#f9dc94;text-shadow:0 2px #73481e,0 5px #4d2a14,0 8px 10px #000b;white-space:nowrap}
+.club-title h1 span{display:block;font-size:.57em;letter-spacing:.09em;color:#fff1bd;text-shadow:0 2px #885726,0 4px 8px #000a;margin-bottom:5px}
+.club-title h1 strong{display:block;font:inherit;background:linear-gradient(180deg,#fff5ca 4%,#ffe798 35%,#dba44d 62%,#ffdf8d 84%,#a36a28 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px #e4bf77;filter:drop-shadow(0 3px 0 #73481f) drop-shadow(0 3px 4px #0009);text-shadow:none}
+.club-title .club-subtitle{font-size:clamp(11px,1.3vw,16px);color:#f8ebd7;font-weight:650;margin:10px 0 3px;text-shadow:0 2px 3px #000;text-align:center}
+.club-crest{width:86px;height:48px;position:relative;display:block;margin:0 auto 4px;filter:drop-shadow(0 5px 5px #0009)}
+.club-crest i{display:grid;place-items:center;position:absolute;left:50%;bottom:0;width:34px;height:48px;border-radius:5px;border:1px solid #e3c784;background:linear-gradient(145deg,#fffce7,#decfb1);box-shadow:inset 0 0 0 2px #ffffff75;font:900 22px Georgia,serif;color:#151e32;transform-origin:center 85%}
+.club-crest i:nth-child(1){transform:translateX(-50%) rotate(-25deg);color:#aa1b42}
+.club-crest i:nth-child(2){transform:translateX(-50%) rotate(0deg);z-index:1}
+.club-crest i:nth-child(3){transform:translateX(-50%) rotate(25deg);color:#aa1b42}
+.club-controls{width:min(43vw,455px);min-width:300px;padding:12px;border:1px solid #dcb87b58;border-radius:17px;background:linear-gradient(160deg,#16213ceb,#080e20de 82%);box-shadow:0 12px 28px #0009,inset 0 1px #ffffff12;backdrop-filter:blur(9px)}
+.samrat-teen .club-controls{background:linear-gradient(160deg,#40213eea,#170d25ef 82%)}
+.samrat-club .club-controls p{margin:6px 0;color:#ede2d1;font-size:12px;line-height:1.35}
+.samrat-club .club-controls .muted{color:#c5bfc7;font-size:11px;font-weight:600}
+.samrat-club .club-controls label{display:block;font-size:11px;color:#e8d7b9;font-weight:730;margin-bottom:3px}
+.samrat-club .club-controls input,.samrat-club .club-controls select{background:#0c1427dd;color:#f7eddb;border:1px solid #bda06b85;border-radius:9px;min-height:41px;padding:7px 9px;font-size:13px}
+.samrat-teen .club-controls input,.samrat-teen .club-controls select{background:#1c1128e0}
+.samrat-club .club-controls button,.samrat-club .club-controls a.btn{border:1px solid #ba9b6c82;border-radius:10px;background:linear-gradient(180deg,#334567,#1b2945 68%,#142039);color:#f7ead1;font-size:14px;font-weight:850;text-shadow:0 1px #0007;box-shadow:inset 0 1px #ffffff28,0 3px 0 #080b18,0 6px 13px #0005;min-height:44px;padding:8px 12px;transition:filter .14s,transform .14s}
+.samrat-club .club-controls button:not(:disabled):hover,.samrat-club .club-controls a.btn:hover{filter:brightness(1.1)}
+.samrat-club .club-controls button:not(:disabled):active,.samrat-club .club-controls a.btn:active{transform:translateY(2px)}
+.samrat-club .club-controls button.primary,.samrat-club .club-controls a.primary,.samrat-club .club-controls button.club-primary{background:linear-gradient(180deg,#fff1ad 0%,#f6d17b 39%,#d1a046 71%,#b78032 100%);color:#2a190d;border:1px solid #fff1bd;box-shadow:inset 0 1px #fff9d9,0 3px 0 #754817,0 6px 16px #0008;text-shadow:0 1px #fff2b3;font-size:15px;font-weight:900}
+.samrat-club .club-controls button:disabled{opacity:.5;cursor:default}
+.samrat-club .club-controls .club-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 10px}
+.samrat-club .club-controls .club-mode-switch button{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;padding:10px 4px;min-height:56px;letter-spacing:.03em;font-size:12px}
+.samrat-club .club-controls .club-mode-switch button::before{content:"♠";font:900 24px/1 Georgia,serif;color:#d6b77c;text-shadow:none}
+.samrat-club .club-controls .club-mode-switch button:nth-child(2)::before{content:"♣";color:#efd1a4}
+.samrat-club .club-controls .club-mode-switch button.active,.samrat-club .club-controls .club-mode-switch button.primary,.samrat-club .club-controls .club-mode-switch button[aria-pressed="true"]{color:#fff1c8;border:2px solid #f1cc87;background:linear-gradient(155deg,#62503f,#273447);box-shadow:0 0 13px #f2cb7349,inset 0 1px #ffffff20}
+.samrat-teen .club-controls .club-mode-switch button.active{background:linear-gradient(155deg,#84485b,#412741)}
+.samrat-club .club-footer{position:relative;z-index:2;display:flex;gap:13px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:11px;font-weight:720;color:#f3dbb2;text-shadow:0 1px 4px #0009;text-align:center;max-width:95%;margin-top:3px}
+.samrat-club .club-footer a,.samrat-club .club-footer button{color:#ffedc8;font-weight:800;text-decoration:none;background:#0b1428b5;border:1px solid #d9b87e75;border-radius:9px;min-height:35px;padding:7px 12px;font-size:12px;box-shadow:0 3px 8px #0005}
+.samrat-club .club-footer a:hover{color:#ffffe3;border-color:#fff1ba}
+.club-legal{font-size:11px;color:#e0d1be;font-weight:650;text-shadow:0 1px 3px #0009;text-align:center;line-height:1.35;max-width:90%;margin:2px 0}
+.samrat-rummy .samrat-club #auth,.samrat-rummy .samrat-club #lobby{margin:0;max-width:none}
+.samrat-rummy .samrat-club #auth{padding:15px 17px}
+.samrat-rummy .samrat-club #auth p{margin:0 0 9px;text-align:center;color:#f3e3ce}
+.samrat-rummy .samrat-club #auth .btn{display:flex;width:100%;min-height:49px;margin:0 0 9px;align-items:center;justify-content:center}
+.samrat-rummy .samrat-club #auth .btn:last-of-type{margin-bottom:0}
+.samrat-rummy .samrat-club #lobby{padding:10px 11px}
+.samrat-rummy .samrat-club #lobby .avatar-settings{margin:0;padding:5px 7px;background:#0b1226a5;border:1px solid #b0a27c35;gap:8px;border-radius:10px}
+.samrat-rummy .samrat-club #lobby .avatar-settings strong{font-size:12px;color:#f5e4c7}.samrat-rummy .samrat-club .avatar-settings .premium-avatar{width:41px;height:41px}
+.samrat-rummy .samrat-club #chooseAvatar{font-size:11px;min-height:34px;padding:5px 9px}
+.samrat-rummy .samrat-club #lobby .voice-settings{margin:4px 0 9px;padding:4px 7px;background:#0b1226a5;border:1px solid #b0a27c35;gap:6px;border-radius:9px}
+.samrat-rummy .samrat-club #lobby .voice-settings label{margin:0;white-space:nowrap}
+.samrat-rummy .samrat-club #voiceLanguage{min-height:33px;font-size:12px;padding:4px 8px}
+.samrat-rummy .samrat-club #avatarPicker{margin:4px 0 9px;grid-template-columns:repeat(6,minmax(30px,1fr));gap:3px}
+.samrat-rummy .samrat-club #avatarPicker .avatar-option{min-height:39px;padding:3px}.samrat-rummy .samrat-club #avatarPicker .premium-avatar{width:35px;height:35px}
+.samrat-rummy .samrat-club #lobby #quick{width:100%;margin:1px 0 7px;min-height:48px}
+.samrat-rummy .samrat-club #lobby .club-advanced{margin:6px 0 1px;padding:7px;border:1px solid #b9a37d61;background:#0d1529a9;border-radius:10px;font-size:12px}
+.samrat-rummy .samrat-club #lobby .club-advanced summary{color:#f8e2ba;font-weight:800}
+.samrat-rummy .samrat-club #lobby .club-advanced input{min-height:36px;margin-bottom:5px}
+.samrat-rummy .samrat-club #lobby #rooms{margin:4px 0;color:#ddd0b5;font-size:11px}
+.samrat-rummy .samrat-club #lobby #rooms button,.samrat-rummy .samrat-club #refreshRooms{min-height:33px;font-size:11px;padding:5px 8px}
+.samrat-rummy .samrat-club #botLobby p{color:#e5d2b1}.samrat-rummy .samrat-club #botSeats{margin-bottom:8px}
+.samrat-rummy .samrat-club:has(#lobby:not(.hide)){justify-content:flex-start;padding-top:58px;gap:9px}
+.samrat-rummy .samrat-club:has(#lobby:not(.hide)) .club-title{width:min(90%,450px)}
+.samrat-rummy .samrat-club:has(#lobby:not(.hide)) .club-title h1{font-size:clamp(38px,5.7vw,76px)}
+.samrat-rummy .samrat-club:has(#lobby:not(.hide)) .club-crest{display:none}
+.samrat-rummy main:has(#result:not(.hide)) #clubPortal{display:none}
+.samrat-rummy:not(.rummy-playing) #status:not(:empty){position:fixed;z-index:40;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(90%,600px);padding:7px 12px;min-height:0;text-align:center;border-radius:10px;background:#16243ef2;color:#ffe2a3;box-shadow:0 4px 18px #0008;font-size:12px;pointer-events:none}
+.samrat-rummy:not(.rummy-playing) #reconnect:not(.hide){position:fixed;top:58px;right:14px;z-index:30}
+.samrat-teen:not(.teen-seated) header{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));padding:0;margin:0;z-index:10;border:none;background:none;box-shadow:none;min-height:40px;border-radius:0}
+.samrat-teen:not(.teen-seated) header .brand-title{padding:0}
+.samrat-teen:not(.teen-seated) header .brand-title::before,.samrat-teen:not(.teen-seated) header .brand-title h1,.samrat-teen:not(.teen-seated) header .brand-title .brand{display:none}
+.samrat-teen:not(.teen-seated) header a.club-back{color:#ffe4b0}
+.samrat-teen:not(.teen-seated) .statusline,.samrat-teen:not(.teen-seated) .stage,.samrat-teen:not(.teen-seated) .hand-area{display:none}
+.samrat-teen:not(.teen-seated) #setup.samrat-club{padding-top:70px;margin:0;border:0;border-radius:0;box-shadow:none;background-color:#240b2b;background-image:var(--club-art)}
+.samrat-teen:not(.teen-seated) #setup .club-controls{padding:11px 12px}
+.samrat-teen:not(.teen-seated) #setup .row{gap:7px}
+.samrat-teen:not(.teen-seated) #setup .row>button{flex:1;min-width:0}
+.samrat-teen:not(.teen-seated) #setup .row .field{min-width:0}
+.samrat-teen:not(.teen-seated) #setup .avatar-choice{gap:5px}
+.samrat-teen:not(.teen-seated) #setup .avatar-choice .premium-avatar{width:38px;height:38px}
+.samrat-teen:not(.teen-seated) #setup #practiceStart{min-height:50px;width:100%}
+.samrat-teen:not(.teen-seated) #setup #practiceSetup .muted{text-align:center;margin:6px 0 1px}
+.samrat-teen:not(.teen-seated) #setup #multiSetup{display:block}
+.samrat-teen:not(.teen-seated) #setup #multiSetup.hide{display:none!important}
+.samrat-teen:not(.teen-seated) #setup #multiSetup .row{margin-bottom:5px}
+.samrat-teen:not(.teen-seated) #notice:not(:empty){position:fixed;left:50%;transform:translateX(-50%);bottom:12px;max-width:min(90%,600px);z-index:25;padding:7px 12px;background:#26172de8;border:1px solid #cda96a9c;border-radius:10px;box-shadow:0 5px 16px #0007;color:#ffe1af;text-align:center}
+.samrat-teen:not(.teen-seated) #notice:empty{display:none}
+.samrat-teen:not(.teen-seated) main>.rules,.samrat-teen:not(.teen-seated) main>.legal{max-width:720px;margin:12px auto;padding:8px 16px}
+.samrat-teen.teen-seated #setup{display:none!important}
+.samrat-teen.teen-seated header .club-back{color:#e9cb91;background:none;border:0;min-height:0;box-shadow:none;padding:0;font-size:11px}
+@media(min-width:1024px) and (min-height:710px){
+ .samrat-club{gap:14px}
+ .samrat-club .club-title h1{font-size:clamp(70px,7.7vw,110px)}
+ .samrat-club .club-title h1 span{font-size:.56em}
+ .samrat-club .club-controls{padding:14px 16px}
+ .samrat-club .club-controls .club-mode-switch button{min-height:65px;font-size:14px}
+ .samrat-rummy .samrat-club:has(#lobby:not(.hide)){justify-content:center}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .samrat-club,.samrat-teen:not(.teen-seated) #setup.samrat-club{padding:45px 9px 16px;gap:7px;justify-content:center;min-height:100dvh}
+ .samrat-club .club-nav{top:7px;left:9px;right:9px}
+ .club-back,.samrat-club .club-nav button,.samrat-teen:not(.teen-seated) header .tools button,.samrat-teen:not(.teen-seated) header .tools select{min-height:32px;font-size:11px;padding:5px 9px}
+ .samrat-teen:not(.teen-seated) header{top:7px;left:9px;right:9px;min-height:32px}
+ .club-title{width:min(52vw,420px);margin:0 auto}
+ .club-crest{width:60px;height:30px;margin:0 auto 2px}
+ .club-crest i{width:23px;height:32px;font-size:16px;border-radius:3px}
+ .club-title .club-brand{font-size:9px;letter-spacing:.2em;margin:2px 0}
+ .club-title h1{font-size:clamp(38px,8.4vh,65px);line-height:.91;margin:2px 0 4px}
+ .club-title h1 span{font-size:.58em;margin-bottom:3px}
+ .club-title .club-subtitle{font-size:10px;margin:4px 0}
+ .club-controls{width:min(46vw,380px);min-width:260px;border-radius:12px;padding:7px 9px}
+ .samrat-rummy .samrat-club #auth{padding:8px 10px}
+ .samrat-rummy .samrat-club #auth p{font-size:11px;margin:0 0 5px}
+ .samrat-rummy .samrat-club #auth .btn{min-height:37px;margin:0 0 6px;padding:7px 8px;font-size:13px}
+ .samrat-club .club-controls .club-mode-switch{gap:5px;margin:1px 0 5px}
+ .samrat-club .club-controls .club-mode-switch button{flex-direction:row;min-height:36px;padding:5px 4px;font-size:11px;gap:5px}
+ .samrat-club .club-controls .club-mode-switch button::before{font-size:16px}
+ .samrat-club .club-controls button,.samrat-club .club-controls a.btn{min-height:36px;font-size:11px;padding:5px 7px}
+ .samrat-club .club-controls input,.samrat-club .club-controls select{min-height:32px;padding:4px 6px;font-size:11px}
+ .samrat-club .club-controls label{font-size:10px;margin-bottom:2px}
+ .samrat-club .club-controls p{margin:4px 0;font-size:10px}
+ .samrat-club .club-controls .muted{font-size:10px}
+ .samrat-club .club-footer{gap:7px;margin:0;font-size:10px}
+ .samrat-club .club-footer a,.samrat-club .club-footer button{min-height:29px;font-size:10px;padding:5px 8px}
+ .club-legal{font-size:9px;margin:0}
+ .samrat-rummy .samrat-club:has(#lobby:not(.hide)){padding-top:39px;justify-content:flex-start;gap:5px}
+ .samrat-rummy .samrat-club:has(#lobby:not(.hide)) .club-title h1{font-size:clamp(30px,7vh,53px)}
+ .samrat-rummy .samrat-club #lobby{padding:6px 8px}
+ .samrat-rummy .samrat-club #lobby .avatar-settings{padding:3px 6px}
+ .samrat-rummy .samrat-club #lobby .avatar-settings .premium-avatar{width:31px;height:31px}
+ .samrat-rummy .samrat-club #chooseAvatar{min-height:28px;font-size:10px}
+ .samrat-rummy .samrat-club #lobby .voice-settings{margin:3px 0 5px;padding:2px 5px}
+ .samrat-rummy .samrat-club #voiceLanguage{min-height:28px;font-size:10px}
+ .samrat-rummy .samrat-club #lobby #quick{min-height:35px;margin-bottom:4px;font-size:12px}
+ .samrat-rummy .samrat-club #lobby .club-advanced{padding:5px;margin:4px 0 0;font-size:10px}
+ .samrat-teen:not(.teen-seated) #setup .club-controls{padding:6px 8px}
+ .samrat-teen:not(.teen-seated) #setup .avatar-choice .premium-avatar{width:29px;height:29px}
+ .samrat-teen:not(.teen-seated) #setup #practiceStart{min-height:37px;font-size:13px}
+ .samrat-teen:not(.teen-seated) #setup #practiceSetup .muted{margin:4px 0 1px}
+}
+@media(orientation:portrait){
+ .samrat-club,.samrat-teen:not(.teen-seated) #setup.samrat-club{background-size:100% auto;background-position:top center;min-height:100dvh;gap:11px;justify-content:flex-start;padding:clamp(86px,15vw,165px) 14px 22px}
+ .samrat-club::before{background:linear-gradient(180deg,#080d1c40 0,transparent 14vw,#080e2090 39vw,#080e20 61vw,#080e20 100%)}
+ .samrat-teen .samrat-club::before{background:linear-gradient(180deg,#210b2540 0,transparent 15vw,#210b258f 39vw,#210b25 61vw,#210b25 100%)}
+ .club-title{width:100%;margin:0 0 4px}
+ .club-title .club-brand{font-size:11px}
+ .club-title h1{font-size:clamp(48px,12vw,79px);line-height:.91}
+ .club-title .club-subtitle{font-size:13px;margin:8px 0 2px}
+ .club-crest{height:35px;width:70px}
+ .club-crest i{height:36px;width:27px;font-size:18px}
+ .club-controls{width:min(100%,440px);min-width:0}
+ .samrat-rummy .samrat-club:has(#lobby:not(.hide)){padding-top:clamp(80px,14vw,150px)}
+ .samrat-rummy .samrat-club:has(#lobby:not(.hide)) .club-title h1{font-size:clamp(45px,12vw,70px)}
+ .samrat-teen:not(.teen-seated) header{gap:4px;flex-wrap:nowrap;top:7px;left:7px;right:7px}
+ .samrat-teen:not(.teen-seated) header .tools{gap:4px;flex-wrap:nowrap}
+ .samrat-teen:not(.teen-seated) header .tools button,.samrat-teen:not(.teen-seated) header .tools select,.club-back{font-size:10px;min-height:32px;padding:5px 7px}
+ .samrat-club .club-footer{margin:2px 0 0}
+}
+@media(prefers-reduced-motion:reduce){.samrat-club .club-controls button{transition:none}}
