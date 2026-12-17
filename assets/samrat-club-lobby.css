@@ -78,7 +78,7 @@ body.samrat-rummy:not(.rummy-playing) main>footer{font-size:12px;color:#9eabbc}
 .samrat-teen:not(.teen-seated) header .brand-title::before,.samrat-teen:not(.teen-seated) header .brand-title h1,.samrat-teen:not(.teen-seated) header .brand-title .brand{display:none}
 .samrat-teen:not(.teen-seated) header a.club-back{color:#ffe4b0}
 .samrat-teen:not(.teen-seated) .statusline,.samrat-teen:not(.teen-seated) .stage,.samrat-teen:not(.teen-seated) .hand-area{display:none}
-.samrat-teen:not(.teen-seated) #setup.samrat-club{padding-top:70px;margin:0;border:0;border-radius:0;box-shadow:none;background-color:#240b2b;background-image:var(--club-art)}
+.samrat-teen:not(.teen-seated) #setup.samrat-club{padding-top:70px;margin:0;border:0;border-radius:0;box-shadow:none;background-color:#240b2b;background-image:var(--club-art);background-size:cover;background-position:center;background-repeat:no-repeat}
 .samrat-teen:not(.teen-seated) #setup .club-controls{padding:11px 12px}
 .samrat-teen:not(.teen-seated) #setup .row{gap:7px}
 .samrat-teen:not(.teen-seated) #setup .row>button{flex:1;min-width:0}
