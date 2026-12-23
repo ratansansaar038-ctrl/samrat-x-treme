@@ -70,7 +70,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const sub=(a,b)=>a.map((v,i)=>v-b[i]),add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/(Math.hypot(...a)||1));
 const gold=[.91,.64,.28],darkGold=[.45,.28,.105],ivory=[.89,.80,.64],colors3=[[.68,.105,.25],[.045,.46,.31],[.88,.47,.07],[.12,.34,.76]];
 const tint=(a,k)=>a.map(v=>clamp(v*k,0,1));
-const camForward=unit([1.4,19,15.5]),camRight=unit(cross([0,1,0],camForward)),camUp=unit(cross(camForward,camRight));
+const camForward=unit([1.8,15.5,18.0]),camRight=unit(cross([0,1,0],camForward)),camUp=unit(cross(camForward,camRight));
 let projection=[9.3,8.6],focus=[0,.05,.45];
 function vertex(a,p,n,c,metal=0){a.push(...p,...n,...c,metal)}
 function tri(a,p,q,r,c,m=0,n=null){n=n||unit(cross(sub(q,p),sub(r,p)));vertex(a,p,n,c,m);vertex(a,q,n,c,m);vertex(a,r,n,c,m)}
@@ -88,7 +88,7 @@ function lathe(a,x,z,base,profile,c,metal=0,steps=16){
 }
 function gem(a,x,y,z,r,c){const top=[x,y+r*.8,z],bottom=[x,y-r*.8,z];for(let i=0;i<8;i++){const t=i*Math.PI/4,u=(i+1)*Math.PI/4;const p=[x+r*Math.cos(t),y,z+r*Math.sin(t)],q=[x+r*Math.cos(u),y,z+r*Math.sin(u)];tri(a,p,top,q,tint(c,1.2),.75);tri(a,q,bottom,p,c,.65)}}
 const profile=[[.33,0],[.34,.065],[.29,.13],[.22,.16],[.15,.24],[.13,.39],[.19,.45],[.25,.52],[.23,.58],[.16,.65],[.08,.69],[0,.70]];
-function pawn(a,x,z,c,scale=1,highlight=false){const y=.33;const pf=profile.map(([r,h])=>[r*scale,h*scale]);disc(a,x,y-.023,z,.40*scale,[.11,.105,.12],0);if(highlight){ring(a,x,y-.006,z,.46*scale,.09*scale,[1,.88,.36],.2,20)}lathe(a,x,z,y,pf,c,.65,16);lathe(a,x,z,y,[[.34*scale,.035*scale],[.34*scale,.08*scale],[.29*scale,.12*scale]],gold,.9,16);lathe(a,x,z,y,[[.17*scale,.42*scale],[.19*scale,.46*scale],[.22*scale,.48*scale]],gold,.9,16);gem(a,x,y+.77*scale,z,.155*scale,tint(c,1.3));}
+function pawn(a,x,z,c,scale=1,highlight=false){const begin=a.length,y=.33;const pf=profile.map(([r,h])=>[r*scale,h*scale]);disc(a,x,y-.023,z,.40*scale,[.11,.105,.12],0);if(highlight){ring(a,x,y-.006,z,.46*scale,.09*scale,[1,.88,.36],.2,20)}lathe(a,x,z,y,pf,c,.65,16);lathe(a,x,z,y,[[.34*scale,.035*scale],[.34*scale,.08*scale],[.29*scale,.12*scale]],gold,.9,16);lathe(a,x,z,y,[[.17*scale,.42*scale],[.19*scale,.46*scale],[.22*scale,.48*scale]],gold,.9,16);gem(a,x,y+.77*scale,z,.155*scale,tint(c,1.3));for(let k=begin;k<a.length;k+=10){if(a[k+1]>y)a[k+1]=y+(a[k+1]-y)*1.35;const n=unit([a[k+3],a[k+4]/1.35,a[k+5]]);a[k+3]=n[0];a[k+4]=n[1];a[k+5]=n[2]}}
 function world(r,c){return [c-7,r-7]}
 function buildStatic(){let a=[];
  // A solid raised board with stepped brass trim.
@@ -159,7 +159,7 @@ function draw(buffer,count){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);for(const [nam
 function screen(p){let v=sub(p,focus);return [(dot(v,camRight)/projection[0]+1)*.5*canvas.clientWidth,(1-dot(v,camUp)/projection[1])*.5*canvas.clientHeight]}
 function projected(p,w,h){const v=sub(p,focus);return [(dot(v,camRight)/projection[0]+1)*.5*w,(1-dot(v,camUp)/projection[1])*.5*h,dot(v,camForward)]}
 const softLight=unit([-.48,.83,.53]),softFill=unit([.78,.45,-.35]),softHalf=unit(add(softLight,camForward));
-function paintMesh(target,mesh,w,h){
+function paintMesh(target,mesh,w,h,layered=false){
  const tris=[];for(let i=0;i<mesh.length;i+=30){
    const n=[mesh[i+3],mesh[i+4],mesh[i+5]];if(dot(n,camForward)<=-.01)continue;
    const a=projected([mesh[i],mesh[i+1],mesh[i+2]],w,h),b=projected([mesh[i+10],mesh[i+11],mesh[i+12]],w,h),c=projected([mesh[i+20],mesh[i+21],mesh[i+22]],w,h);
@@ -167,12 +167,12 @@ function paintMesh(target,mesh,w,h){
    const rgb=[mesh[i+6],mesh[i+7],mesh[i+8]].map((v,j)=>Math.round(clamp(v*diff+spec*[1,.83,.53][j],0,1)*255));
    tris.push({a,b,c,depth,fill:'rgb('+rgb.join(',')+')'});
  }
- tris.sort((a,b)=>a.depth-b.depth);
+ if(!layered)tris.sort((a,b)=>a.depth-b.depth);
  for(const t of tris){target.beginPath();target.moveTo(t.a[0],t.a[1]);target.lineTo(t.b[0],t.b[1]);target.lineTo(t.c[0],t.c[1]);target.closePath();target.fillStyle=t.fill;target.strokeStyle=t.fill;target.lineWidth=.45;target.fill();target.stroke()}
 }
 function softwareFrame(dynamic,w,h){
  const key=w+'x'+h;
- if(key!==staticKey){staticLayer=document.createElement('canvas');staticLayer.width=w;staticLayer.height=h;const sc=staticLayer.getContext('2d');paintMesh(sc,staticMesh,w,h);staticKey=key}
+ if(key!==staticKey){staticLayer=document.createElement('canvas');staticLayer.width=w;staticLayer.height=h;const sc=staticLayer.getContext('2d');paintMesh(sc,staticMesh,w,h,true);staticKey=key}
  ctx.clearRect(0,0,w,h);ctx.drawImage(staticLayer,0,0);paintMesh(ctx,dynamic,w,h)
 }
 function scene(now){
