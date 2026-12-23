@@ -128,15 +128,19 @@ let authBusy=false;let client=null,account=null,me=null,pollTimer=null,clockTime
 try{client=new Appwrite.Client().setEndpoint(endpoint).setProject(projectId);account=new Appwrite.Account(client)}catch{}
 function status(msg){$('onlineStatus').textContent=msg||''}
 function roomMessage(msg){$('roomStatus').textContent=msg||''}
-let quickAvailable=false,quickSearching=false,quickCancelRequested=false,quickTimer=null,quickStarted=0,quickSelection=null;
-function buttons(){for(const id of ['start','joinRoom'])$(id).disabled=!me||authBusy||requestInFlight||!!onlineRoom||quickSearching;$('tgAccount').classList.toggle('hidden',!me);$('tgAccountName').textContent=me?'Signed in as '+(me.name||me.email||'Samrat player'):'';$('tgSignOut').disabled=!me||authBusy||requestInFlight||!!onlineRoom||quickSearching;const disabled=!me||authBusy||requestInFlight||!!onlineRoom;$('quickStart').disabled=disabled||!quickAvailable||quickSearching;$('quickCancel').classList.toggle('hidden',!quickSearching);$('quickCancel').disabled=quickCancelRequested;$('mode').disabled=quickSearching;$('count').disabled=quickSearching}
+let quickAvailable=null,quickSearching=false,quickCancelRequested=false,quickTimer=null,quickStarted=0,quickSelection=null;
+function buttons(){for(const id of ['start','joinRoom'])$(id).disabled=!me||authBusy||requestInFlight||!!onlineRoom||quickSearching;$('tgAccount').classList.toggle('hidden',!me);$('tgAccountName').textContent=me?'Signed in as '+(me.name||me.email||'Samrat player'):'';$('tgSignOut').disabled=!me||authBusy||requestInFlight||!!onlineRoom||quickSearching;const disabled=!me||authBusy||requestInFlight||!!onlineRoom;$('quickStart').disabled=disabled||quickSearching;$('quickCancel').classList.toggle('hidden',!quickSearching);$('quickCancel').disabled=quickCancelRequested;$('mode').disabled=quickSearching;$('count').disabled=quickSearching}
 function quickStatus(msg){$('quickStatus').textContent=msg}
+// The health check is advisory: mobile WebViews can lose this request even when /room works.
 async function probeQuick(){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),10000);
  try{
-  const res=await fetch(roomService.replace(/\/room$/,'/health'),{cache:'no-store',signal:AbortSignal.timeout(5000)});
+  const res=await fetch(roomService.replace(/\/room$/,'/health'),{cache:'no-store',signal:controller.signal});
   quickAvailable=res.ok&&(await res.json()).quickMatch===true;
- }catch{quickAvailable=false}
- if(!quickSearching&&!onlineRoom)quickStatus(quickAvailable?'Find a real online opponent.':'Quick Match is temporarily unavailable. Private rooms still work.');
+ }catch{quickAvailable=null}
+ finally{clearTimeout(timer)}
+ if(!quickSearching&&!onlineRoom)quickStatus(quickAvailable===true?'Find a real online opponent.':'Tap Quick Match to try connecting.');
  buttons();
 }
 function stopQuick(msg){quickSearching=false;quickCancelRequested=false;clearTimeout(quickTimer);quickTimer=null;quickSelection=null;quickStatus(msg);buttons()}
@@ -158,11 +162,12 @@ async function quickStep(){
  }catch(err){
   if(quickCancelRequested){stopQuick('Search stopped locally. Any waiting entry expires automatically.');return}
   if(/sign in/i.test(err.message||'')){stopQuick(err.message);return}
+  if(/unknown action|unknown route|origin not allowed/i.test(err.message||'')){stopQuick('Quick Match service unavailable. Try again later or use a private room.');return}
   quickStatus('Connection interrupted. Retrying search…');
  }finally{requestInFlight=false;buttons();if(quickSearching)quickTimer=setTimeout(quickStep,quickCancelRequested?0:5000)}
 }
 $('quickStart').onclick=()=>{
- if(!me||!quickAvailable||quickSearching||onlineRoom||requestInFlight)return;
+ if(!me||quickSearching||onlineRoom||requestInFlight)return;
  quickSearching=true;quickCancelRequested=false;quickStarted=Date.now();quickSelection={mode:$('mode').value,count:Number($('count').value)};
  quickStatus('Searching for '+(quickSelection.count-1)+' online player(s)…');buttons();void quickStep();
 };
