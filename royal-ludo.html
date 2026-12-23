@@ -17,7 +17,7 @@ main{max-width:560px;padding:14px 12px 20px}header{margin-bottom:12px;align-item
 .match-active #bottomPlayers>.player:only-child{grid-column:2}
 .match-active #topPlayers>.player:only-child{grid-column:1}
 .match-active .stage-tools{margin:3px 2px 5px}
-.match-active .arena.webgl-arena #arena3d{aspect-ratio:1.19}
+.match-active .arena.webgl-arena #arena3d{aspect-ratio:1.25}
 .match-active .control{border-color:#8d7650;box-shadow:0 5px 18px #0005;min-height:71px}
 @media(max-width:600px) and (orientation:portrait){
  body.match-active{min-height:100dvh}
@@ -26,7 +26,7 @@ main{max-width:560px;padding:14px 12px 20px}header{margin-bottom:12px;align-item
  .match-active .players{margin:0;gap:5px;flex:none}.match-active .player{padding:4px 7px;min-height:39px;border-radius:10px}.match-active .avatar{width:27px;height:27px;font-size:14px}.match-active .player b{font-size:11px}.match-active .player small{font-size:9px;margin-top:0}
  .match-active .stage-tools{margin:0 2px;flex:none}.match-active .stage-tools label,.match-active .stage-tools span{font-size:12px}.match-active .stage-tools button{padding:3px 8px}
  .match-active .arena{flex:0 1 auto;min-height:0;max-height:calc(100dvh - 285px);overflow:hidden}
- .match-active .arena.webgl-arena{height:min(calc(100vw - 18px),calc(100dvh - 285px));width:100%;max-height:none;flex:0 0 auto}
+ .match-active .arena.webgl-arena{height:min(calc(82vw - 15px),calc(100dvh - 285px));width:100%;max-height:none;flex:0 0 auto}
  .match-active .arena.webgl-arena #arena3d{height:100%;width:100%;aspect-ratio:auto}
  .match-active .arena:not(.webgl-arena){align-self:center;width:min(calc(100vw - 18px),calc(100dvh - 285px));height:auto}
  .match-active .control{margin:0;min-height:60px;padding:6px 9px;gap:8px;flex:none;border-radius:12px}.match-active .status b{font-size:16px}.match-active .status p{font-size:11px;margin-top:2px}.match-active .roll{min-height:45px;padding:5px 9px;min-width:89px}.match-active .tray-die,.match-active.use3d .die-wrap{width:38px;height:38px}.match-active .roll-label{font-size:10px}
@@ -34,7 +34,7 @@ main{max-width:560px;padding:14px 12px 20px}header{margin-bottom:12px;align-item
  .match-active .stats,.match-active .rules{display:none}.match-active .foot{margin:0;flex:none;font-size:10px;line-height:1.2;gap:6px}.match-active .foot .quiet{padding:5px 8px;font-size:10px;white-space:nowrap}
 }
 @media(max-width:600px) and (orientation:portrait) and (max-height:620px){
- .match-active .arena.webgl-arena{height:min(calc(100vw - 18px),calc(100dvh - 246px))}
+ .match-active .arena.webgl-arena{height:min(calc(82vw - 15px),calc(100dvh - 246px))}
  .match-active .arena:not(.webgl-arena){width:min(calc(100vw - 18px),calc(100dvh - 246px))}
  .match-active .reactions{display:none}
 }
@@ -205,7 +205,7 @@ function softwareFrame(dynamic,w,h){
 }
 function updateCamera(){
  const mode=game?'match':'lobby';if(mode===cameraMode)return;cameraMode=mode;
- camForward=unit(game?[.65,24,12.3]:[1.8,15.5,18.0]);camRight=unit(cross([0,1,0],camForward));camUp=unit(cross(camForward,camRight));softHalf=unit(add(softLight,camForward));
+ camForward=unit(game?[2.3,14.0,19.0]:[1.8,15.5,18.0]);camRight=unit(cross([0,1,0],camForward));camUp=unit(cross(camForward,camRight));softHalf=unit(add(softLight,camForward));
  if(gl&&!soft){gl.useProgram(program);gl.uniform3fv(gl.getUniformLocation(program,'uRight'),camRight);gl.uniform3fv(gl.getUniformLocation(program,'uUp'),camUp);gl.uniform3fv(gl.getUniformLocation(program,'uForward'),camForward)}
 }
 function drawTrayDie(progress){
@@ -219,7 +219,7 @@ function scene(now){
  const w=canvas.clientWidth,h=canvas.clientHeight;if(w<2||h<2)return;updateCamera();
  const dpr=Math.min(window.devicePixelRatio||1,soft?1.2:1.6),rw=Math.round(w*dpr),rh=Math.round(h*dpr);
  if(canvas.width!==rw||canvas.height!==rh){canvas.width=rw;canvas.height=rh}
- projection=[game?8.65:9.0,(game?8.65:9.0)*h/w];const minY=game?7.85:6.55;if(projection[1]<minY)projection=[minY*w/h,minY];
+ projection=[game?9.25:9.0,(game?9.25:9.0)*h/w];const minY=game?6.55:6.55;if(projection[1]<minY)projection=[minY*w/h,minY];
  if(!soft){gl.viewport(0,0,rw,rh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);gl.uniform2fv(gl.getUniformLocation(program,'uScale'),projection);draw(staticBuffer,staticCount)}
  let a=[],positions=new Map();picks=[];
  let ps=game?game.players:colors.map((_,c)=>({c,pieces:[-1,-1,-1,-1]}));
@@ -242,7 +242,7 @@ function scene(now){
  if(progress<1||(moveTween&&now-moveTween.start<125))schedule();
 }
 function schedule(){if(active&&!failed&&!frame)frame=requestAnimationFrame(scene)}
-function setMode(three){active=three&&!failed;arena.classList.toggle('webgl-arena',active);document.body.classList.toggle('use3d',active);wrap.hidden=!active;toggle.textContent=active?'2D view':'3D view';toggle.setAttribute('aria-pressed',String(active));if(active)schedule()}
+function setMode(three){active=three&&!failed;arena.classList.toggle('webgl-arena',active);document.body.classList.toggle('use3d',active);wrap.hidden=!active;toggle.textContent=active?'Switch to 2D':'Switch to 3D';$('viewNote').textContent=active?'3D view active':'2D view active';toggle.setAttribute('aria-pressed',String(active));if(active)schedule()}
 function fallback(){failed=true;setMode(false);toggle.disabled=true;toggle.textContent='2D mode';$('viewNote').textContent='3D is unavailable on this device.';}
 function initSoftware(){try{soft=true;gl=null;$('arenaCanvas').hidden=true;canvas=$('arenaSoftCanvas');canvas.hidden=false;ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas renderer unavailable');staticMesh=buildStatic();staticKey='';lastDraw=0;bindPointer(canvas);if(resizeObserver)resizeObserver.observe(canvas);$('viewNote').textContent='Royal Arena · 3D';setMode(true)}catch(e){console.warn('Royal Ludo software renderer fallback',e);fallback()}}
 toggle.onclick=()=>setMode(!active);
@@ -257,6 +257,7 @@ try{init();setMode(true)}catch(e){console.warn('Royal Ludo switching to software
 })();
 
 </script></body></html>
+
 
 
 
