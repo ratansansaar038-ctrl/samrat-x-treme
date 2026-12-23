@@ -208,7 +208,16 @@ const button=document.getElementById("loginButton");
 const message=document.getElementById("message");
 
 
+// Only the explicit Royal Ludo return route is accepted; never redirect to arbitrary URLs.
+const ludoParams=new URLSearchParams(location.search);
+const ludoReturn=ludoParams.get('next')==='telegram-ludo';
+const ludoRoom=String(ludoParams.get('room')||'').toUpperCase();
+const ludoRoomQuery=/^[A-HJ-NP-Z2-9]{6}$/.test(ludoRoom)?'&room='+ludoRoom:'';
+const ludoAuthQuery=ludoReturn?'?next=telegram-ludo'+ludoRoomQuery:'';
+const ludoDestination=ludoReturn?'telegram-ludo/'+(ludoRoomQuery?'?room='+ludoRoom:''):'number-draw.html';
+if(ludoReturn){document.querySelector('.signup a').href='signup.html'+ludoAuthQuery;}
 function loginDestination(user) {
+  if(ludoReturn)return ludoDestination;
   // Redirect only after Appwrite has authenticated the actual account.
   // Admin authorization still happens server-side using ADMIN_USER_IDS.
   if (typeof user?.email === "string" &&
