@@ -197,6 +197,22 @@
     h3 { margin: 0 0 10px; color: #ffe28a; }
     button:disabled { opacity: .6; cursor: not-allowed; }
 
+    .ludo-home{margin:16px 0;padding:15px;border:1px solid #c8a36a;border-radius:22px;background:radial-gradient(ellipse at 86% 0%,#38445d 0%,#172338 43%,#101928 100%);box-shadow:0 10px 25px #0007;color:#fae6b5}
+    .ludo-home-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+    .ludo-home-head h2{font:800 26px Georgia,serif;margin:0 0 5px;color:#ffdda1;letter-spacing:-.5px}
+    .ludo-home-head p{margin:0;font-size:12px;line-height:1.45;color:#dce4ed}
+    .ludo-mini{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;flex:none;width:66px;height:62px;padding:5px;background:#f4dbad;border:2px solid #c78c34;border-radius:8px;box-shadow:0 5px 0 #62411e,0 8px 15px #0007;transform:rotate(-7deg)}
+    .ludo-mini i{display:grid;place-items:center;border-radius:3px;font:20px Georgia,serif;color:#ffe2a1;text-shadow:0 2px 2px #000a;box-shadow:inset 0 1px 2px #ffffff60,inset 0 -2px 4px #0006}
+    .ludo-mini i:nth-child(1){background:#a82150}.ludo-mini i:nth-child(2){background:#087d5c}.ludo-mini i:nth-child(3){background:#1456b7}.ludo-mini i:nth-child(4){background:#b87512}
+    .ludo-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .ludo-option{display:flex;flex-direction:column;justify-content:space-between;min-width:0;min-height:128px;padding:12px;border-radius:14px;border:1px solid #dab776;text-decoration:none;color:#fcdfaa;background:linear-gradient(145deg,#253e51,#131e32);box-shadow:inset 0 1px 0 #ffffff20,0 3px 10px #0005}
+    .ludo-option.online{background:linear-gradient(145deg,#245240,#153127);border-color:#90c7a3}
+    .ludo-option:focus-visible{outline:2px solid #fff;outline-offset:3px}
+    .ludo-option small{display:block;font:700 10px system-ui;color:#c4efce;margin-bottom:5px;letter-spacing:.06em}
+    .ludo-option b{display:block;font:800 17px system-ui;line-height:1.2;color:#fff0ce}
+    .ludo-option p{font:12px/1.45 system-ui;color:#d9dfeb;margin:7px 0 10px}
+    .ludo-option strong{color:#ffe08e;font:800 12px system-ui}
+    .ludo-home-note{color:#d3d8e1;text-align:center;font-size:11px;margin:12px 0 0}
     .skill-grid { display: grid; gap: 14px; margin: 16px 0; }
     .skill-card {
       display: flex; align-items: center; gap: 16px; padding: 20px 16px;
@@ -265,6 +281,22 @@
     <div class="status" id="signedMsg"></div>
   </section>
 
+  <section class="ludo-home" aria-labelledby="royalLudoTitle">
+    <div class="ludo-home-head">
+      <div><h2 id="royalLudoTitle">♛ Royal Ludo</h2><p>3D board · Classic &amp; Blitz · Free play</p></div>
+      <div class="ludo-mini" aria-hidden="true"><i>♟</i><i>♟</i><i>♟</i><i>♟</i></div>
+    </div>
+    <div class="ludo-options">
+      <a class="ludo-option online" href="royal-ludo-online.html?v=cd66dad">
+        <div><small>ONLINE · BETA</small><b>Play with Friends</b><p>Private room · 2 or 4 players on their own phones</p></div><strong>CREATE / JOIN →</strong>
+      </a>
+      <a class="ludo-option" href="royal-ludo.html?v=aa1e6c6">
+        <div><small>LOCAL PLAY</small><b>Play Offline</b><p>Computer or friends on one phone</p></div><strong>PLAY NOW →</strong>
+      </a>
+    </div>
+    <p class="ludo-home-note">No stakes · No virtual coins · No rewards</p>
+  </section>
+
   <!-- NUMBER DRAW TIMER -->
   <div class="live-bar" id="homeDrawLiveBar">
     <div>
@@ -301,15 +333,7 @@
     </a>
     </section>
   <section class="skill-grid" aria-label="Skill games">
-    <a class="skill-card" style="background:linear-gradient(125deg,#154c3a,#102920 63%,#332619);border-color:#d0af6a" href="royal-ludo.html">
-      <span class="skill-icon" aria-hidden="true" style="color:#f0d49a">♛</span>
-      <div>
-        <small>FREE PLAY · LOCAL PREVIEW</small>
-        <h2>ROYAL LUDO</h2>
-        <p>Classic or Blitz · Computer or friends on one device · No stakes or rewards</p>
-        <strong>ENTER ARENA →</strong>
-      </div>
-    </a>
+
     <a class="skill-card card-room" href="time-bank-rummy.html?v=19">
       <span class="skill-icon" aria-hidden="true">♠</span>
       <div>
