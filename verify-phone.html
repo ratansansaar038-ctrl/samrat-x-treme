@@ -36,6 +36,14 @@
   </main>
 <script>
 'use strict';
+// Only the explicit Royal Ludo return route is accepted; never redirect to arbitrary URLs.
+const ludoParams=new URLSearchParams(location.search);
+const ludoReturn=ludoParams.get('next')==='telegram-ludo';
+const ludoRoom=String(ludoParams.get('room')||'').toUpperCase();
+const ludoRoomQuery=/^[A-HJ-NP-Z2-9]{6}$/.test(ludoRoom)?'&room='+ludoRoom:'';
+const ludoAuthQuery=ludoReturn?'?next=telegram-ludo'+ludoRoomQuery:'';
+const ludoDestination=ludoReturn?'telegram-ludo/'+(ludoRoomQuery?'?room='+ludoRoom:''):'number-draw.html';
+if(ludoReturn){document.querySelector('a[href="signup.html"]').href='signup.html'+ludoAuthQuery;}
 const client=new Appwrite.Client().setEndpoint('https://sgp.cloud.appwrite.io/v1').setProject('6a7f2add0011a7bfc21a');
 const account=new Appwrite.Account(client),functions=new Appwrite.Functions(client);
 const form=document.getElementById('otpForm'),resend=document.getElementById('resend'),verifyButton=document.getElementById('verifyButton');
@@ -58,7 +66,7 @@ async function finishVerifiedSignup(){
     try{sessionStorage.setItem('samratSignupBonusVC','1000')}catch{}
   }
   try{sessionStorage.removeItem('samratReferral:'+user.$id);}catch{}
-  window.location.replace('number-draw.html');
+  window.location.replace(ludoDestination);
 }
 async function prepare(){
   try{
