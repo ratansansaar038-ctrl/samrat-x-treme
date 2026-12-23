@@ -85,18 +85,33 @@ function showReaction(emoji){clearTimeout(reactionTimer);$('reaction').textConte
 document.querySelectorAll('[data-emote]').forEach(b=>b.onclick=()=>showReaction(b.dataset.emote));
 function reset(){document.body.classList.remove('match-active');epoch++;game=null;busy=false;notice='';$('dieCube').classList.remove('spin');$('board').classList.remove('won','capture-flash');document.querySelectorAll('.court').forEach(e=>e.classList.remove('current'));document.querySelector('.home').classList.remove('near');$('reaction').classList.add('hidden');$('setup').classList.remove('hidden');for(const id of ['topPlayers','bottomPlayers','control','new','reactions'])$(id).classList.add('hidden');$('pieces').replaceChildren();$('moves').replaceChildren();window.royal3D?.sync()}
 // Online-only controller: server snapshots are authoritative; no client RNG or optimistic moves.
-const endpoint='https://sgp.cloud.appwrite.io/v1',projectId='6a7f2add0011a7bfc21a',functionId='royal_ludo_online';
-let client=null,account=null,functions=null,me=null,pollTimer=null,clockTimer=null,requestInFlight=false,roomEpoch=0,lastNotice='',networkFailures=0,deadlineOffset=0;
-try{client=new Appwrite.Client().setEndpoint(endpoint).setProject(projectId);account=new Appwrite.Account(client);functions=new Appwrite.Functions(client)}catch{}
+const endpoint='https://sgp.cloud.appwrite.io/v1',projectId='6a7f2add0011a7bfc21a',roomService='https://samrat-royal-ludo.ratansansaar038.workers.dev/room';
+let client=null,account=null,me=null,pollTimer=null,clockTimer=null,requestInFlight=false,roomEpoch=0,lastNotice='',networkFailures=0,deadlineOffset=0;
+try{client=new Appwrite.Client().setEndpoint(endpoint).setProject(projectId);account=new Appwrite.Account(client)}catch{}
 function status(msg){$('onlineStatus').textContent=msg||''}
 function roomMessage(msg){$('roomStatus').textContent=msg||''}
 function buttons(){for(const id of ['start','joinRoom'])$(id).disabled=!me||requestInFlight||!!onlineRoom}
 function safeSessionWrite(v){try{v?sessionStorage.setItem('samratRoyalRoom',v):sessionStorage.removeItem('samratRoyalRoom')}catch{}}
 function clearOnline(){roomEpoch++;clearTimeout(pollTimer);clearInterval(clockTimer);pollTimer=null;clockTimer=null;onlineRoom=null;onlineSeat=-1;lastNotice='';networkFailures=0;safeSessionWrite(null);$('roomPanel').classList.add('hidden');reset();$('setup').classList.remove('hidden');status('Create or join a private room.');buttons()}
-async function callRoom(action,extra={}){if(!functions||!me)throw Error('Sign in to Samrat first.');
- const ex=await functions.createExecution({functionId,body:JSON.stringify({action,...extra}),async:false});
- let data;try{data=JSON.parse(ex.responseBody)}catch{throw Error('Online room service is not deployed yet. Offline Ludo is available.')}
- if(!data.ok)throw Error(data.error||'Online room service unavailable.');return data.room;
+let roomJWT='',roomJWTUntil=0;
+async function getRoomJWT(force=false){
+ if(!account||!me)throw Error('Sign in to Samrat first.');
+ if(!force&&roomJWT&&Date.now()<roomJWTUntil)return roomJWT;
+ const token=await account.createJWT();
+ if(!token?.jwt)throw Error('Sign in again to play online.');
+ roomJWT=token.jwt;roomJWTUntil=Date.now()+10*60*1000;return roomJWT;
+}
+async function callRoom(action,extra={}){
+ if(!account||!me)throw Error('Sign in to Samrat first.');
+ for(let attempt=0;attempt<2;attempt++){
+  let token=await getRoomJWT(attempt===1);
+  let res=await fetch(roomService,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({action,...extra}),signal:AbortSignal.timeout(12000),cache:'no-store'});
+  if(res.status===401&&attempt===0){roomJWT='';roomJWTUntil=0;continue;}
+  let data;try{data=await res.json()}catch{throw Error('Online room service unavailable. Offline Ludo is available.')}
+  if(!res.ok||!data.ok)throw Error(data.error||'Online room service unavailable.');
+  return data.room;
+ }
+ throw Error('Sign in again to play online.');
 }
 function clock(){if(!onlineRoom)return;const r=onlineRoom;if(r.status==='waiting')roomMessage(r.joined+' / '+r.count+' joined · Share this code');else if(r.status==='active'){const seconds=Math.max(0,Math.ceil((r.deadline-(Date.now()+deadlineOffset))/1000));roomMessage((r.game.turn===r.me?'Your turn':'Opponent turn')+' · '+seconds+'s'+(networkFailures?' · reconnecting':''))}else roomMessage(r.status==='finished'?'Match finished':'Match closed')}
 function acceptRoom(r){
@@ -117,7 +132,7 @@ function acceptRoom(r){
  }else if(r.status==='cancelled'){if(game){game.phase='won';notice='Match closed.';render()}roomMessage('Match closed · Leave to start again.')}
  buttons();
 }
-function schedulePoll(){clearTimeout(pollTimer);if(!onlineRoom||!['waiting','active'].includes(onlineRoom.status))return;const delay=document.hidden?12000:onlineRoom.status==='waiting'?4000:2600;const e=roomEpoch;pollTimer=setTimeout(async()=>{if(e!==roomEpoch||!onlineRoom)return;if(requestInFlight){schedulePoll();return}requestInFlight=true;try{const r=await callRoom('get',{room:onlineRoom.room});if(e===roomEpoch)acceptRoom(r)}catch(err){networkFailures++;roomMessage('Connection interrupted · retrying…');if(game){busy=true;notice='Reconnecting…';render()}}finally{requestInFlight=false;if(e===roomEpoch)schedulePoll()}},delay)}
+function schedulePoll(){clearTimeout(pollTimer);if(!onlineRoom||!['waiting','active'].includes(onlineRoom.status))return;const delay=document.hidden?16000:onlineRoom.status==='waiting'?5000:3000;const e=roomEpoch;pollTimer=setTimeout(async()=>{if(e!==roomEpoch||!onlineRoom)return;if(requestInFlight){schedulePoll();return}requestInFlight=true;try{const r=await callRoom('get',{room:onlineRoom.room});if(e===roomEpoch)acceptRoom(r)}catch(err){networkFailures++;roomMessage('Connection interrupted · retrying…');if(game){busy=true;notice='Reconnecting…';render()}}finally{requestInFlight=false;if(e===roomEpoch)schedulePoll()}},delay)}
 async function command(action,extra={}){
  if(requestInFlight)return;const e=roomEpoch;requestInFlight=true;buttons();clearTimeout(pollTimer);if(game){busy=true;notice=action==='roll'?'Rolling…':'Sending move…';render();if(action==='roll')window.royal3D?.roll()}
  try{const payload=onlineRoom?{room:onlineRoom.room,rev:onlineRoom.rev,...extra}:extra;const r=await callRoom(action,payload);if(e!==roomEpoch)return;if(action==='leave'){requestInFlight=false;clearOnline();return}acceptRoom(r)}
