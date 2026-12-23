@@ -30,6 +30,14 @@
 <div class="note">A qualifying new signup verified at registration gives the referring player 200 free VC.</div>
 </main>
 <script>
+// Only the explicit Royal Ludo return route is accepted; never redirect to arbitrary URLs.
+const ludoParams=new URLSearchParams(location.search);
+const ludoReturn=ludoParams.get('next')==='telegram-ludo';
+const ludoRoom=String(ludoParams.get('room')||'').toUpperCase();
+const ludoRoomQuery=/^[A-HJ-NP-Z2-9]{6}$/.test(ludoRoom)?'&room='+ludoRoom:'';
+const ludoAuthQuery=ludoReturn?'?next=telegram-ludo'+ludoRoomQuery:'';
+const ludoDestination=ludoReturn?'telegram-ludo/'+(ludoRoomQuery?'?room='+ludoRoom:''):'number-draw.html';
+if(ludoReturn){document.querySelector('a[href="login.html"]').href='login.html'+ludoAuthQuery;}
 const ENDPOINT="https://sgp.cloud.appwrite.io/v1";
 const PROJECT="6a7f2add0011a7bfc21a";
 const DATABASE="6a7f2d1d0035d9815939";
@@ -58,7 +66,7 @@ async function finishWalletProfile(user,name,email,entered){
  if(execution.responseStatusCode!==200||result.ok!==true)throw Error(result.error||'Wallet profile setup failed');
  return result.created===true&&result.signupBonusVC===1000;
 }
-async function prepare(){try{const u=await account.get();if(!u.phone){button.disabled=false;button.textContent='COMPLETE SIGNUP';notify('Add and verify your mobile number to finish signup.');return}const s=await SamratPhone.getPhoneOtpStatus(functions);location.replace(s.verified?'number-draw.html':'verify-phone.html')}catch{button.disabled=false;button.textContent='ACTIVATE ACCOUNT';notify('')}}
+async function prepare(){try{const u=await account.get();if(!u.phone){button.disabled=false;button.textContent='COMPLETE SIGNUP';notify('Add and verify your mobile number to finish signup.');return}const s=await SamratPhone.getPhoneOtpStatus(functions);location.replace(s.verified?ludoDestination:'verify-phone.html'+ludoAuthQuery)}catch{button.disabled=false;button.textContent='ACTIVATE ACCOUNT';notify('')}}
 form.addEventListener('submit',async e=>{
  e.preventDefault();if(button.disabled)return;
  const name=document.getElementById('name').value.trim();
@@ -84,14 +92,14 @@ form.addEventListener('submit',async e=>{
   try{if(entered)sessionStorage.setItem('samratReferral:'+user.$id,entered);else sessionStorage.removeItem('samratReferral:'+user.$id);}catch{}
   // The phone must be saved to Auth before the signup bonus can be issued.
   const phoneStatus = await SamratPhone.beginPhoneVerification(account,functions,password,phone);
-  if(!phoneStatus.verified){location.replace('verify-phone.html');return}
+  if(!phoneStatus.verified){location.replace('verify-phone.html'+ludoAuthQuery);return}
   const bonusAdded=await finishWalletProfile(user,name,email,entered);
   
 try{sessionStorage.removeItem('samratReferral:'+user.$id);}catch{}
   ['samratWallet','samratHistory','samratRound'].forEach(key=>localStorage.removeItem(key));
   if(bonusAdded){try{sessionStorage.setItem('samratSignupBonusVC','1000')}catch{}}
   notify(bonusAdded?'🎁 Sign Up Bonus: 1,000 VC added to your wallet!':'Account pehle se registered hai. Wallet ka existing balance safe hai.',true);
-  location.replace('number-draw.html');
+  location.replace(ludoDestination);
  }catch(err){console.error('Signup failed',err);notify(authReady?'Account login ho gaya, lekin mobile/wallet setup pending hai: '+(err?.message||'Contact support')+'. Dobara signup mat karo.':accountCreated?'Account ban gaya hai, lekin login complete nahi hua. LOGIN se sign in karo; dobara signup mat karo.':(err?.message||'Signup failed.'));button.disabled=false;button.textContent='ACTIVATE ACCOUNT'}
 });
 prepare();
