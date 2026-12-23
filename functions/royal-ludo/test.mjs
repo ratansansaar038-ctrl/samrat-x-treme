@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {processAction,transition,initialRoom,TURN_MS} from './main.mjs';
+const data=new Map(),store={async append(s){const k=s.room+'-'+s.rev;if(data.has(k))throw Object.assign(Error('conflict'),{status:409});data.set(k,structuredClone(s))},async latest(room){const v=[...data.values()].filter(s=>s.room===room).sort((a,b)=>b.rev-a.rev)[0];return v?structuredClone(v):null}};
+let now=1000;
+let a=await processAction(store,'alice',{action:'create',mode:'blitz',count:2},now);let room=a.room;
+assert.equal(a.status,'waiting');assert.equal(a.me,0);assert.equal(a.seats,undefined);
+await assert.rejects(processAction(store,'outsider',{action:'get',room},now),e=>e.status===403);
+let b=await processAction(store,'bob',{action:'join',room},now);assert.equal(b.status,'active');assert.equal(b.me,1);
+await assert.rejects(processAction(store,'bob',{action:'roll',room,rev:b.rev},now),e=>e.status===403);
+let x=await processAction(store,'alice',{action:'roll',room,rev:b.rev},now,()=>3);assert.equal(x.game.dice,3);assert.equal(x.game.phase,'move');
+await assert.rejects(processAction(store,'alice',{action:'roll',room,rev:x.rev},now),e=>e.status===409);
+await assert.rejects(processAction(store,'alice',{action:'move',room,rev:x.rev,piece:9},now),e=>e.status===400);
+let [m1,m2]=await Promise.all([processAction(store,'alice',{action:'move',room,rev:x.rev,piece:0},now),processAction(store,'alice',{action:'move',room,rev:x.rev,piece:0},now)]);assert.equal(m1.rev,m2.rev);assert.equal(m1.game.players[0].pieces[0],3);assert.equal(m1.game.turn,1);
+let later=await processAction(store,'alice',{action:'get',room},now+TURN_MS+1);assert.equal(later.game.turn,0);assert.equal(later.rev,m1.rev+1);
+let resumed=await processAction(store,'bob',{action:'join',room},now+TURN_MS+2);assert.equal(resumed.me,1);
+let c=await processAction(store,'alice',{action:'create',mode:'classic',count:4},now);await processAction(store,'b',{action:'join',room:c.room},now);await processAction(store,'c',{action:'join',room:c.room},now);c=await processAction(store,'d',{action:'join',room:c.room},now);assert.equal(c.status,'active');assert.equal(c.game.players.length,4);
+await assert.rejects(processAction(store,'e',{action:'join',room:c.room},now),e=>e.status===409);
+console.log('Pass: 2/4 seat rooms, membership, server dice, duplicate roll, illegal move, concurrent revision conflict, timeout, reconnect, full-room rules');
