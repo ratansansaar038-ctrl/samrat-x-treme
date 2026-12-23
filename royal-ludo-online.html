@@ -114,7 +114,7 @@ async function quickStep(){
  if(!quickSearching||requestInFlight)return;
  clearTimeout(quickTimer);quickTimer=null;
  if(!quickCancelRequested&&Date.now()-quickStarted>=90000)quickCancelRequested=true;
- if(document.hidden&&!quickCancelRequested){quickTimer=setTimeout(quickStep,5000);return}
+ // An explicit search must reach the server even when Telegram WebView reports document.hidden.
  requestInFlight=true;buttons();
  try{
   const cancelling=quickCancelRequested;
@@ -123,19 +123,19 @@ async function quickStep(){
    stopQuick('Match found!');
    acceptRoom(room);schedulePoll();return;
   }
-  if(cancelling){stopQuick('Search ended. Try again or invite a friend.');return}
-  if(!quickCancelRequested)quickStatus('Searching for '+(quickSelection.count-1)+' online player(s)…');
+  if(cancelling){stopQuick('No match found or search cancelled. Try again or invite a friend.');return}
+  if(!quickCancelRequested)quickStatus('Connected · Searching for '+(quickSelection.count-1)+' player(s) · '+(quickSelection.mode==='blitz'?'Royal Blitz':'Classic')+' · '+quickSelection.count+' players');
  }catch(err){
   if(quickCancelRequested){stopQuick('Search stopped locally. Any waiting entry expires automatically.');return}
   if(/sign in/i.test(err.message||'')){stopQuick(err.message);return}
   if(/unknown action|unknown route|origin not allowed/i.test(err.message||'')){stopQuick('Quick Match service unavailable. Try again later or use a private room.');return}
-  quickStatus('Connection interrupted. Retrying search…');
+  quickStatus(/temporarily unavailable|matchmaking unavailable/i.test(err.message||'')?'Matchmaking server busy · Retrying…':'Connection interrupted · Retrying…');
  }finally{requestInFlight=false;buttons();if(quickSearching)quickTimer=setTimeout(quickStep,quickCancelRequested?0:5000)}
 }
 $('quickStart').onclick=()=>{
  if(!me||quickSearching||onlineRoom||requestInFlight)return;
  quickSearching=true;quickCancelRequested=false;quickStarted=Date.now();quickSelection={mode:$('mode').value,count:Number($('count').value)};
- quickStatus('Searching for '+(quickSelection.count-1)+' online player(s)…');buttons();void quickStep();
+ quickStatus('Connecting to matchmaking server…');buttons();void quickStep();
 };
 $('quickCancel').onclick=()=>{
  if(!quickSearching||quickCancelRequested)return;quickCancelRequested=true;quickStatus('Cancelling…');buttons();
