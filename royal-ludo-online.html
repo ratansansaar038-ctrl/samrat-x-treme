@@ -39,9 +39,10 @@ main{max-width:560px;padding:14px 12px 20px}header{margin-bottom:12px;align-item
  .match-active .reactions{display:none}
 }
 /* Online beta controls */.online-join{margin:12px 0 8px}.online-join label{display:block;color:#d8cdae;font-size:12px;margin-bottom:5px}.online-inline{display:flex;gap:8px}.online-inline input{flex:1;min-width:0;background:#111a28;border:1px solid #626b7c;border-radius:9px;padding:10px;color:#f9efd8;text-transform:uppercase;letter-spacing:2px;font:700 15px system-ui}.online-inline button{white-space:nowrap}.room-panel{display:flex;align-items:center;gap:8px;padding:10px;margin:6px 0;background:#182231;border:1px solid #a78957;border-radius:12px}.room-panel>div{flex:1;min-width:0}.room-panel strong{letter-spacing:2px;color:#f6dba5}.room-panel small{display:block;color:#d2d5de;font-size:11px;margin-top:2px}.room-panel button{white-space:nowrap;font-size:11px;padding:6px 8px}#onlineStatus{font-size:12px;color:#e4c38c;line-height:1.5}#setup a{display:inline-block;font-size:11px;margin:5px 4px 0 0}.setup .settings label:last-child{grid-column:auto}.match-active .room-panel{margin:0;flex:none;padding:5px 7px}.match-active .room-panel small{font-size:10px}.match-active .room-panel strong{font-size:12px}.match-active #reactions{display:none!important}@media(max-width:600px) and (orientation:portrait){.match-active .arena.webgl-arena{height:min(calc(82vw - 15px),calc(100dvh - 320px))}.match-active .arena:not(.webgl-arena){width:min(calc(100vw - 18px),calc(100dvh - 320px))}.match-active #roomPanel button{padding:5px 6px;font-size:10px}}
-</style></head><body><main>
+</style><style>.quick-match{display:grid;gap:7px;margin-bottom:10px}.quick-match button,#start{width:100%;min-height:42px}.quick-match p{margin:0;font-size:13px;color:#d8cdae}.quick-match .hidden{display:none!important}</style>
+</head><body><main>
 <header><div><small>Samrat X-Treme</small><h1>Royal Ludo</h1><span class="edition">♛ THE CROWN ARENA · 3D</span></div><button id="sound" class="quiet" type="button" aria-pressed="false">Sound off</button></header>
-<section class="setup" id="setup"><div class="lobby-heading"><div><h2>Online private room</h2><p>Play with friends on separate devices.</p></div><span class="lobby-crown" aria-hidden="true">♛</span></div><div class="settings"><label>Match type<select id="mode"><option value="blitz">Royal Blitz · 2 pieces</option><option value="classic">Classic · 4 pieces</option></select></label><label>Players<select id="count"><option value="2">2 players</option><option value="4">4 players</option></select></label><input type="hidden" id="opponent" value="online"></div><button class="gold" id="start">Create private room</button><div class="online-join"><label for="joinCode">Have a room code?</label><div class="online-inline"><input id="joinCode" maxlength="6" autocomplete="off" placeholder="ABC234"><button id="joinRoom" class="quiet">Join room</button></div></div><p id="onlineStatus" role="status">Checking your Samrat sign-in…</p><a id="signInLink" class="quiet hidden" href="index.html">Sign in to Samrat</a><a href="royal-ludo.html" class="quiet">Play offline instead</a></section>
+<section class="setup" id="setup"><div class="lobby-heading"><div><h2>Online private room</h2><p>Play with friends on separate devices.</p></div><span class="lobby-crown" aria-hidden="true">♛</span></div><div class="settings"><label>Match type<select id="mode"><option value="blitz">Royal Blitz · 2 pieces</option><option value="classic">Classic · 4 pieces</option></select></label><label>Players<select id="count"><option value="2">2 players</option><option value="4">4 players</option></select></label><input type="hidden" id="opponent" value="online"></div><div class="quick-match"><button class="gold" id="quickStart" type="button" disabled>⚡ Quick Match</button><button class="quiet hidden" id="quickCancel" type="button">Cancel search</button><p id="quickStatus" role="status" aria-live="polite">Find an online opponent.</p></div><button class="quiet" id="start">Create private room</button><div class="online-join"><label for="joinCode">Have a room code?</label><div class="online-inline"><input id="joinCode" maxlength="6" autocomplete="off" placeholder="ABC234"><button id="joinRoom" class="quiet">Join room</button></div></div><p id="onlineStatus" role="status">Checking your Samrat sign-in…</p><a id="signInLink" class="quiet hidden" href="index.html">Sign in to Samrat</a><a href="royal-ludo.html" class="quiet">Play offline instead</a></section>
 <section id="roomPanel" class="room-panel hidden"><div><strong id="roomCode"></strong><small id="roomStatus"></small></div><button id="shareRoom" type="button" class="quiet">Share invite</button><button id="leaveRoom" type="button" class="quiet">Leave</button></section><div id="topPlayers" class="players hidden"></div><div class="stage-tools"><span id="viewNote">Royal Arena</span><button type="button" id="view3d" class="quiet" aria-pressed="false">3D view</button></div><div class="arena"><div id="arena3d" hidden><canvas id="arenaCanvas" aria-label="Interactive 3D Ludo board"></canvas><canvas id="arenaSoftCanvas" hidden aria-label="Interactive software-rendered 3D Ludo board"></canvas></div><div id="board" class="board" role="group" aria-label="Royal Ludo board"></div></div><div id="bottomPlayers" class="players hidden"></div>
 <section id="control" class="control hidden"><div class="status" aria-live="polite"><b id="turn"></b><p id="message"></p></div><button id="roll" class="gold roll"><span class="die-wrap" aria-hidden="true"><canvas id="trayDie" class="tray-die" aria-hidden="true"></canvas><span id="dieCube" class="die-cube"><span class="die-face front">⚀</span><span class="die-face back">⚅</span><span class="die-face right">⚂</span><span class="die-face left">⚃</span><span class="die-face top">⚁</span><span class="die-face bottom">⚄</span></span></span><span class="roll-label">ROLL<br><small id="dice">⚀</small></span></button></section><div id="moves" class="moves"></div><div id="reactions" class="reactions hidden" aria-label="Quick reactions"><button type="button" data-emote="👏" aria-label="Clap">👏</button><button type="button" data-emote="👑" aria-label="Crown">👑</button><button type="button" data-emote="😮" aria-label="Surprised">😮</button><button type="button" data-emote="😄" aria-label="Smile">😄</button></div><div id="stats" class="stats"></div><div id="reaction" class="reaction hidden" aria-live="polite"></div>
 <div class="foot"><span>Free play · No stakes or rewards · Private room</span><button id="new" class="quiet hidden">New match</button></div>
@@ -93,7 +94,48 @@ let client=null,account=null,me=null,pollTimer=null,clockTimer=null,requestInFli
 try{client=new Appwrite.Client().setEndpoint(endpoint).setProject(projectId);account=new Appwrite.Account(client)}catch{}
 function status(msg){$('onlineStatus').textContent=msg||''}
 function roomMessage(msg){$('roomStatus').textContent=msg||''}
-function buttons(){for(const id of ['start','joinRoom'])$(id).disabled=!me||requestInFlight||!!onlineRoom}
+let quickAvailable=false,quickSearching=false,quickCancelRequested=false,quickTimer=null,quickStarted=0,quickSelection=null;
+function buttons(){for(const id of ['start','joinRoom'])$(id).disabled=!me||requestInFlight||!!onlineRoom||quickSearching;const disabled=!me||requestInFlight||!!onlineRoom;$('quickStart').disabled=disabled||!quickAvailable||quickSearching;$('quickCancel').classList.toggle('hidden',!quickSearching);$('quickCancel').disabled=quickCancelRequested;$('mode').disabled=quickSearching;$('count').disabled=quickSearching}
+function quickStatus(msg){$('quickStatus').textContent=msg}
+async function probeQuick(){
+ try{
+  const res=await fetch(roomService.replace(/\/room$/,'/health'),{cache:'no-store',signal:AbortSignal.timeout(5000)});
+  quickAvailable=res.ok&&(await res.json()).quickMatch===true;
+ }catch{quickAvailable=false}
+ if(!quickSearching&&!onlineRoom)quickStatus(quickAvailable?'Find a real online opponent.':'Quick Match is temporarily unavailable. Private rooms still work.');
+ buttons();
+}
+function stopQuick(msg){quickSearching=false;quickCancelRequested=false;clearTimeout(quickTimer);quickTimer=null;quickSelection=null;quickStatus(msg);buttons()}
+async function quickStep(){
+ if(!quickSearching||requestInFlight)return;
+ clearTimeout(quickTimer);quickTimer=null;
+ if(!quickCancelRequested&&Date.now()-quickStarted>=90000)quickCancelRequested=true;
+ if(document.hidden&&!quickCancelRequested){quickTimer=setTimeout(quickStep,5000);return}
+ requestInFlight=true;buttons();
+ try{
+  const cancelling=quickCancelRequested;
+  const room=await callRoom(cancelling?'quick-cancel':'quick-find',quickSelection||{});
+  if(room){
+   stopQuick('Match found!');
+   acceptRoom(room);schedulePoll();return;
+  }
+  if(cancelling){stopQuick('Search ended. Try again or invite a friend.');return}
+  if(!quickCancelRequested)quickStatus('Searching for '+(quickSelection.count-1)+' online player(s)…');
+ }catch(err){
+  if(quickCancelRequested){stopQuick('Search stopped locally. Any waiting entry expires automatically.');return}
+  if(/sign in/i.test(err.message||'')){stopQuick(err.message);return}
+  quickStatus('Connection interrupted. Retrying search…');
+ }finally{requestInFlight=false;buttons();if(quickSearching)quickTimer=setTimeout(quickStep,quickCancelRequested?0:5000)}
+}
+$('quickStart').onclick=()=>{
+ if(!me||!quickAvailable||quickSearching||onlineRoom||requestInFlight)return;
+ quickSearching=true;quickCancelRequested=false;quickStarted=Date.now();quickSelection={mode:$('mode').value,count:Number($('count').value)};
+ quickStatus('Searching for '+(quickSelection.count-1)+' online player(s)…');buttons();void quickStep();
+};
+$('quickCancel').onclick=()=>{
+ if(!quickSearching||quickCancelRequested)return;quickCancelRequested=true;quickStatus('Cancelling…');buttons();
+ if(!requestInFlight)void quickStep();
+};
 function safeSessionWrite(v){try{v?sessionStorage.setItem('samratRoyalRoom',v):sessionStorage.removeItem('samratRoyalRoom')}catch{}}
 function clearOnline(){roomEpoch++;clearTimeout(pollTimer);clearInterval(clockTimer);pollTimer=null;clockTimer=null;onlineRoom=null;onlineSeat=-1;lastNotice='';networkFailures=0;safeSessionWrite(null);$('roomPanel').classList.add('hidden');reset();$('setup').classList.remove('hidden');status('Create or join a private room.');buttons()}
 let roomJWT='',roomJWTUntil=0;
@@ -151,7 +193,7 @@ $('new').textContent='Leave match';$('new').onclick=$('leaveRoom').onclick=()=>{
 $('shareRoom').onclick=()=>{if(!onlineRoom)return;const url=new URL(location.href);url.search='';url.searchParams.set('room',onlineRoom.room);window.open('https://wa.me/?text='+encodeURIComponent('Join my free Royal Ludo room: '+onlineRoom.room+' '+url.href),'_blank','noopener,noreferrer')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&onlineRoom)schedulePoll()});
 async function boot(){buttons();if(!account){status('Unable to load online services. Offline Ludo is available.');return}try{me=await account.get();buttons();status('Create or join a private room.');const invite=new URLSearchParams(location.search).get('room');let saved=null;try{saved=sessionStorage.getItem('samratRoyalRoom')}catch{}if(invite&&/^[A-HJ-NP-Z2-9]{6}$/.test(invite.toUpperCase())){$('joinCode').value=invite.toUpperCase();status('Tap Join room to accept the invite.')}else if(saved&&/^[A-HJ-NP-Z2-9]{6}$/.test(saved)){status('Reconnecting to your room…');try{const r=await callRoom('get',{room:saved});acceptRoom(r);schedulePoll()}catch{safeSessionWrite(null);status('Previous room unavailable. Create or join again.')}}}catch{me=null;buttons();$('signInLink').classList.remove('hidden');status('Sign in to your existing Samrat account first.')} }
-buildBoard();showStats();boot();
+buildBoard();showStats();boot();void probeQuick();
 /* Crown Arena 3D — dependency-free WebGL renderer. Game rules remain in the existing engine. */
 (()=>{
 let canvas=$('arenaCanvas');const wrap=$('arena3d'),toggle=$('view3d'),arena=canvas.closest('.arena');
