@@ -10,11 +10,39 @@ main{max-width:560px;padding:14px 12px 20px}header{margin-bottom:12px;align-item
 
 /* True 3D mode: GPU-rendered board, geometry and dice */
 .stage-tools{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 7px;gap:10px}.stage-tools span{color:#e4c28e;font:600 14px Georgia,serif}.stage-tools button{padding:6px 11px;color:#e9c991;border-color:#92744b;font-size:11px}.arena.webgl-arena{position:relative;overflow:hidden;padding:0;border:1px solid #8d7551;border-radius:19px;box-shadow:0 12px 24px #0008,inset 0 0 0 1px #e6c28422;background:radial-gradient(ellipse at 50% 42%,#55585d 0,#292c36 46%,#101521 81%)}.webgl-arena .board{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none;margin:0;border:0;opacity:0}.webgl-arena #arena3d{width:100%;display:block;aspect-ratio:1.065;position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 70%,#b68a4428,transparent 64%)}#arena3d[hidden]{display:none!important}#arenaCanvas,#arenaSoftCanvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer}.webgl-arena canvas[hidden]{display:none!important}.webgl-arena #arena3d:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 25px #0006;pointer-events:none}.webgl-arena .board .piece{animation:none}
+/* Match layout: dedicated dice tray, full-width setup, phone-first board */
+.settings label:last-child{grid-column:1/-1}
+.tray-die{display:none;width:46px;height:46px}.use3d .tray-die{display:block}.use3d .die-cube{display:none}.use3d .die-wrap{width:46px;height:46px}.use3d .roll{gap:8px}
+.match-active .bottomPlayers{justify-content:end}
+.match-active #bottomPlayers>.player:only-child{grid-column:2}
+.match-active #topPlayers>.player:only-child{grid-column:1}
+.match-active .stage-tools{margin:3px 2px 5px}
+.match-active .arena.webgl-arena #arena3d{aspect-ratio:1.19}
+.match-active .control{border-color:#8d7650;box-shadow:0 5px 18px #0005;min-height:71px}
+@media(max-width:600px) and (orientation:portrait){
+ body.match-active{min-height:100dvh}
+ .match-active main{height:100dvh;min-height:525px;display:flex;flex-direction:column;padding:8px 9px 8px;gap:5px;overflow:visible}
+ .match-active header{margin:0;flex:none}.match-active header small,.match-active .edition{display:none}.match-active h1{font-size:25px;margin:0}.match-active #sound{padding:6px 9px;font-size:11px}
+ .match-active .players{margin:0;gap:5px;flex:none}.match-active .player{padding:4px 7px;min-height:39px;border-radius:10px}.match-active .avatar{width:27px;height:27px;font-size:14px}.match-active .player b{font-size:11px}.match-active .player small{font-size:9px;margin-top:0}
+ .match-active .stage-tools{margin:0 2px;flex:none}.match-active .stage-tools label,.match-active .stage-tools span{font-size:12px}.match-active .stage-tools button{padding:3px 8px}
+ .match-active .arena{flex:0 1 auto;min-height:0;max-height:calc(100dvh - 285px);overflow:hidden}
+ .match-active .arena.webgl-arena{height:min(calc(100vw - 18px),calc(100dvh - 285px));width:100%;max-height:none;flex:0 0 auto}
+ .match-active .arena.webgl-arena #arena3d{height:100%;width:100%;aspect-ratio:auto}
+ .match-active .arena:not(.webgl-arena){align-self:center;width:min(calc(100vw - 18px),calc(100dvh - 285px));height:auto}
+ .match-active .control{margin:0;min-height:60px;padding:6px 9px;gap:8px;flex:none;border-radius:12px}.match-active .status b{font-size:16px}.match-active .status p{font-size:11px;margin-top:2px}.match-active .roll{min-height:45px;padding:5px 9px;min-width:89px}.match-active .tray-die,.match-active.use3d .die-wrap{width:38px;height:38px}.match-active .roll-label{font-size:10px}
+ .match-active .moves{margin:0;gap:4px;flex:none;min-height:0}.match-active .moves:not(:empty){min-height:32px}.match-active .moves button{padding:6px 8px;font-size:11px;flex:1;min-width:0;white-space:nowrap}.match-active .reactions{margin:0;gap:5px;flex:none}.match-active .reactions button{min-height:28px;min-width:35px;font-size:14px;border-radius:7px}
+ .match-active .stats,.match-active .rules{display:none}.match-active .foot{margin:0;flex:none;font-size:10px;line-height:1.2;gap:6px}.match-active .foot .quiet{padding:5px 8px;font-size:10px;white-space:nowrap}
+}
+@media(max-width:600px) and (orientation:portrait) and (max-height:620px){
+ .match-active .arena.webgl-arena{height:min(calc(100vw - 18px),calc(100dvh - 246px))}
+ .match-active .arena:not(.webgl-arena){width:min(calc(100vw - 18px),calc(100dvh - 246px))}
+ .match-active .reactions{display:none}
+}
 </style></head><body><main>
 <header><div><small>Samrat X-Treme</small><h1>Royal Ludo</h1><span class="edition">♛ THE CROWN ARENA · 3D</span></div><button id="sound" class="quiet" type="button" aria-pressed="false">Sound off</button></header>
 <section class="setup" id="setup"><div class="lobby-heading"><div><h2>Choose your match</h2><p>Race to the throne.</p></div><span class="lobby-crown" aria-hidden="true">♛</span></div><div class="settings"><label>Match type<select id="mode"><option value="blitz">Royal Blitz · 2 pieces</option><option value="classic">Classic · 4 pieces</option></select></label><label>Players<select id="count"><option value="2">2 players</option><option value="4">4 players</option></select></label><label>Opponent<select id="opponent"><option value="bot">Computer</option><option value="local">Same-phone friends</option></select></label></div><button class="gold" id="start">Enter royal arena</button></section>
 <div id="topPlayers" class="players hidden"></div><div class="stage-tools"><span id="viewNote">Royal Arena</span><button type="button" id="view3d" class="quiet" aria-pressed="false">3D view</button></div><div class="arena"><div id="arena3d" hidden><canvas id="arenaCanvas" aria-label="Interactive 3D Ludo board"></canvas><canvas id="arenaSoftCanvas" hidden aria-label="Interactive software-rendered 3D Ludo board"></canvas></div><div id="board" class="board" role="group" aria-label="Royal Ludo board"></div></div><div id="bottomPlayers" class="players hidden"></div>
-<section id="control" class="control hidden"><div class="status" aria-live="polite"><b id="turn"></b><p id="message"></p></div><button id="roll" class="gold roll"><span class="die-wrap" aria-hidden="true"><span id="dieCube" class="die-cube"><span class="die-face front">⚀</span><span class="die-face back">⚅</span><span class="die-face right">⚂</span><span class="die-face left">⚃</span><span class="die-face top">⚁</span><span class="die-face bottom">⚄</span></span></span><span class="roll-label">ROLL<br><small id="dice">⚀</small></span></button></section><div id="moves" class="moves"></div><div id="reactions" class="reactions hidden" aria-label="Quick reactions"><button type="button" data-emote="👏" aria-label="Clap">👏</button><button type="button" data-emote="👑" aria-label="Crown">👑</button><button type="button" data-emote="😮" aria-label="Surprised">😮</button><button type="button" data-emote="😄" aria-label="Smile">😄</button></div><div id="stats" class="stats"></div><div id="reaction" class="reaction hidden" aria-live="polite"></div>
+<section id="control" class="control hidden"><div class="status" aria-live="polite"><b id="turn"></b><p id="message"></p></div><button id="roll" class="gold roll"><span class="die-wrap" aria-hidden="true"><canvas id="trayDie" class="tray-die" aria-hidden="true"></canvas><span id="dieCube" class="die-cube"><span class="die-face front">⚀</span><span class="die-face back">⚅</span><span class="die-face right">⚂</span><span class="die-face left">⚃</span><span class="die-face top">⚁</span><span class="die-face bottom">⚄</span></span></span><span class="roll-label">ROLL<br><small id="dice">⚀</small></span></button></section><div id="moves" class="moves"></div><div id="reactions" class="reactions hidden" aria-label="Quick reactions"><button type="button" data-emote="👏" aria-label="Clap">👏</button><button type="button" data-emote="👑" aria-label="Crown">👑</button><button type="button" data-emote="😮" aria-label="Surprised">😮</button><button type="button" data-emote="😄" aria-label="Smile">😄</button></div><div id="stats" class="stats"></div><div id="reaction" class="reaction hidden" aria-live="polite"></div>
 <div class="foot"><span>Free play · No stakes or rewards · Local match</span><button id="new" class="quiet hidden">New match</button></div>
 <details class="rules"><summary>How to play</summary>Roll six to enter the board. Choose a highlighted piece, or its move button. Land on an opponent outside a star to send it home. Six or capture grants another roll. Reach the throne with an exact roll. First player to finish all their pieces wins. Blitz starts one piece on your starting square. A third consecutive six forfeits that turn. In Classic, two same-color pieces on a non-star square block opponents from passing or landing there, and a third friendly piece cannot join that blockade. Blitz has no blockades. Matches are against computer or friends on this device; online matches are not available yet.</details>
 </main><script>
@@ -59,8 +87,8 @@ function move(i){if(busy||!game||game.phase!=='move'||!legal(game).includes(i))r
 const ghost=original.cloneNode(true);ghost.className='piece motion';ghost.disabled=true;original.style.visibility='hidden';$('pieces').append(ghost);const hops=from===-1?[0]:Array.from({length:dest-from},(_,j)=>from+j+1);let h=0,previousCoords=coords(player.c,from,i);function hop(){if(h>=hops.length){finishMove(i,previous);return}const [r,c]=coords(player.c,hops[h++],i);window.royal3D?.hop(player.c,i,previousCoords,[r,c]);previousCoords=[r,c];ghost.style.left=((c+.5)/15*100)+'%';ghost.style.top=((r+.5)/15*100)+'%';try{ghost.animate([{transform:'translate(-50%,-65%) scale(1.13)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:100})}catch{}tone(310+h*35);later(hop,120)}later(hop,45)}
 function showReaction(emoji){clearTimeout(reactionTimer);$('reaction').textContent=emoji;$('reaction').classList.remove('hidden');reactionTimer=setTimeout(()=>$('reaction').classList.add('hidden'),1100)}
 document.querySelectorAll('[data-emote]').forEach(b=>b.onclick=()=>showReaction(b.dataset.emote));
-function reset(){epoch++;game=null;busy=false;notice='';$('dieCube').classList.remove('spin');$('board').classList.remove('won','capture-flash');document.querySelectorAll('.court').forEach(e=>e.classList.remove('current'));document.querySelector('.home').classList.remove('near');$('reaction').classList.add('hidden');$('setup').classList.remove('hidden');for(const id of ['topPlayers','bottomPlayers','control','new','reactions'])$(id).classList.add('hidden');$('pieces').replaceChildren();$('moves').replaceChildren();window.royal3D?.sync()}
-$('start').onclick=()=>{epoch++;enableAudio();game=newGame($('mode').value,Number($('count').value),$('opponent').value);started=Date.now();matchCaptures=0;busy=false;notice='';lastDie=1;$('setup').classList.add('hidden');for(const id of ['topPlayers','bottomPlayers','control','new','reactions'])$(id).classList.remove('hidden');render()};$('new').onclick=()=>{if(!game||game.winner!==null||confirm('End this match and return to setup?'))reset()};$('roll').onclick=roll;buildBoard();showStats();
+function reset(){document.body.classList.remove('match-active');epoch++;game=null;busy=false;notice='';$('dieCube').classList.remove('spin');$('board').classList.remove('won','capture-flash');document.querySelectorAll('.court').forEach(e=>e.classList.remove('current'));document.querySelector('.home').classList.remove('near');$('reaction').classList.add('hidden');$('setup').classList.remove('hidden');for(const id of ['topPlayers','bottomPlayers','control','new','reactions'])$(id).classList.add('hidden');$('pieces').replaceChildren();$('moves').replaceChildren();window.royal3D?.sync()}
+$('start').onclick=()=>{epoch++;enableAudio();document.body.classList.add('match-active');game=newGame($('mode').value,Number($('count').value),$('opponent').value);started=Date.now();matchCaptures=0;busy=false;notice='';lastDie=1;$('setup').classList.add('hidden');for(const id of ['topPlayers','bottomPlayers','control','new','reactions'])$(id).classList.remove('hidden');render()};$('new').onclick=()=>{if(!game||game.winner!==null||confirm('End this match and return to setup?'))reset()};$('roll').onclick=roll;buildBoard();showStats();
 /* Crown Arena 3D — dependency-free WebGL renderer. Game rules remain in the existing engine. */
 (()=>{
 let canvas=$('arenaCanvas');const wrap=$('arena3d'),toggle=$('view3d'),arena=canvas.closest('.arena');
@@ -70,7 +98,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const sub=(a,b)=>a.map((v,i)=>v-b[i]),add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/(Math.hypot(...a)||1));
 const gold=[.91,.64,.28],darkGold=[.45,.28,.105],ivory=[.89,.80,.64],colors3=[[.68,.105,.25],[.045,.46,.31],[.88,.47,.07],[.12,.34,.76]];
 const tint=(a,k)=>a.map(v=>clamp(v*k,0,1));
-const camForward=unit([1.8,15.5,18.0]),camRight=unit(cross([0,1,0],camForward)),camUp=unit(cross(camForward,camRight));
+let camForward=unit([1.8,15.5,18.0]),camRight=unit(cross([0,1,0],camForward)),camUp=unit(cross(camForward,camRight)),cameraMode='lobby';
 let projection=[9.3,8.6],focus=[0,.05,.45];
 function vertex(a,p,n,c,metal=0){a.push(...p,...n,...c,metal)}
 function tri(a,p,q,r,c,m=0,n=null){n=n||unit(cross(sub(q,p),sub(r,p)));vertex(a,p,n,c,m);vertex(a,q,n,c,m);vertex(a,r,n,c,m)}
@@ -158,7 +186,7 @@ function init(){
 function draw(buffer,count){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);for(const [name,size,offset] of [['aPos',3,0],['aNormal',3,12],['aColor',3,24],['aMetal',1,36]]){let i=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,40,offset)}gl.drawArrays(gl.TRIANGLES,0,count)}
 function screen(p){let v=sub(p,focus);return [(dot(v,camRight)/projection[0]+1)*.5*canvas.clientWidth,(1-dot(v,camUp)/projection[1])*.5*canvas.clientHeight]}
 function projected(p,w,h){const v=sub(p,focus);return [(dot(v,camRight)/projection[0]+1)*.5*w,(1-dot(v,camUp)/projection[1])*.5*h,dot(v,camForward)]}
-const softLight=unit([-.48,.83,.53]),softFill=unit([.78,.45,-.35]),softHalf=unit(add(softLight,camForward));
+const softLight=unit([-.48,.83,.53]),softFill=unit([.78,.45,-.35]);let softHalf=unit(add(softLight,camForward));
 function paintMesh(target,mesh,w,h,layered=false){
  const tris=[];for(let i=0;i<mesh.length;i+=30){
    const n=[mesh[i+3],mesh[i+4],mesh[i+5]];if(dot(n,camForward)<=-.01)continue;
@@ -171,16 +199,27 @@ function paintMesh(target,mesh,w,h,layered=false){
  for(const t of tris){target.beginPath();target.moveTo(t.a[0],t.a[1]);target.lineTo(t.b[0],t.b[1]);target.lineTo(t.c[0],t.c[1]);target.closePath();target.fillStyle=t.fill;target.strokeStyle=t.fill;target.lineWidth=.45;target.fill();target.stroke()}
 }
 function softwareFrame(dynamic,w,h){
- const key=w+'x'+h;
+ const key=w+'x'+h+'-'+cameraMode;
  if(key!==staticKey){staticLayer=document.createElement('canvas');staticLayer.width=w;staticLayer.height=h;const sc=staticLayer.getContext('2d');paintMesh(sc,staticMesh,w,h,true);staticKey=key}
  ctx.clearRect(0,0,w,h);ctx.drawImage(staticLayer,0,0);paintMesh(ctx,dynamic,w,h)
 }
+function updateCamera(){
+ const mode=game?'match':'lobby';if(mode===cameraMode)return;cameraMode=mode;
+ camForward=unit(game?[.65,24,12.3]:[1.8,15.5,18.0]);camRight=unit(cross([0,1,0],camForward));camUp=unit(cross(camForward,camRight));softHalf=unit(add(softLight,camForward));
+ if(gl&&!soft){gl.useProgram(program);gl.uniform3fv(gl.getUniformLocation(program,'uRight'),camRight);gl.uniform3fv(gl.getUniformLocation(program,'uUp'),camUp);gl.uniform3fv(gl.getUniformLocation(program,'uForward'),camForward)}
+}
+function drawTrayDie(progress){
+ const el=$('trayDie');if(!game||!el||!el.clientWidth)return;const w=Math.round(el.clientWidth*1.7),h=Math.round(el.clientHeight*1.7);if(el.width!==w||el.height!==h){el.width=w;el.height=h}const c=el.getContext('2d');if(!c)return;
+ const prev={f:focus,p:projection,right:camRight,up:camUp,forward:camForward,half:softHalf};
+ try{focus=[0,0,0];projection=[1.12,1.12];camForward=unit([.8,1.3,2]);camRight=unit(cross([0,1,0],camForward));camUp=unit(cross(camForward,camRight));softHalf=unit(add(softLight,camForward));let mesh=[];diceMesh(mesh,0,0,0,diceSettled,progress);c.clearRect(0,0,w,h);paintMesh(c,mesh,w,h)}
+ finally{focus=prev.f;projection=prev.p;camRight=prev.right;camUp=prev.up;camForward=prev.forward;softHalf=prev.half}
+}
 function scene(now){
  frame=0;if(!active||failed||(!gl&&!soft))return;if(soft&&lastDraw&&now-lastDraw<29){schedule();return}lastDraw=now;
- const w=canvas.clientWidth,h=canvas.clientHeight;if(w<2||h<2)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(w<2||h<2)return;updateCamera();
  const dpr=Math.min(window.devicePixelRatio||1,soft?1.2:1.6),rw=Math.round(w*dpr),rh=Math.round(h*dpr);
  if(canvas.width!==rw||canvas.height!==rh){canvas.width=rw;canvas.height=rh}
- projection=[9.3,9.3*h/w];if(projection[1]<7.8)projection=[7.8*w/h,7.8];
+ projection=[game?8.65:9.0,(game?8.65:9.0)*h/w];const minY=game?7.85:6.55;if(projection[1]<minY)projection=[minY*w/h,minY];
  if(!soft){gl.viewport(0,0,rw,rh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);gl.uniform2fv(gl.getUniformLocation(program,'uScale'),projection);draw(staticBuffer,staticCount)}
  let a=[],positions=new Map();picks=[];
  let ps=game?game.players:colors.map((_,c)=>({c,pieces:[-1,-1,-1,-1]}));
@@ -197,14 +236,13 @@ function scene(now){
    if(hi){let [sx,sy]=screen([x,.7,z]);picks.push({i,x:sx,y:sy})}
  })}
  const rollAge=diceStart?now-diceStart:1000,progress=reduceMotion?1:clamp(rollAge/480,0,1);
- const dy=.78+(progress<1?.50*Math.sin(progress*Math.PI):0);
- disc(a,5.9,.0,8.7,.77,[.11,.10,.14],0);
- diceMesh(a,5.9,dy,8.7,diceSettled,progress);
+ // Dice is now rendered in its dedicated control tray, outside the board.
+ drawTrayDie(progress);
  let dynamic=new Float32Array(a);if(soft)softwareFrame(dynamic,rw,rh);else{gl.bindBuffer(gl.ARRAY_BUFFER,dynamicBuffer);gl.bufferData(gl.ARRAY_BUFFER,dynamic,gl.DYNAMIC_DRAW);draw(dynamicBuffer,dynamic.length/10)}
  if(progress<1||(moveTween&&now-moveTween.start<125))schedule();
 }
 function schedule(){if(active&&!failed&&!frame)frame=requestAnimationFrame(scene)}
-function setMode(three){active=three&&!failed;arena.classList.toggle('webgl-arena',active);wrap.hidden=!active;toggle.textContent=active?'2D view':'3D view';toggle.setAttribute('aria-pressed',String(active));if(active)schedule()}
+function setMode(three){active=three&&!failed;arena.classList.toggle('webgl-arena',active);document.body.classList.toggle('use3d',active);wrap.hidden=!active;toggle.textContent=active?'2D view':'3D view';toggle.setAttribute('aria-pressed',String(active));if(active)schedule()}
 function fallback(){failed=true;setMode(false);toggle.disabled=true;toggle.textContent='2D mode';$('viewNote').textContent='3D is unavailable on this device.';}
 function initSoftware(){try{soft=true;gl=null;$('arenaCanvas').hidden=true;canvas=$('arenaSoftCanvas');canvas.hidden=false;ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas renderer unavailable');staticMesh=buildStatic();staticKey='';lastDraw=0;bindPointer(canvas);if(resizeObserver)resizeObserver.observe(canvas);$('viewNote').textContent='Royal Arena · 3D';setMode(true)}catch(e){console.warn('Royal Ludo software renderer fallback',e);fallback()}}
 toggle.onclick=()=>setMode(!active);
@@ -219,5 +257,6 @@ try{init();setMode(true)}catch(e){console.warn('Royal Ludo switching to software
 })();
 
 </script></body></html>
+
 
 
