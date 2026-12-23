@@ -1,0 +1,18 @@
+
+const track=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+const homes=[Array.from({length:6},(_,i)=>[7,1+i]),Array.from({length:6},(_,i)=>[1+i,7]),Array.from({length:6},(_,i)=>[7,13-i]),Array.from({length:6},(_,i)=>[13-i,7])];
+const colors=[{name:'Ruby',gem:'#b73d65',court:[1,1],icon:'♜'},{name:'Jade',gem:'#2aa479',court:[1,10],icon:'♛'},{name:'Amber',gem:'#d69431',court:[10,10],icon:'♞'},{name:'Sapphire',gem:'#4e80cf',court:[10,1],icon:'♝'}];
+const safe=new Set([0,8,13,21,26,34,39,47]),END=56;
+function square(c,p){return p>=0&&p<=50?(c*13+p)%52:-1}
+function newGame(mode,count,opponent){return {mode,opponent,players:(count===2?[0,2]:[0,1,2,3]).map((c,i)=>({c,bot:opponent==='bot'&&i!==0,pieces:Array.from({length:mode==='blitz'?2:4},(_,j)=>mode==='blitz'&&j===0?0:-1)})),turn:0,dice:0,sixes:0,phase:'roll',winner:null}}
+function occupancy(g,c,idx){return g.players.find(p=>p.c===c)?.pieces.filter(v=>square(c,v)===idx).length||0}
+function isBlocked(g,player,p,d){if(g.mode!=='classic')return false;const dest=p===-1?0:p+d;for(let step=p===-1?0:p+1;step<=Math.min(dest,50);step++){const idx=square(player.c,step);if(safe.has(idx))continue;if(g.players.some(o=>o!==player&&occupancy(g,o.c,idx)>=2))return true}const idx=square(player.c,dest);return idx>=0&&!safe.has(idx)&&occupancy(g,player.c,idx)>=2}
+function legal(g,d=g.dice){if(!Number.isInteger(d)||d<1||d>6||g.winner!==null||g.sixes>=3)return[];const p=g.players[g.turn];return p.pieces.flatMap((v,i)=>((v===-1&&d===6)||(v>=0&&v<END&&v+d<=END))&&!isBlocked(g,p,v,d)?[i]:[])}
+function advance(g){g.turn=(g.turn+1)%g.players.length;g.phase='roll';g.dice=0;g.sixes=0}
+function applyMove(g,i){if(g.phase!=='move'||!legal(g).includes(i))return null;const player=g.players[g.turn],d=g.dice,p=player.pieces[i],dest=p===-1?0:p+d;player.pieces[i]=dest;let captures=0;const idx=square(player.c,dest);if(idx>=0&&!safe.has(idx)){for(const other of g.players){if(other===player)continue;other.pieces=other.pieces.map(v=>{if(square(other.c,v)===idx){captures++;return -1}return v})}}if(player.pieces.every(v=>v===END)){g.winner=player.c;g.phase='won'}else if(d===6||captures){g.phase='roll';g.dice=0}else advance(g);return {captures,dest}}
+function applyRoll(g,d){if(g.phase!=='roll'||!Number.isInteger(d)||d<1||d>6||g.winner!==null)return false;g.dice=d;g.sixes=d===6?g.sixes+1:0;g.phase='move';return true}
+function randomDie(){const bytes=new Uint8Array(1);do{crypto.getRandomValues(bytes)}while(bytes[0]>=252);return 1+bytes[0]%6}
+function danger(g,player,pos){const idx=square(player.c,pos);if(idx<0||safe.has(idx))return 0;let threats=0;for(const other of g.players){if(other===player)continue;for(const v of other.pieces){const oi=square(other.c,v);if(oi<0)continue;const dist=(idx-oi+52)%52;if(dist>=1&&dist<=6&&v+dist<=50&&!isBlocked(g,other,v,dist))threats++}}return threats}
+function botChoice(g){const player=g.players[g.turn];return legal(g).map(i=>{const v=player.pieces[i],p=v===-1?0:v+g.dice,idx=square(player.c,p);const capture=idx>=0&&!safe.has(idx)&&g.players.some(o=>o!==player&&o.pieces.some(t=>square(o.c,t)===idx));return {i,score:(capture?105:0)+(p===END?100:0)+(p>=51&&v<51?45:0)+(v===-1?25:0)+(safe.has(idx)?13:0)+10*danger(g,player,v)-17*danger(g,player,p)+p/10}}).sort((a,b)=>b.score-a.score)[0]?.i}
+
+export {newGame,legal,advance,applyRoll,applyMove,END};
