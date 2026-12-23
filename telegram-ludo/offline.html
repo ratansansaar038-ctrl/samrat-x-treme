@@ -44,7 +44,7 @@ main{max-width:560px;padding:14px 12px 20px}header{margin-bottom:12px;align-item
 (()=>{
  const app=window.Telegram?.WebApp;
  const inside=Boolean(app&&(app.initData||app.platform&&app.platform!=='unknown'));
- const botUsername='',appShortName=''; // Set after BotFather mini app registration.
+ const botUsername='SamratRoyalLudoBot',appShortName='ludo';
  const base='https://samratxtreme.online/telegram-ludo/';
  const cleanRoom=v=>/^[A-HJ-NP-Z2-9]{6}$/.test(String(v||'').toUpperCase())?String(v).toUpperCase():'';
  const raw=inside?app.initDataUnsafe?.user:null;
